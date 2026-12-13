@@ -4,3 +4,9 @@ allowBuilds:
 packages:
   - apps/*
   - packages/*
+  - Stress/.scripts
+
+overrides:
+  '@microsoft/eslint-plugin-sdl>eslint': '10.16.0'
+  'eslint-plugin-react>eslint': '10.16.0'
+  'eslint-plugin-import>eslint': '10.16.0'

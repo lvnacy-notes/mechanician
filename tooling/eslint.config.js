@@ -10,10 +10,10 @@ export default defineConfig([
 		ignores: [
 			'.coverage/report/**',
 			'.obsidian/**',
-			'dist/**',
+			'**/dist/**',
 			'node_modules/**',
-			'*.map',
-			'main.js',
+			'**/*.map',
+			'**/main.js',
 		],
 	},
 	{
@@ -115,7 +115,6 @@ export default defineConfig([
 
 			'@stylistic/indent': ['error', 'tab'],
 			'@stylistic/no-mixed-spaces-and-tabs': 'error',
-			'@stylistic/object-curly-spacing': ['error', 'always'],
 			'@stylistic/quotes': [
 				'error',
 				'single',
@@ -131,7 +130,7 @@ export default defineConfig([
 				'warn',
 				{
 					brands: [
-						'My Plugin',
+						'Mechanician',
 					],
 				},
 			],
@@ -150,6 +149,7 @@ export default defineConfig([
 		languageOptions: {
 			parserOptions: {
 				project: './tsconfig.json',
+				tsconfigRootDir: import.meta.dirname,
 			},
 		},
 		rules: {
@@ -186,10 +186,10 @@ export default defineConfig([
 		// Node-only tooling: build, version and CI scripts never run inside
 		// Obsidian's plugin process.
 		files: [
-			'esbuild.config.js',
-			'version-bump.js',
-			'vitest.config.js',
-			'eslint.config.js',
+			'**/esbuild.config.js',
+			'**/version-bump.js',
+			'**/vitest.config.js',
+			'**/eslint.config.js',
 			'.coverage/check-coverage-ratchet.js',
 		],
 		rules: {

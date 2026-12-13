@@ -4,22 +4,41 @@
     "type": "split",
     "children": [
       {
-        "id": "abc9a13924bc0742",
+        "id": "8b714aa4394ab8eb",
         "type": "tabs",
         "children": [
           {
-            "id": "8f35308890fa122f",
+            "id": "cdd121550466eade",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "docs/Stress Test Worksheet.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "Stress Test Worksheet"
+            }
+          },
+          {
+            "id": "af751a928c30155c",
             "type": "leaf",
             "state": {
-              "type": "code-space-view",
+              "type": "markdown",
               "state": {
-                "file": "esbuild.config.js"
+                "file": "docs/Mechanician Handoff.md",
+                "mode": "source",
+                "source": false
               },
               "icon": "lucide-file",
-              "title": "esbuild.config.js"
+              "title": "Mechanician Handoff"
             }
           }
         ],
+        "currentTab": 1,
         "stacked": true
       }
     ],
@@ -180,14 +199,36 @@
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
-      "daily-notes:Open today's daily note": false,
-      "templates:Insert template": false,
       "command-palette:Open command palette": false,
       "bases:Create new base": false,
       "git-graph:Open Git graph": false,
       "code-space:Open code space dashboard": false
     }
   },
-  "active": "8f35308890fa122f",
-  "lastOpenFiles": []
+  "active": "af751a928c30155c",
+  "lastOpenFiles": [
+    "Stress/Out/Results.md",
+    "docs/Mechanician Handoff.md",
+    "apps/mechanician/stock/core/controls/validate-expected-class.ts",
+    "apps/mechanician/stock/core/controls/index.ts",
+    "apps/mechanician/stock/core/controls/ValueSuggest.ts",
+    "apps/mechanician/stock/core/controls/NoteSuggest.ts",
+    "apps/mechanician/stock/core/controls/FolderSuggest.ts",
+    "apps/mechanician/stock/core/controls/FileSuggest.ts",
+    "apps/mechanician/stock/core/controls",
+    "suggest-controls/Stress",
+    "suggest-controls/apps/mechanician/stock/core/controls/validate-expected-class.ts",
+    "suggest-controls/apps/mechanician/stock/core/controls/index.ts",
+    "blah.md",
+    "docs/Industrial City.md",
+    "docs/Stress Test Worksheet.md",
+    "docs/industrial-city.md",
+    "tabcandy/industrial-city.jpg",
+    "Stress/Collections/Anthology.md",
+    "Stress/Collections/Weird Tales.md",
+    "Stress/Notes/Misc.md",
+    "Stress/Authors/Broken.md",
+    "Stress/Authors/Brin.md",
+    "Stress/Authors/Ada.md"
+  ]
 }

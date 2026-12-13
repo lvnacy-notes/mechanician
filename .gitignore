@@ -2,7 +2,7 @@
 node_modules/
 
 # Build output
-dist/
+**/dist/
 main.js
 *.map
 
@@ -16,6 +16,9 @@ data.json
 .DS_Store
 .idea/
 .vscode/
+tabcandy/
+*/*Handoff.md
 
 # test build
-# .obsidian/plugins/{ plugin-id }
+.obsidian/plugins/mechanician
+Stress/

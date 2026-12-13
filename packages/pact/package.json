@@ -1,0 +1,21 @@
+{
+	"name": "@lvnacy/mechanician-pact",
+	"version": "0.1.0",
+	"description": "The TypeScript pact for building on Mechanician: the types a developer's scripts need, and no runtime.",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"peerDependencies": {
+		"obsidian": "*"
+	},
+	"scripts": {
+		"build": "tsc -p ../../tooling/tsconfig.pact.json",
+		"lint": "eslint --config ../../tooling/eslint.config.js ."
+	}
+}

@@ -14,8 +14,8 @@ export default defineConfig({
 		pool: 'vmThreads',
 		setupFiles: ['obsidian-test-mocks/vitest-setup'],
 		include: [
-			'src/**/*.test.{ts,tsx}',
-			'test/**/*.test.{ts,tsx}',
+			'apps/**/*.test.{ts,tsx}',
+			'packages/**/*.test.{ts,tsx}',
 		],
 		coverage: {
 			provider: 'v8',
@@ -26,7 +26,7 @@ export default defineConfig({
 			// Generated each run and gitignored. The committed baseline
 			// lives beside it in .coverage/baseline.json.
 			reportsDirectory: '.coverage/report',
-			include: ['src/**/*.{ts,tsx}'],
+			include: ['apps/**/*.{ts,tsx}', 'packages/**/*.{ts,tsx}'],
 			// The Ratchet in .coverage/check-coverage-ratchet.js enforces
 			// the floor; these stay at zero.
 			thresholds: {

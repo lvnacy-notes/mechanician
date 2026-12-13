@@ -35,16 +35,17 @@ The interface base layer of Mechanician: the contracts external code builds agai
 
 ### 1.1 Organization
 
-The repository is a workspace of two packages: `contract`, which holds the contract types and is consumed by external builders, and `mechanician`, the plugin. Folders for content not yet built are created when the content lands.
+The repository is a workspace: `apps/mechanician` is the plugin, `packages/contract` holds the contract types and is consumed by external builders, and `tooling` holds the configs shared by both. There is no `src/` directory. Folders for content not yet built are created when the content lands.
 
 **Rationale for a workspace.** The installed plugin is compiled JavaScript and carries no type declarations, so builders receive the contract as a separate package.
 
 ```
-packages/
-├── contract/
-│   └── v1/
+apps/
 └── mechanician/
     ├── main.ts
+    ├── runtime.ts
+    ├── types.ts
+    ├── api/v1/
     ├── registry/
     ├── engine/
     │   ├── pipeline/
@@ -59,7 +60,12 @@ packages/
     │   ├── creative/
     │   ├── library/
     │   └── publication/
-    └── api/v1/
+    ├── settings/
+    └── test/
+packages/
+└── contract/
+    └── v1/
+tooling/
 ```
 
 | Layer | May import |
@@ -67,12 +73,13 @@ packages/
 | `contract` | Itself, and type-only imports from `obsidian`. |
 | `registry`, `engine` | `contract`. |
 | `stock` | `contract`, `engine`, `registry`, and the stock classes on its own inheritance chain. |
-| `api`, `main` | Any layer. |
+| `api`, `runtime`, `main` | Any layer. |
 
 - `contract` contains no runtime values. Its files may reference one another.
 - `engine` and `stock` import the contract types directly. A consumer facade is not ruled out.
 - Stock classes claim their `class` values through the registry at load.
 - A stock class imports another stock class only along its own inheritance chain. A leaf may import its parents, including a parent in another module (Library's `person` extends Core's), and may not import a sibling or another chain.
+- The plugin's exported types live in `types.ts`, which imports the other layers by type only.
 
 ## 2. Contract
 ---

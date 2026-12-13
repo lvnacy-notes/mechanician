@@ -1,0 +1,143 @@
+/** @file The abstract base class of every Apparatus object class. */
+
+import { moment } from 'obsidian';
+import type { App, TFile } from 'obsidian';
+
+import type {
+	BaseClassInstance,
+	BaseOptions,
+	FieldLayoutEntry,
+	FrontmatterValue,
+} from '@lvnacy/mechanician-pact';
+
+import { createNote } from '../../engine';
+
+/** Abstract base class for all Apparatus object classes. Supplies the shared fields and creates the note through the engine. */
+export abstract class BaseClass implements BaseClassInstance {
+	/** Value written to the `class` frontmatter field. Set by each subclass. */
+	static classValue = '';
+
+	readonly app: App;
+	readonly folder: string;
+	readonly filename: string;
+	readonly category: string[];
+	readonly affiliations: string[];
+	readonly context: string[];
+	readonly tags: string[];
+
+	/**
+	 * Stores the app and the note's options. Throws when `app` or `options.filename` is missing.
+	 * @param app The Obsidian app.
+	 * @param options The note's options.
+	 */
+	constructor(app: App, options: BaseOptions) {
+		if (!app) {
+			throw new Error('BaseClass requires an Obsidian app instance.');
+		}
+		if (!options.filename) {
+			throw new Error('BaseClass requires a filename.');
+		}
+
+		this.app = app;
+		this.folder = options.folder ?? '';
+		this.filename = options.filename;
+		this.category = options.category ?? [];
+		this.affiliations = options.affiliations ?? [];
+		this.context = options.context ?? [];
+		this.tags = options.tags ?? [];
+	}
+
+	/**
+	 * Returns the class's valid category strings, or `null` when it has no fixed vocabulary.
+	 * @returns The category strings, or `null`.
+	 */
+	static categoryOptions(): string[] | null {
+		return null;
+	}
+
+	/**
+	 * Creates the note through the engine.
+	 * @returns The created note.
+	 */
+	async create(): Promise<TFile> {
+		const { file } = await createNote(this.app, this);
+		return file;
+	}
+
+	/**
+	 * Returns the frontmatter order. Override to add class-specific keys around the base keys.
+	 * @returns The layout.
+	 */
+	static fieldLayout(): FieldLayoutEntry[] {
+		return [
+			'class',
+			'category',
+			'affiliations',
+			'created',
+			'modified',
+			'context',
+			'tags',
+		].map((key) => ({ key }));
+	}
+
+	/**
+	 * Returns the value for a layout key. A subclass overrides this to supply its own keys and calls `super` for the rest. Throws for a key this class does not know.
+	 * @param key The layout key.
+	 * @returns The value.
+	 */
+	fieldValue(key: string): FrontmatterValue | undefined {
+		switch (key) {
+			case 'class':
+				return (this.constructor as typeof BaseClass).classValue;
+			case 'category':
+				return this.category;
+			case 'affiliations':
+				return this.affiliations;
+			case 'created':
+				return moment().format('YYYY-MM-DD');
+			case 'modified':
+				return '';
+			case 'context':
+				return this.context;
+			case 'tags':
+				return this.tags;
+			default:
+				throw new Error(`${ this.constructor.name } has no value for the layout key "${ key }".`);
+		}
+	}
+
+	/**
+	 * Returns the markdown body below the frontmatter. Override in subclasses.
+	 * @returns The body.
+	 */
+	getBody(): string {
+		return '';
+	}
+
+	/**
+	 * Vault path of the note: `<folder>/<filename>.md`.
+	 * @returns The path.
+	 */
+	get path(): string {
+		const folderPart = this.folder ? `${ this.folder }/` : '';
+		return `${ folderPart }${ this.filename }.md`;
+	}
+
+	/**
+	 * Runs after the note is written and Accession has been applied. No-op by default.
+	 * @param _file The created note.
+	 * @returns A resolved promise.
+	 */
+	postCreate(_file: TFile): Promise<void> {
+		return Promise.resolve();
+	}
+
+	/**
+	 * Returns the destination folder path: the active file's parent folder, or `''` when there is none. Override to change the strategy.
+	 * @param app The Obsidian app.
+	 * @returns The folder path.
+	 */
+	static resolveFolder(app: App): Promise<string> {
+		return Promise.resolve(app.workspace.getActiveFile()?.parent?.path ?? '');
+	}
+}
