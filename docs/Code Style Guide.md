@@ -1,5 +1,3 @@
-# Plugin Code Style Guide
-
 Rules for code in plugins built from this template. `eslint` covers what Obsidian requires of plugins; this guide covers the rest.
 
 ## Layout
@@ -52,6 +50,8 @@ Hard rule: each file contains exactly one class. No exceptions.
 
 ## Ordering within a file
 
+In general, modules are organized as follows, from top to bottom: @file banner, imports, private declared constants and variables, private types, private interfaces, class, functions. In detail:
+
 **Class files:**
 
 1. `@file` banner and imports.
@@ -80,8 +80,6 @@ If a module grows large enough to warrant organization but not large enough to s
 
 ## Import order
 
-Blank line between groups.
-
 1. `obsidian`
 2. External modules, by importance: `react`, then `vitest`, then the rest.
 3. Same-directory modules, alphabetized.
@@ -92,11 +90,11 @@ Blank line between groups.
 
 ## Types and interfaces
 
-If a type or interface is exported, it lives in `types.ts`. If `types.ts` becomes unwieldy, it becomes `types/` with members organized into modules by purpose and re-exported from a barrel, `index.ts`.
+If a type or interface is exported, it lives in `types.ts`. If `types.ts` becomes unwieldy, it becomes `types/` with members organized into modules by purpose and re-exported from a barrel, `index.ts`. No exceptions.
 
 ## List-breaking
 
-Any list of more than two items is broken up, one item per line. This applies to function signatures, function calls, arrays, objects, imports, exports, and any other enumerated list.
+Any list of more than two items is broken up, one item per line. This applies to function signatures, function calls, arrays, objects, imports, exports, and any other enumerated list. This is enforced by the linter.
 
 ## Formatting
 

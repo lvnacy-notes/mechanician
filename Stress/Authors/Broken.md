@@ -1,0 +1,4 @@
+---
+class: author
+works: oops
+---
