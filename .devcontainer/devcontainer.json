@@ -1,6 +1,7 @@
 {
   "name": "Debian Node Dev Container",
   "image": "lvnacy/node-devcontainer",
+  "runArgs": ["--name", "${localWorkspaceFolderBasename}"],
   "remoteUser": "vscode",
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
@@ -19,6 +20,6 @@
       }
     }
   },
-  "postCreateCommand": "pnpm install",
+  "postCreateCommand": "pnpm install && pnpm build:pact",
   "postStartCommand": "bash /workspace/.devcontainer/verify-tools.sh"
 }

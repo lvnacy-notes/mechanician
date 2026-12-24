@@ -1,11 +1,12 @@
 [
   "folder-notes",
-  "tabcandy",
   "mechanician",
   "git-graph",
   "automatic-table-of-contents",
   "dataview",
   "code-space",
   "obsidian-style-settings",
-  "fix-require-modules"
+  "fix-require-modules",
+  "note-definitions",
+  "tabcandy"
 ]

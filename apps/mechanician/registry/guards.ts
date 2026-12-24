@@ -1,6 +1,10 @@
 /** @file Validates that a value satisfies the static side of the class contract. */
-
-import type { ClassStatic } from '@lvnacy/mechanician-pact';
+import type { AccessionRule, ClassStatic } from '@lvnacy/mechanician-pact';
+import {
+	assertOneCardinalityPerField,
+	assertRelease,
+	assertRuleFields,
+} from '../engine/accession/validate-rule';
 
 /**
  * Throws a descriptive error unless the value satisfies the static side of the class contract: a non-empty `classValue`, a `categoryOptions()` returning `null` or a list of strings, a valid `fieldLayout()`, a `resolveFolder()`, and, when present, an `accessionRules()` returning valid rules.
@@ -34,7 +38,7 @@ export function assertClassStatic(value: unknown): asserts value is ClassStatic 
 	if (typeof fieldLayout !== 'function') {
 		throw new Error(`${ owner }: needs a static fieldLayout().`);
 	}
-	assertLayout(Reflect.apply(
+	const keys = assertLayout(Reflect.apply(
 		fieldLayout,
 		value,
 		[]
@@ -60,14 +64,21 @@ export function assertClassStatic(value: unknown): asserts value is ClassStatic 
 		throw new Error(`${ owner }: accessionRules() must return a list.`);
 	}
 	rules.forEach((rule, index) => assertRule(rule, `${ owner }: Accession rule ${ index + 1 }`));
+	assertOneCardinalityPerField(rules as AccessionRule[], owner);
+	assertRuleFields(
+		rules as AccessionRule[],
+		keys,
+		owner
+	);
 }
 
 /**
  * Throws unless the layout is a list of `{ key: string }` entries with no repeated key.
  * @param layout The value `fieldLayout()` returned.
  * @param owner The class name used in error messages.
+ * @returns The layout keys.
  */
-function assertLayout(layout: unknown, owner: string): void {
+function assertLayout(layout: unknown, owner: string): string[] {
 	if (!Array.isArray(layout)) {
 		throw new Error(`${ owner }: fieldLayout() must return a list.`);
 	}
@@ -84,6 +95,8 @@ function assertLayout(layout: unknown, owner: string): void {
 		}
 		keys.add(key);
 	}
+
+	return [...keys];
 }
 
 /**
@@ -111,6 +124,10 @@ function assertRule(rule: unknown, label: string): void {
 	if (values !== 'self' && !(isRecord(values) && isStringList(values.fields))) {
 		throw new Error(`${ label }: "values" must be 'self' or { fields: string[] }.`);
 	}
+	if (rule.cardinality !== 'one' && rule.cardinality !== 'many') {
+		throw new Error(`${ label }: "cardinality" must be 'one' or 'many'.`);
+	}
+	assertRelease(rule, label);
 	if (typeof rule.strict !== 'boolean') {
 		throw new Error(`${ label }: "strict" must be true or false.`);
 	}

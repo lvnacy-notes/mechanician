@@ -1,86 +1,74 @@
 /** @file Builds a `---`-delimited frontmatter block from a fields object. */
 
+import { stringifyYaml } from 'obsidian';
+
 import type { FrontmatterValue } from '@lvnacy/mechanician-pact';
 
 /**
- * Builds a frontmatter block from a fields object. Keys render in insertion order.
+ * Throws when a string holds a `#`. Checks every string inside a list or mapping, and every mapping key.
+ * @param key The frontmatter key the value belongs to, named in the error.
+ * @param value The value.
+ */
+export function assertNoHash(key: string, value: FrontmatterValue | undefined): void {
+	if (key.includes('#') || typeof value === 'string' && value.includes('#')) {
+		throw new Error(`The frontmatter field "${ key }" cannot contain "#".`);
+	}
+
+	if (Array.isArray(value)) {
+		value.forEach((item) => assertNoHash(key, item));
+		return;
+	}
+
+	if (typeof value === 'object' && value !== null) {
+		for (const [childKey, childValue] of Object.entries(value)) {
+			assertNoHash(childKey, childValue);
+		}
+	}
+}
+
+/**
+ * Builds a frontmatter block from a fields object, serialized by Obsidian's `stringifyYaml`. Keys render in insertion order, and an empty value renders as a bare key. Throws when a key or value holds a `#`, or when a list holds a list or mapping.
  * @param fields The frontmatter fields.
  * @returns The block, including both `---` delimiters.
  */
 export function buildFrontmatterBlock(fields: Record<string, FrontmatterValue | undefined>): string {
-	const lines = Object.entries(fields).flatMap(([key, value]) => formatLines(
-		key,
-		value,
-		0
-	));
+	const entries = Object.entries(fields).map(([key, value]) => formatEntry(key, value));
+
 	return [
 		'---',
-		...lines,
-		'---'
+		...entries,
+		'---',
 	].join('\n');
 }
 
 /**
- * Formats one key and value as frontmatter lines. A plain object renders as a mapping, a list as `- item` lines, and a string containing a newline as a `|-` block scalar. An empty value renders as a bare key.
+ * Formats one field as frontmatter text.
  * @param key The frontmatter key.
  * @param value The value.
- * @param indent The nesting level.
- * @returns The lines.
+ * @returns The text, without a trailing newline.
  */
-function formatLines(key: string, value: FrontmatterValue | undefined, indent: number): string[] {
-	const pad = '  '.repeat(indent);
+function formatEntry(key: string, value: FrontmatterValue | undefined): string {
+	assertNoHash(key, value);
 
+	if (Array.isArray(value) && value.some((item) => typeof item === 'object' && item !== null)) {
+		throw new Error(`The list "${ key }" holds a value that is not text, a number, or a boolean.`);
+	}
+
+	if (isEmpty(value)) {
+		return stringifyYaml({ [key]: '' }).replace(/ ""\n?$/, '');
+	}
+
+	return stringifyYaml({ [key]: value }).trimEnd();
+}
+
+/**
+ * Returns whether a value renders as a bare key: `undefined`, `null`, an empty string, an empty list, or an empty mapping.
+ * @param value The value.
+ * @returns Whether it is empty.
+ */
+function isEmpty(value: FrontmatterValue | undefined): boolean {
 	if (value === undefined || value === null || value === '') {
-		return [`${ pad }${ key }:`];
+		return true;
 	}
-
-	if (Array.isArray(value)) {
-		if (value.length === 0) {
-			return [`${ pad }${ key }:`];
-		}
-		return [`${ pad }${ key }:`,...value.map((item) => `${ pad }  - ${ formatListItem(key, item) }`),];
-	}
-
-	if (typeof value === 'object') {
-		const entries = Object.entries(value);
-		if (entries.length === 0) {
-			return [`${ pad }${ key }:`];
-		}
-		return [`${ pad }${ key }:`,...entries.flatMap(([childKey, childValue]) => formatLines(
-			childKey,
-			childValue,
-			indent + 1
-		)),];
-	}
-
-	if (typeof value === 'string' && value.includes('\n')) {
-		return [`${ pad }${ key }: |-`,...value.split('\n').map((line) => `${ pad }  ${ line }`),];
-	}
-
-	return [`${ pad }${ key }: ${ formatScalarValue(value) }`];
-}
-
-/**
- * Formats one list element. Throws when it is a nested list or object.
- * @param key The key of the list.
- * @param item The list element.
- * @returns The element as frontmatter text.
- */
-function formatListItem(key: string, item: FrontmatterValue): string {
-	if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
-		return formatScalarValue(item);
-	}
-	throw new Error(`The list "${ key }" holds a value that is not text, a number, or a boolean.`);
-}
-
-/**
- * Formats a scalar as frontmatter text, double-quoting a string that begins with `[` and escaping its embedded double quotes.
- * @param value The scalar.
- * @returns The frontmatter text.
- */
-function formatScalarValue(value: string | number | boolean): string {
-	if (typeof value === 'string' && value.startsWith('[')) {
-		return `"${ value.replace(/"/g, '\\"') }"`;
-	}
-	return String(value);
+	return typeof value === 'object' && Object.keys(value).length === 0;
 }

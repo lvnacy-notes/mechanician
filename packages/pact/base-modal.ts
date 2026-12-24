@@ -104,7 +104,7 @@ export interface BaseModalInstance extends Modal {
 		options?: NoteSuggestOptions
 	): void;
 	
-	/** Renders the Create button. Clicking it closes the modal and awaits `onSubmit` with the result. */
+	/** Renders the Create button. Clicking it awaits `onSubmit`, closes the modal on success, and reports a failure, staying open unless the note was written. `onSubmit` throws rather than catching. */
 	buildSubmitButton(containerEl: HTMLElement): void;
 	
 	/** Renders a plain text input that stores the entered string. */

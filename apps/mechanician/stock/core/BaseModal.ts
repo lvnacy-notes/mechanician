@@ -1,24 +1,23 @@
 /** @file The base modal that collects an object's creation inputs into a result object. */
-
 import {
 	Modal,
 	Notice,
 	Setting,
 	type App
 } from 'obsidian';
-
+import type {
+	BaseModalInstance,
+	BaseModalResult,
+	NoteSuggestOptions,
+} from '@lvnacy/mechanician-pact';
 import {
 	FileSuggest,
 	FolderSuggest,
 	NoteSuggest,
 	ValueSuggest,
 } from './controls';
-
-import type {
-	BaseModalInstance,
-	BaseModalResult,
-	NoteSuggestOptions,
-} from '@lvnacy/mechanician-pact';
+import { wasNoteCreated } from '../../engine/errors/note-created';
+import { reportError } from '../../engine/errors/report';
 
 /** Base modal for collecting an object's creation inputs into a result object. */
 export class BaseModal extends Modal implements BaseModalInstance {
@@ -451,7 +450,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders the Create button. Clicking it closes the modal and awaits `onSubmit` with the result.
+	 * Renders the Create button. Clicking it awaits `onSubmit` with the result and closes the modal when that succeeds. A failure is reported once; the modal stays open unless the note was already written.
 	 * @param containerEl The element the button renders into.
 	 */
 	buildSubmitButton(containerEl: HTMLElement): void {
@@ -459,8 +458,18 @@ export class BaseModal extends Modal implements BaseModalInstance {
 			.setButtonText('Create')
 			.setCta()
 			.onClick(async () => {
-				this.close();
-				await this.onSubmit(this.result);
+				button.setDisabled(true);
+				try {
+					await this.onSubmit(this.result);
+					this.close();
+				} catch (error) {
+					reportError('create', error);
+					if (wasNoteCreated(error)) {
+						this.close();
+					} else {
+						button.setDisabled(false);
+					}
+				}
 			}));
 	}
 

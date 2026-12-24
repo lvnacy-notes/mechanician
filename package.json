@@ -8,6 +8,7 @@
     "build:pact": "tsc -p tooling/tsconfig.pact.json",
     "dev": "pnpm --filter mechanician dev",
     "lint": "pnpm -r lint",
+    "prepare": "pnpm build:pact",
     "test": "vitest run --config tooling/vitest.config.js",
     "test:coverage": "vitest run --config tooling/vitest.config.js --coverage",
     "test:ratchet": "pnpm test:coverage && node .coverage/check-coverage-ratchet.js",

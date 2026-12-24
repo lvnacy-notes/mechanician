@@ -15,7 +15,25 @@ export function assertAccessionRules(rules: unknown, owner: string): AccessionRu
 		throw new Error(`${ owner }: accessionRules() must return a list.`);
 	}
 	rules.forEach((rule, index) => assertRule(rule, `${ owner }: Accession rule ${ index + 1 }`));
-	return rules as AccessionRule[];
+	const checked = rules as AccessionRule[];
+	assertOneCardinalityPerField(checked, owner);
+	return checked;
+}
+
+/**
+ * Throws when a rule list declares one `targetField` with both cardinalities.
+ * @param rules The rules.
+ * @param owner The class name used in the error message.
+ */
+export function assertOneCardinalityPerField(rules: AccessionRule[], owner: string): void {
+	const declared = new Map<string, AccessionRule['cardinality']>();
+
+	for (const { cardinality, targetField } of rules) {
+		if ((declared.get(targetField) ?? cardinality) !== cardinality) {
+			throw new Error(`${ owner }: "${ targetField }" is declared with both cardinalities.`);
+		}
+		declared.set(targetField, cardinality);
+	}
 }
 
 /**
@@ -43,8 +61,34 @@ function assertRule(rule: unknown, label: string): void {
 	if (values !== 'self' && !(isRecord(values) && isStringList(values.fields))) {
 		throw new Error(`${ label }: "values" must be 'self' or { fields: string[] }.`);
 	}
+	if (rule.cardinality !== 'one' && rule.cardinality !== 'many') {
+		throw new Error(`${ label }: "cardinality" must be 'one' or 'many'.`);
+	}
+	assertRelease(rule, label);
 	if (typeof rule.strict !== 'boolean') {
 		throw new Error(`${ label }: "strict" must be true or false.`);
+	}
+}
+
+/**
+ * Throws unless a rule's `onConflict` is absent, or belongs to a `'one'` rule and names its fields.
+ * @param rule The rule.
+ * @param label The text used in error messages.
+ */
+export function assertRelease(rule: Record<string, unknown>, label: string): void {
+	const { onConflict } = rule;
+	if (onConflict === undefined) {
+		return;
+	}
+	if (rule.cardinality !== 'one') {
+		throw new Error(`${ label }: "onConflict" needs cardinality 'one'.`);
+	}
+	if (!isRecord(onConflict) || typeof onConflict.releaseFrom !== 'string' || onConflict.releaseFrom === '') {
+		throw new Error(`${ label }: "onConflict.releaseFrom" must be a field name.`);
+	}
+	const { recordIn } = onConflict;
+	if (recordIn !== undefined && (typeof recordIn !== 'string' || recordIn === '' || recordIn === rule.targetField)) {
+		throw new Error(`${ label }: "onConflict.recordIn" must be a field other than "targetField".`);
 	}
 }
 
@@ -55,4 +99,20 @@ function assertRule(rule: unknown, label: string): void {
  */
 function isStringList(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string' && item !== '');
+}
+
+/**
+ * Throws when a rule reads a field that is not in the class's layout.
+ * @param rules The rules.
+ * @param keys The layout keys of the class that declares them.
+ * @param owner The class name used in the error message.
+ */
+export function assertRuleFields(rules: AccessionRule[], keys: readonly string[], owner: string): void {
+	rules.forEach((rule, index) => {
+		const read = [...rule.from, ...rule.values === 'self' ? [] : rule.values.fields];
+		const unknown = read.find((field) => !keys.includes(field));
+		if (unknown !== undefined) {
+			throw new Error(`${ owner }: Accession rule ${ index + 1 } reads "${ unknown }", which the class does not have.`);
+		}
+	});
 }

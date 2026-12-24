@@ -1,7 +1,5 @@
-/** @file Reports the pushes an Accession pass skipped. */
-
+/** @file Reports the pushes an Accession pass skipped and the fields it transferred. */
 import type { AccessionResult } from '@lvnacy/mechanician-pact';
-
 import { reportNotice } from '../errors/report';
 
 /**
@@ -14,4 +12,18 @@ export function reportSkips(result: AccessionResult): void {
 	}
 	const reasons = result.skipped.map((skip) => skip.reason).join(' ');
 	reportNotice(`Accession skipped ${ result.skipped.length } push(es). ${ reasons }`, result.skipped);
+}
+
+/**
+ * Shows one Notice naming each field that moved and the value it held. Does nothing when none moved.
+ * @param result What the Accession pass did.
+ */
+export function reportTransfers(result: AccessionResult): void {
+	if (result.transferred.length === 0) {
+		return;
+	}
+	const moves = result.transferred
+		.map((move) => `${ move.targetPath } ${ move.targetField }: ${ move.previous } to ${ move.value }.`)
+		.join(' ');
+	reportNotice(`Accession transferred ${ result.transferred.length } field(s). ${ moves }`, result.transferred);
 }
