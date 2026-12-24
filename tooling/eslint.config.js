@@ -160,18 +160,12 @@ export default defineConfig([
 				'error',
 				{
 					singleLine: {
-						spacing: 'never',
 						maxItems: 2
 					},
 					multiLine: {
-						minItems: 3
+						minItems: 2
 					},
 					overrides: {
-						'{}': {
-							singleLine: {
-								spacing: 'always'
-							}
-						},
 						'TSInterfaceBody': {
 							multiLine: {
 								minItems: 0
@@ -179,7 +173,14 @@ export default defineConfig([
 						}
 					}
 				}
-			]
+			],
+			'@stylistic/max-len': ['error', {
+				'code': 100,
+				'comments': 80,
+				'ignoreStrings': true,
+				'ignoreTemplateLiterals': true,
+				'ignoreRegExpLiterals': true
+			}]
 		},
 	},
 	{

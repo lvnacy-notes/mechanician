@@ -1,5 +1,11 @@
-/** @file The types of the instance side and the static side of a class built on Mechanician. */
-import type { App, TFile } from 'obsidian';
+/**
+ * @file The types of the instance side and the
+ * static side of a class built on Mechanician.
+ */
+import type {
+	App,
+	TFile
+} from 'obsidian';
 import type { AccessionRule } from './accession';
 import type { FrontmatterValue } from './frontmatter';
 import type { FieldLayoutEntry } from './layout';
@@ -18,10 +24,16 @@ export interface ClassInstance {
 
 /** What the registry and the engine read from a class constructor. */
 export interface ClassStatic {
-	/** Constructs an instance from the app and an options object of any type. */
-	new (app: App, options: never): ClassInstance;
+	/** Constructs an instance from the app and an options object. */
+	new (
+		app: App,
+		options: never
+	): ClassInstance;
 	readonly classValue: string;
-	/** Returns the closed category vocabulary, or `null` when there is none. */
+	/**
+	 * Returns the closed category vocabulary,
+	 * or `null` when there is none.
+	 */
 	categoryOptions(): string[] | null;
 	/** Returns the frontmatter order without constructing an instance. */
 	fieldLayout(): FieldLayoutEntry[];

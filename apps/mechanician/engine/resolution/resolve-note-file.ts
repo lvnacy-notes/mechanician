@@ -1,10 +1,14 @@
 /** @file Resolves a wikilink to the note it points at. */
-
 import { parseLinktext } from 'obsidian';
-import type { App, TFile } from 'obsidian';
+import type {
+	App,
+	TFile
+} from 'obsidian';
 
 /**
- * Resolves a wikilink to the note it points at, relative to the note that contains the link. Throws when the link is not a wikilink or does not resolve.
+ * Resolves a wikilink to the note it points at,
+ * relative to the note that contains the link.
+ * Throws when the link is not a wikilink or does not resolve.
  * @param app The Obsidian app.
  * @param sourcePath The path of the note that contains the link.
  * @param rawLink The wikilink.
@@ -16,9 +20,15 @@ export function resolveNoteFile(app: App, sourcePath: string, rawLink: string): 
 		throw new Error(`"${ rawLink }" is not a wikilink.`);
 	}
 
-	const [linktext = ''] = trimmed.slice(2, -2).split('|');
+	const [linktext = ''] = trimmed.slice(
+		2,
+		-2
+	).split('|');
 	const { path } = parseLinktext(linktext.trim());
-	const file = path === '' ? null : app.metadataCache.getFirstLinkpathDest(path, sourcePath);
+	const file = path === '' ? null : app.metadataCache.getFirstLinkpathDest(
+		path,
+		sourcePath
+	);
 	if (!file) {
 		throw new Error(`Cannot resolve ${ rawLink } from ${ sourcePath }.`);
 	}

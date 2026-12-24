@@ -1,10 +1,12 @@
-/** @file The plugin entry point: starts the runtime on load and stops it on unload. */
+/**
+ * @file The plugin entry point:
+ * starts the runtime on load and stops it on unload.
+ * */
 import { Plugin } from 'obsidian';
 import { MechanicianApi } from '@lvnacy/mechanician-pact';
 import { startRuntime } from './runtime';
 import type { Runtime } from './types';
 
-/** The plugin entry point. It starts the runtime on load and stops it on unload. */
 export default class MechanicianPlugin extends Plugin {
 	/** The running plugin, or `null` when not loaded. */
 	private runtime: Runtime | null = null;

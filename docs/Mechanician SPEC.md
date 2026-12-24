@@ -95,6 +95,7 @@ tooling/
 - An orthodox class imports another orthodox class along its inheritance chain. A leaf may import its parents, including a parent in another module, but may not import a sibling or another chain. For example, Library's `person` imports from Core's `person` but cannot import from Core's `image`, nor Library's `place`.
 - The [[#4. Accession rulebook|rulebook]] is not a class. Every orthodox class may import it, whatever its chain or module.
 - The plugin's exported types live in `types.ts`, which imports the other layers by type only.
+- Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. It has no other barrels. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrel among these directories is `bestiary/core/controls/index.ts`.
 
 ## 2. Pact
 

@@ -1,4 +1,7 @@
-/** @file The base modal that collects an object's creation inputs into a result object. */
+/**
+ * @file The base modal that collects an object's creation inputs into a result
+ * object.
+ */
 import {
 	Modal,
 	Notice,
@@ -16,10 +19,14 @@ import {
 	NoteSuggest,
 	ValueSuggest,
 } from './controls';
-import { wasNoteCreated } from '../../engine/errors/note-created';
-import { reportError } from '../../engine/errors/report';
+import {
+	reportError,
+	wasNoteCreated
+} from '../../engine';
 
-/** Base modal for collecting an object's creation inputs into a result object. */
+/**
+ * Base modal for collecting an object's creation inputs into a result object.
+ */
 export class BaseModal extends Modal implements BaseModalInstance {
 	readonly onSubmit: (result: BaseModalResult) => void | Promise<void>;
 	readonly result: BaseModalResult;
@@ -29,7 +36,10 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * @param app The Obsidian app.
 	 * @param onSubmit Called with the result object on submit.
 	 */
-	constructor(app: App, onSubmit: (result: BaseModalResult) => void | Promise<void>) {
+	constructor(
+		app: App,
+		onSubmit: (result: BaseModalResult) => void | Promise<void>
+	) {
 		super(app);
 		this.onSubmit = onSubmit;
 		this.result = {
@@ -40,11 +50,16 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders the Category field from the class's category vocabulary, falling back to a comma-separated list with value suggestions when it declares none.
+	 * Renders the Category field from the class's category vocabulary, falling
+	 * back to a comma-separated list with value suggestions when it declares
+	 * none.
 	 * @param containerEl The element the field renders into.
 	 * @param objectClass A class exposing a static `categoryOptions()`.
 	 */
-	buildCategorySetting(containerEl: HTMLElement, objectClass: { categoryOptions(): string[] | null }): void {
+	buildCategorySetting(
+		containerEl: HTMLElement,
+		objectClass: { categoryOptions(): string[] | null }
+	): void {
 		const options = objectClass.categoryOptions();
 		if (options && options.length > 0) {
 			this.buildMultiSelectSetting(
@@ -64,7 +79,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders the Context field as a vault-wide note-list picker. Override to scope the results.
+	 * Renders the Context field as a vault-wide note-list picker. Override to
+	 * scope the results.
 	 * @param containerEl The element the field renders into.
 	 */
 	buildContextSetting(containerEl: HTMLElement): void {
@@ -95,9 +111,15 @@ export class BaseModal extends Modal implements BaseModalInstance {
 		new Setting(containerEl)
 			.setName(label)
 			.addDropdown((dropdown) => {
-				dropdown.addOption('', '—');
+				dropdown.addOption(
+					'',
+					'—'
+				);
 				for (const option of options) {
-					dropdown.addOption(option, option);
+					dropdown.addOption(
+						option,
+						option
+					);
 				}
 				dropdown.setValue(typeof first === 'string' ? first : '');
 				dropdown.onChange((value) => {
@@ -124,9 +146,15 @@ export class BaseModal extends Modal implements BaseModalInstance {
 		new Setting(containerEl)
 			.setName(label)
 			.addDropdown((dropdown) => {
-				dropdown.addOption('', '—');
+				dropdown.addOption(
+					'',
+					'—'
+				);
 				for (const option of options) {
-					dropdown.addOption(option, option);
+					dropdown.addOption(
+						option,
+						option
+					);
 				}
 				const current = this.result[resultKey];
 				dropdown.setValue(typeof current === 'string' ? current : '');
@@ -159,7 +187,10 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						this.result[resultKey] = value;
 					});
 
-				const suggest = new FileSuggest(this.app, text.inputEl);
+				const suggest = new FileSuggest(
+					this.app,
+					text.inputEl
+				);
 				suggest.onSelectCb = (file) => {
 					this.result[resultKey] = file.path;
 					text.setValue(file.path);
@@ -189,7 +220,10 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						this.result[resultKey] = value;
 					});
 
-				const suggest = new FolderSuggest(this.app, text.inputEl);
+				const suggest = new FolderSuggest(
+					this.app,
+					text.inputEl
+				);
 				suggest.onSelectCb = (path) => {
 					this.result[resultKey] = path;
 				};
@@ -203,7 +237,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * @param resultKey The key in `this.result`.
 	 * @param placeholder The input placeholder.
 	 * @param defaultValue The comma-separated initial value.
-	 * @param vocabulary The valid entries. Others are still stored, with a Notice.
+	 * @param vocabulary The valid entries.
+	 * Others are still stored, with a Notice.
 	 */
 	buildListSetting(
 		containerEl: HTMLElement,
@@ -236,7 +271,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders a comma-separated input with value suggestions drawn from a frontmatter key.
+	 * Renders a comma-separated input with value
+	 * suggestions drawn from a frontmatter key.
 	 * @param containerEl The element the field renders into.
 	 * @param label The field label.
 	 * @param resultKey The key in `this.result`.
@@ -280,7 +316,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders one toggle per option and stores the selected options as an array.
+	 * Renders one toggle per option and stores
+	 * the selected options as an array.
 	 * @param containerEl The element the field renders into.
 	 * @param label The field label.
 	 * @param resultKey The key in `this.result`.
@@ -303,11 +340,13 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				.addToggle((toggle) => toggle.setValue(false).onChange((value) => {
 					const current = this.result[resultKey];
 					const selected = new Set(Array.isArray(current) ? current : []);
+
 					if (value) {
 						selected.add(option);
 					} else {
 						selected.delete(option);
 					}
+
 					this.result[resultKey] = Array.from(selected);
 				}));
 		}
@@ -353,7 +392,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders a repeatable note picker that stores an array of `[[basename]]` wikilinks.
+	 * Renders a repeatable note picker that stores
+	 * an array of `[[basename]]` wikilinks.
 	 * @param containerEl The element the field renders into.
 	 * @param label The field label.
 	 * @param resultKey The key in `this.result`.
@@ -400,7 +440,10 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						.setIcon('trash')
 						.setTooltip(`Remove ${ label.toLowerCase() }`)
 						.onClick(() => {
-							entries.splice(index, 1);
+							entries.splice(
+								index,
+								1
+							);
 							renderRows();
 						}));
 			});
@@ -450,7 +493,9 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Renders the Create button. Clicking it awaits `onSubmit` with the result and closes the modal when that succeeds. A failure is reported once; the modal stays open unless the note was already written.
+	 * Renders the Create button. Clicking it awaits `onSubmit` with the result
+	 * and closes the modal when that succeeds. A failure is reported once; the
+	 * modal stays open unless the note was already written.
 	 * @param containerEl The element the button renders into.
 	 */
 	buildSubmitButton(containerEl: HTMLElement): void {
@@ -463,10 +508,15 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					await this.onSubmit(this.result);
 					this.close();
 				} catch (error) {
-					reportError('create', error);
+					reportError(
+						'create',
+						error
+					);
+
 					if (wasNoteCreated(error)) {
 						this.close();
-					} else {
+					}
+					else {
 						button.setDisabled(false);
 					}
 				}
@@ -550,12 +600,14 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	}
 
 	/**
-	 * Returns the list stored under a result key, creating an empty one when there is none. Changes to the returned list change the result.
+	 * Returns the list stored under a result key, creating an empty one when
+	 * there is none. Changes to the returned list change the result.
 	 * @param resultKey The key in `this.result`.
 	 * @returns The stored list.
 	 */
 	private listAt(resultKey: string): string[] {
 		const current: unknown = this.result[resultKey];
+		
 		if (Array.isArray(current)) {
 			return current as string[];
 		}

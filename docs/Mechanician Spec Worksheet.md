@@ -49,6 +49,7 @@ Section numbers refer to the SPEC modified 2026-12-21. Open items are cited by n
 ---
 
 - In a live vault: the modal stays open with its values after a strict failure.
+- In a live vault: a note created at the vault root lands at `<filename>.md`.
 
 - The patched frontmatter writer in a live vault. Its tests run against a mock of `stringifyYaml`.
 - Whether any `Story` or `Manuscript` frontmatter value, such as `sorting-spec`, holds `#`, which now throws.
@@ -60,10 +61,6 @@ Section numbers refer to the SPEC modified 2026-12-21. Open items are cited by n
 
 These need no SPEC decision.
 
-- `stock/` is `bestiary` in the SPEC.
-- `ClassRegistry.register()` throws for a subclass that keeps its parent's `class` value; §3.1 validates it and claims nothing.
-- `AccessionRule` has no `id` (§2.4). Errors and skips name a rule by position.
-- `accessionRules()` is optional in the code, and `BaseClass` does not define it; SPEC §2.2 has `BaseClass` return an empty list.
 - `engine.createNote` still accepts any instance.
 - `packages/pact` declares `BaseClass` and `BaseModal` only; the Pact covers every orthodox class the API serves.
 
@@ -74,10 +71,7 @@ Found by reading the engine and running the branch's checks at `86b9f58`.
 
 | Defect | Evidence |
 | --- | --- |
-| `typecheck` and `lint` fail on a fresh clone until `build:pact` has run. CI runs both first. | Reproduced locally; no CI run observed. |
 | The tests cover settings, runtime, the frontmatter writer, and single-link Accession only. None cover the rest of the engine, the registry, `BaseClass`, or `BaseModal`. | The patches add frontmatter writer, cardinality, transfer, and note creation tests; 50 tests pass with the patches. |
-| Rule and layout validation are each written twice. | `guards.ts`, `validate-rule.ts`, `class-static.ts`. |
-| At the vault root, `parent.path` is `/`, so the note path is built as `//name.md`. | Read from code; unverified in a live vault. |
 
 ## 7. Not blocking the first release
 ---

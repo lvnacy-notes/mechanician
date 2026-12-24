@@ -1,6 +1,9 @@
 import type { PluginSettings } from '../types';
 
-export const DEFAULT_SETTINGS: PluginSettings = { enabled: true, greeting: 'Hello' };
+export const DEFAULT_SETTINGS: PluginSettings = {
+	enabled: true,
+	greeting: 'Hello'
+};
 
 /**
  * Returns a complete PluginSettings object from persisted data of unknown
@@ -15,5 +18,8 @@ export function normalizeSettings(raw: unknown): PluginSettings {
 	const enabled = typeof data.enabled === 'boolean' ? data.enabled : DEFAULT_SETTINGS.enabled;
 	const greeting = typeof data.greeting === 'string' ? data.greeting : DEFAULT_SETTINGS.greeting;
 
-	return { enabled, greeting };
+	return {
+		enabled,
+		greeting
+	};
 }

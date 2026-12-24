@@ -1,9 +1,15 @@
 /** @file The types of the API the plugin serves. */
 import type { TFile } from 'obsidian';
-import type { AccessionResult, AccessionRule } from './accession';
+import type {
+	AccessionResult,
+	AccessionRule
+} from './accession';
 import type { BaseClassConstructor } from './base-class';
 import type { BaseModalConstructor } from './base-modal';
-import type { ClassInstance, ClassStatic } from './class';
+import type {
+	ClassInstance,
+	ClassStatic
+} from './class';
 
 /** The classes and functions the plugin serves at `api.v1.core`. */
 export interface CoreApi {
@@ -24,7 +30,10 @@ export interface EngineApi {
 	/** Creates a note from any instance satisfying the instance contract. */
 	createNote(instance: ClassInstance): Promise<CreateResult>;
 	/** Plans and applies a rule list for a note that already exists. */
-	runAccession(source: ClassInstance, rules: AccessionRule[]): Promise<AccessionResult>;
+	runAccession(
+		source: ClassInstance,
+		rules: AccessionRule[]
+	): Promise<AccessionResult>;
 }
 
 /** The API the plugin serves, by version. */
@@ -41,7 +50,10 @@ export interface MechanicianApiV1 {
 
 /** The registry functions served on the plugin API. */
 export interface RegistryApi {
-	/** Claims the class's `class` value. Throws when the class does not satisfy the contract or the value is claimed. */
+	/**
+	 * Claims the class's `class` value. Throws when the class
+	 * does not satisfy the contract or the value is claimed.
+	 */
 	register(cls: ClassStatic): void;
 	has(classValue: string): boolean;
 	list(): string[];

@@ -1,18 +1,18 @@
 /** @file The abstract base class of every Apparatus object class. */
-
-import { moment } from 'obsidian';
 import type { App, TFile } from 'obsidian';
-
 import type {
+	AccessionRule,
 	BaseClassInstance,
 	BaseOptions,
 	FieldLayoutEntry,
 	FrontmatterValue,
 } from '@lvnacy/mechanician-pact';
+import { createNote, notePath } from '../../engine';
 
-import { createNote } from '../../engine';
-
-/** Abstract base class for all Apparatus object classes. Supplies the shared fields and creates the note through the engine. */
+/**
+ * Abstract base class for all Apparatus object classes. Supplies the shared
+ * fields and creates the note through the engine.
+ */
 export abstract class BaseClass implements BaseClassInstance {
 	/** Value written to the `class` frontmatter field. Set by each subclass. */
 	static classValue = '';
@@ -26,7 +26,8 @@ export abstract class BaseClass implements BaseClassInstance {
 	readonly tags: string[];
 
 	/**
-	 * Stores the app and the note's options. Throws when `app` or `options.filename` is missing.
+	 * Stores the app and the note's options. Throws
+	 * when `app` or `options.filename` is missing.
 	 * @param app The Obsidian app.
 	 * @param options The note's options.
 	 */
@@ -48,7 +49,17 @@ export abstract class BaseClass implements BaseClassInstance {
 	}
 
 	/**
-	 * Returns the class's valid category strings, or `null` when it has no fixed vocabulary.
+	 * Returns the class's Accession rules. Override
+	 * in subclasses that have relational fields.
+	 * @returns An empty list.
+	 */
+	static accessionRules(): AccessionRule[] {
+		return [];
+	}
+
+	/**
+	 * Returns the class's valid category strings,
+	 * or `null` when it has no fixed vocabulary.
 	 * @returns The category strings, or `null`.
 	 */
 	static categoryOptions(): string[] | null {
@@ -60,12 +71,16 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * @returns The created note.
 	 */
 	async create(): Promise<TFile> {
-		const { file } = await createNote(this.app, this);
+		const { file } = await createNote(
+			this.app,
+			this
+		);
 		return file;
 	}
 
 	/**
-	 * Returns the frontmatter order. Override to add class-specific keys around the base keys.
+	 * Returns the frontmatter order. Override to add
+	 * class-specific keys around the base keys.
 	 * @returns The layout.
 	 */
 	static fieldLayout(): FieldLayoutEntry[] {
@@ -81,7 +96,9 @@ export abstract class BaseClass implements BaseClassInstance {
 	}
 
 	/**
-	 * Returns the value for a layout key. A subclass overrides this to supply its own keys and calls `super` for the rest. Throws for a key this class does not know.
+	 * Returns the value for a layout key. A subclass overrides
+	 * this to supply its own keys and calls `super` for the rest.
+	 * Throws for a key this class does not know.
 	 * @param key The layout key.
 	 * @returns The value.
 	 */
@@ -94,7 +111,7 @@ export abstract class BaseClass implements BaseClassInstance {
 			case 'affiliations':
 				return this.affiliations;
 			case 'created':
-				return moment().format('YYYY-MM-DD');
+				return today();
 			case 'modified':
 				return '';
 			case 'context':
@@ -119,12 +136,12 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * @returns The path.
 	 */
 	get path(): string {
-		const folderPart = this.folder ? `${ this.folder }/` : '';
-		return `${ folderPart }${ this.filename }.md`;
+		return notePath(this);
 	}
 
 	/**
-	 * Runs after the note is written and Accession has been applied. No-op by default.
+	 * Runs after the note is written and Accession
+	 * has been applied. No-op by default.
 	 * @param _file The created note.
 	 * @returns A resolved promise.
 	 */
@@ -133,11 +150,29 @@ export abstract class BaseClass implements BaseClassInstance {
 	}
 
 	/**
-	 * Returns the destination folder path: the active file's parent folder, or `''` when there is none. Override to change the strategy.
+	 * Returns the destination folder path: the active file's parent folder,
+	 * or `''` when there is none. Override to change the strategy.
 	 * @param app The Obsidian app.
 	 * @returns The folder path.
 	 */
 	static resolveFolder(app: App): Promise<string> {
 		return Promise.resolve(app.workspace.getActiveFile()?.parent?.path ?? '');
 	}
+}
+
+/**
+ * Formats the current local date as `YYYY-MM-DD`.
+ * @returns The date.
+ */
+function today(): string {
+	const now = new Date();
+	const month = String(now.getMonth() + 1).padStart(
+		2,
+		'0'
+	);
+	const day = String(now.getDate()).padStart(
+		2,
+		'0'
+	);
+	return `${ now.getFullYear() }-${ month }-${ day }`;
 }

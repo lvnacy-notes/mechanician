@@ -1,12 +1,17 @@
-/** @file The error thrown after an Accession pass in which at least one push failed. */
-
+/**
+ * @file The error thrown after an Accession pass in which at least one push
+ * failed.
+ */
 import type {
 	AccessionFailure,
 	AccessionPush,
 	FailedPush,
 } from '@lvnacy/mechanician-pact';
 
-/** Thrown after an Accession pass in which at least one push failed. Names every push that landed and every push that failed. */
+/**
+ * Thrown after an Accession pass in which at least one push failed. Names
+ * every push that landed and every push that failed.
+ */
 export class AccessionError extends Error implements AccessionFailure {
 	readonly landed: AccessionPush[];
 	readonly failed: FailedPush[];

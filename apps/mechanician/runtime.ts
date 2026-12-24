@@ -1,8 +1,14 @@
-/** @file Starts the plugin: loads the settings, builds the registry and the API, and returns the running plugin. */
+/**
+ * @file Starts the plugin: loads the settings,
+ * builds the registry and the API, and returns the running plugin.
+ */
 import { buildApiV1 } from './api/v1';
 import { ClassRegistry } from './registry';
 import { normalizeSettings } from './settings/normalizeSettings';
-import type { Runtime, RuntimeHost } from './types';
+import type {
+	Runtime,
+	RuntimeHost
+} from './types';
 
 /**
  * Loads the persisted settings and returns the running plugin. Everything
@@ -12,7 +18,10 @@ import type { Runtime, RuntimeHost } from './types';
  */
 export async function startRuntime(host: RuntimeHost): Promise<Runtime> {
 	const settings = normalizeSettings(await host.loadData());
-	const api = { v1: buildApiV1(host.app, new ClassRegistry()) };
+	const api = { v1: buildApiV1(
+		host.app,
+		new ClassRegistry()
+	) };
 
 	return {
 		api,

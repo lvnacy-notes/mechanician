@@ -5,8 +5,8 @@ import {
 	vi
 } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
-import { DEFAULT_SETTINGS } from './settings/normalizeSettings';
 import { startRuntime } from './runtime';
+import { DEFAULT_SETTINGS } from './settings/normalizeSettings';
 import type { RuntimeHost } from './types';
 
 function buildHost(persisted: unknown): RuntimeHost {
@@ -32,6 +32,9 @@ describe('startRuntime', () => {
 
 		await runtime.stop();
 
-		expect(host.saveData).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, enabled: false });
+		expect(host.saveData).toHaveBeenCalledWith({
+			...DEFAULT_SETTINGS,
+			enabled: false
+		});
 	});
 });

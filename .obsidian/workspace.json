@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/Mechanician SPEC.md",
+                "file": "docs/Code Style Guide.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Mechanician SPEC"
+              "title": "Code Style Guide"
             }
           },
           {
@@ -204,19 +204,22 @@
   },
   "active": "af751a928c30155c",
   "lastOpenFiles": [
-    "apps/mechanician/stock/core/BaseModal.test.ts",
-    "apps/mechanician/engine/pipeline/create-note.test.ts",
-    "apps/mechanician/engine/errors/note-created.ts",
-    "apps/mechanician/engine/accession/transfer.test.ts",
-    "apps/mechanician/engine/accession/dead-link.test.ts",
-    "apps/mechanician/engine/accession/cardinality.test.ts",
-    "apps/mechanician/engine/frontmatter/build-frontmatter-block.test.ts",
-    "mechanician-changes/apps/mechanician/stock/core/BaseModal.ts",
-    "mechanician-changes/apps/mechanician/stock/core/BaseModal.test.ts",
-    "mechanician-changes/apps/mechanician/engine/pipeline/run-accession.ts",
-    "mechanician-changes/apps/mechanician/engine/pipeline/report-skips.ts",
-    "docs/Mechanician Spec Review.md",
+    "apps/mechanician/dist/manifest.json",
+    "apps/mechanician/dist/main.js",
+    "apps/mechanician/dist/styles.css",
     "docs/Mechanician SPEC.md",
+    "temp.js",
+    "apps/mechanician/engine/pipeline/note-path.test.ts",
+    "apps/mechanician/bestiary/index.ts",
+    "apps-mechanician-changes/apps/mechanician/bestiary/index.ts",
+    "mechanician-barrels/apps/mechanician/bestiary/core/BaseModal.ts",
+    "mechanician-barrels/apps/mechanician/bestiary/core/BaseModal.test.ts",
+    "mechanician-barrels/apps/mechanician/bestiary/core/BaseClass.ts",
+    "mechanician-barrels/apps/mechanician/api/v1/index.ts",
+    "mechanician-barrels/docs/Mechanician SPEC.md",
+    "apps-mechanician-changes/docs/Mechanician Spec Worksheet.md",
+    "mechanician-changes/docs/Mechanician Spec Worksheet.md",
+    "docs/Mechanician Spec Review.md",
     "docs/Mechanician Spec Worksheet.md",
     "docs/codex/Works.js Specification.md",
     "docs/codex/Periodical.js Specification.md",
@@ -237,9 +240,6 @@
     "docs/codex/BaseClass.js Specification.md",
     "docs/codex/Entity.js Schema.md",
     "docs/codex/Entity.js Specification.md",
-    "docs/codex/Apparatus Status Taxonomy.md",
-    "docs/codex/Apparatus Module Taxonomy.md",
-    "docs/codex/Apparatus Affiliations Taxonomy.md",
     "tabcandy/industrial-city.jpg"
   ]
 }

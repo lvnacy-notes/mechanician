@@ -1,31 +1,34 @@
 /** @file Tests creating notes from end to end, with Accession between them. */
-
 import type { App } from 'obsidian';
+import type {
+	AccessionRule,
+	ClassInstance,
+	FrontmatterValue,
+} from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
 	it,
 	vi,
 } from 'vitest';
-
 import { createNote } from './create-note';
-
-import type {
-	AccessionRule,
-	ClassInstance,
-	FrontmatterValue,
-} from '@lvnacy/mechanician-pact';
 
 /** A vault that stores written notes and never indexes their frontmatter. */
 function vault() {
 	const notes = new Map<string, { basename: string; path: string }>();
 	const written = new Map<string, Record<string, unknown>>();
 	const app = {
-		fileManager: {processFrontMatter: (file: { basename: string }, change: (data: unknown) => void) => {
+		fileManager: { processFrontMatter: (
+			file: { basename: string },
+			change: (data: unknown) => void
+		) => {
 			change(written.get(file.basename));
 			return Promise.resolve();
 		},},
-		metadataCache: { getFileCache: () => null,getFirstLinkpathDest: (name: string) => notes.get(name) ?? null, },
+		metadataCache: {
+			getFileCache: () => null,
+			getFirstLinkpathDest: (name: string) => notes.get(name) ?? null,
+		},
 		vault: {create: (path: string) => {
 			const basename = path.replace(/\.md$/, '');
 			const file = { basename, path };
@@ -66,6 +69,7 @@ function note(
 /** A rule pushing a new item into its owner's `possessions`. */
 const rule: AccessionRule = {
 	cardinality: 'many',
+	id: 'successor',
 	from: ['possessor'],
 	strict: true,
 	targetClass: ['person'],

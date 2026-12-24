@@ -13,7 +13,10 @@ import type { FrontmatterValue } from '@lvnacy/mechanician-pact';
 
 /** Parses the YAML between a block's delimiters. */
 function parseBlock(block: string): unknown {
-	return parseYaml(block.split('\n').slice(1, -1).join('\n'));
+	return parseYaml(block.split('\n').slice(
+		1,
+		-1
+	).join('\n'));
 }
 
 describe('buildFrontmatterBlock', () => {
@@ -33,8 +36,14 @@ describe('buildFrontmatterBlock', () => {
 
 	it('round-trips lists, mappings, numbers, and booleans', () => {
 		const fields = {
-			list: ['a: b', '[[Note]]'],
-			longform: { scenes: ['one'], title: 'x: y' },
+			list: [
+				'a: b',
+				'[[Note]]'
+			],
+			longform: {
+				scenes: ['one'],
+				title: 'x: y'
+			},
 			number: 3,
 			toggle: false,
 		};
@@ -54,7 +63,10 @@ describe('buildFrontmatterBlock', () => {
 
 	it.each<Record<string, FrontmatterValue>>([
 		{ field: 'Vol #2' },
-		{ field: ['ok', '#tag'] },
+		{ field: [
+			'ok',
+			'#tag'
+		] },
 		{ field: { child: '#x' } },
 		{ field: { '#child': 'x' } },
 		{ '#field': 'x' },

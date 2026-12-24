@@ -1,19 +1,28 @@
-/** @file Plans an Accession pass: resolves every rule's targets and values before anything is written. */
-
-import type { App, TFile } from 'obsidian';
-
-import { errorMessage } from '../errors/report';
-import { assertNoHash } from '../frontmatter/build-frontmatter-block';
-import { noteIdentity, toWikilink } from '../frontmatter/note-identity';
-import { readFrontmatter, toLinkList } from '../frontmatter/read-frontmatter';
-import { resolveNoteFile } from '../resolution/resolve-note-file';
-
+/**
+ * @file Plans an Accession pass: resolves every rule's
+ * targets and values before anything is written.
+ */
+import type {
+	App,
+	TFile
+} from 'obsidian';
 import type {
 	AccessionRule,
 	AccessionSkip,
 	ClassInstance,
 	FrontmatterValue,
 } from '@lvnacy/mechanician-pact';
+import { errorMessage } from '../errors/report';
+import { assertNoHash } from '../frontmatter/build-frontmatter-block';
+import {
+	noteIdentity,
+	toWikilink
+} from '../frontmatter/note-identity';
+import {
+	readFrontmatter,
+	toLinkList
+} from '../frontmatter/read-frontmatter';
+import { resolveNoteFile } from '../resolution/resolve-note-file';
 import type {
 	AccessionPlan,
 	DroppedLink,
@@ -23,39 +32,51 @@ import type {
 /** What the planning of one rule reads and records. */
 interface RuleContext {
 	app: App;
-	/** The note each `'one'` field is already planned to name, keyed by target path and field. */
-	claimed: Map<string, string>;
+	claimed: Map<
+		string,
+		string
+	>;
 	dropped: DroppedLink[];
 	layoutKeys: ReadonlySet<string>;
 	rule: AccessionRule;
-	ruleIndex: number;
 	skipped: AccessionSkip[];
 	source: ClassInstance;
 	sourcePath: string;
 }
 
 /**
- * Keeps the files whose `class` is one the rule allows. A mismatch is an error in a strict rule and a skip in a lenient one.
+ * Keeps the files whose `class` is one the rule allows.
+ * A mismatch is an error in a strict rule and a skip in a lenient one.
  * @param context The rule being planned.
  * @param files The candidate targets.
  * @returns The files that pass.
  */
 function checkTargetClass(context: RuleContext, files: TFile[]): TFile[] {
-	const { app, rule } = context;
+	const {
+		app,
+		rule
+	} = context;
 
 	return files.filter((file) => {
-		const actual = readFrontmatter(app, file).class;
+		const actual = readFrontmatter(
+			app,
+			file
+		).class;
 		if (typeof actual === 'string' && rule.targetClass.includes(actual)) {
 			return true;
 		}
 		const found = typeof actual === 'string' ? `class "${ actual }"` : 'no class';
-		fail(context, `${ file.basename } has ${ found }; expected ${ rule.targetClass.join(' or ') }.`);
+		fail(
+			context,
+			`${ file.basename } has ${ found }; expected ${ rule.targetClass.join(' or ') }.`
+		);
 		return false;
 	});
 }
 
 /**
- * Reports a planning failure: throws for a strict rule, records a skip for a lenient one.
+ * Reports a planning failure: throws for a strict rule,
+ * records a skip for a lenient one.
  * @param context The rule being planned.
  * @param reason What went wrong.
  * @returns `null`, for a lenient rule.
@@ -63,32 +84,44 @@ function checkTargetClass(context: RuleContext, files: TFile[]): TFile[] {
 function fail(context: RuleContext, reason: string): null {
 	const {
 		rule,
-		ruleIndex,
 		skipped,
 	} = context;
-	const message = `Accession rule ${ ruleIndex + 1 }: ${ reason }`;
+	const message = `Accession rule "${ rule.id }": ${ reason }`;
 
 	if (rule.strict) {
 		throw new Error(message);
 	}
 
-	skipped.push({ ruleIndex, reason: message });
+	skipped.push({
+		ruleId: rule.id,
+		reason: message
+	});
 	return null;
 }
 
 /**
- * Returns the links the creating note holds in a field, or none when the field is not in the class's layout.
+ * Returns the links the creating note holds in a field,
+ * or none when the field is not in the class's layout.
  * @param context The rule being planned.
  * @param field The field name.
  * @returns The links.
  */
-function linksIn(context: RuleContext, field: string): string[] {
-	const { layoutKeys, source } = context;
+function linksIn(
+	context: RuleContext,
+	field: string
+): string[] {
+	const {
+		layoutKeys,
+		source
+	} = context;
 	return layoutKeys.has(field) ? toLinkList(source.fieldValue(field)) : [];
 }
 
 /**
- * Resolves every rule's targets and values. A strict rule that meets an unresolvable link, a class mismatch, or a cardinality conflict throws; a lenient rule records a skip.
+ * Resolves every rule's targets and values.
+ * A strict rule that meets an unresolvable link,
+ * a class mismatch, or a cardinality conflict throws;
+ * a lenient rule records a skip.
  * @param app The Obsidian app.
  * @param source The creating note.
  * @param sourcePath The path of the creating note.
@@ -107,13 +140,12 @@ export function planAccession(
 	const dropped: DroppedLink[] = [];
 	const skipped: AccessionSkip[] = [];
 
-	const pushes = rules.flatMap((rule, ruleIndex) => planRule({
+	const pushes = rules.flatMap((rule) => planRule({
 		app,
 		claimed,
 		dropped,
 		layoutKeys,
 		rule,
-		ruleIndex,
 		skipped,
 		source,
 		sourcePath,
@@ -132,9 +164,15 @@ export function planAccession(
  * @returns The planned pushes.
  */
 function planRule(context: RuleContext): PlannedPush[] {
-	const { rule, ruleIndex } = context;
-	const targets = checkTargetClass(context, uniqueFiles(reachTargets(context)));
-	const linked = rule.values === 'self' ? null : resolveValues(context, rule.values.fields);
+	const { rule } = context;
+	const targets = checkTargetClass(
+		context,
+		uniqueFiles(reachTargets(context))
+	);
+	const linked = rule.values === 'self' ? null : resolveValues(
+		context,
+		rule.values.fields
+	);
 	if (targets.length === 0) {
 		return [];
 	}
@@ -142,7 +180,10 @@ function planRule(context: RuleContext): PlannedPush[] {
 	const values = linked ?? selfValue(context);
 	const [first] = values;
 	if (rule.cardinality === 'one' && values.length > 1) {
-		fail(context, `"${ rule.targetField }" holds one link, but the rule found ${ values.length }.`);
+		fail(
+			context,
+			`"${ rule.targetField }" holds one link, but the rule found ${ values.length }.`
+		);
 		return [];
 	}
 	const open = rule.cardinality === 'one' && first !== undefined
@@ -156,7 +197,7 @@ function planRule(context: RuleContext): PlannedPush[] {
 	return open.flatMap((target) => values.map((value) => ({
 		cardinality: rule.cardinality,
 		onConflict: rule.onConflict,
-		ruleIndex,
+		ruleId: rule.id,
 		strict: rule.strict,
 		target,
 		targetField: rule.targetField,
@@ -165,20 +206,30 @@ function planRule(context: RuleContext): PlannedPush[] {
 }
 
 /**
- * Reserves a `'one'` field for a value. Fails when an earlier rule of this pass claimed the field for a different note, or, in a rule without `onConflict`, when the field names one. A list in the field is left for the push to reject.
+ * Reserves a `'one'` field for a value. Fails when an earlier rule of
+ * this pass claimed the field for a different note, or, in a rule without
+ * `onConflict`, when the field names one. A list in the field is left for
+ * the push to reject.
  * @param context The rule being planned.
  * @param target The target note.
  * @param value The link to be written.
  * @returns Whether the push can be planned.
  */
-function claimSingle(context: RuleContext, target: TFile, value: string): boolean {
+function claimSingle(
+	context: RuleContext,
+	target: TFile,
+	value: string
+): boolean {
 	const {
 		app,
 		claimed,
 		rule,
 	} = context;
 	const key = `${ target.path }\n${ rule.targetField }`;
-	const current = readFrontmatter(app, target)[rule.targetField];
+	const current = readFrontmatter(
+		app,
+		target
+	)[rule.targetField];
 	const identity = noteIdentity(value);
 
 	const taken = claimed.get(key)
@@ -188,21 +239,32 @@ function claimSingle(context: RuleContext, target: TFile, value: string): boolea
 				: rule.onConflict ? identity : noteIdentity(current));
 
 	if (taken !== identity) {
-		fail(context, `"${ rule.targetField }" in ${ target.basename } already holds something else.`);
+		fail(
+			context,
+			`"${ rule.targetField }" in ${ target.basename } already holds something else.`
+		);
 		return false;
 	}
-	claimed.set(key, identity);
+	claimed.set(
+		key,
+		identity
+	);
 	return true;
 }
 
 /**
- * Resolves the notes named in the rule's `from` fields, then, when the rule has a `through` field, the notes that field names on each of them.
+ * Resolves the notes named in the rule's `from` fields,
+ * then, when the rule has a `through` field, the notes
+ * that field names on each of them.
  * @param context The rule being planned.
  * @returns The notes the rule pushes into, before the class check.
  */
 function reachTargets(context: RuleContext): TFile[] {
-	const { app,rule, } = context;
-	const direct = rule.from.flatMap((field) => resolveOwn(context, field));
+	const { app, rule } = context;
+	const direct = rule.from.flatMap((field) => resolveOwn(
+		context,
+		field
+	));
 
 	const { through } = rule;
 	if (through === undefined) {
@@ -211,7 +273,10 @@ function reachTargets(context: RuleContext): TFile[] {
 
 	return direct.flatMap((intermediate) => resolveAll(
 		context,
-		toLinkList(readFrontmatter(app, intermediate)[through]),
+		toLinkList(readFrontmatter(
+			app,
+			intermediate
+		)[through]),
 		intermediate.path
 	));
 }
@@ -239,7 +304,8 @@ function resolveAll(context: RuleContext, links: string[], fromPath: string): TF
  * @param context The rule being planned.
  * @param link The wikilink.
  * @param fromPath The path of the note that contains the link.
- * @returns The note, or `null` when the link did not resolve in a lenient rule.
+ * @returns The note, or `null` when the link
+ * did not resolve in a lenient rule.
  */
 function resolveLink(context: RuleContext, link: string, fromPath: string): TFile | null {
 	try {
@@ -249,20 +315,30 @@ function resolveLink(context: RuleContext, link: string, fromPath: string): TFil
 			link
 		);
 	} catch (error) {
-		return fail(context, errorMessage(error));
+		return fail(
+			context,
+			errorMessage(error)
+		);
 	}
 }
 
 /**
- * Resolves the links the creating note holds in one of its own fields. In a lenient rule, a link that names no note is recorded as dropped.
+ * Resolves the links the creating note holds in one of its own fields.
+ * In a lenient rule, a link that names no note is recorded as dropped.
  * @param context The rule being planned.
  * @param field The field name.
  * @returns The linked notes.
  */
 function resolveOwn(context: RuleContext, field: string): TFile[] {
-	const { dropped, sourcePath } = context;
+	const {
+		dropped,
+		sourcePath
+	} = context;
 
-	return linksIn(context, field).flatMap((link) => {
+	return linksIn(
+		context,
+		field
+	).flatMap((link) => {
 		const file = resolveLink(
 			context,
 			link,
@@ -271,7 +347,10 @@ function resolveOwn(context: RuleContext, field: string): TFile[] {
 		if (file) {
 			return [file];
 		}
-		dropped.push({ field, link });
+		dropped.push({
+			field,
+			link
+		});
 		return [];
 	});
 }
@@ -282,22 +361,35 @@ function resolveOwn(context: RuleContext, field: string): TFile[] {
  * @returns The value, in a list.
  */
 function selfValue(context: RuleContext): string[] {
-	const { rule, source } = context;
+	const {
+		rule,
+		source
+	} = context;
 	const link = toWikilink(source.filename);
-	assertNoHash(rule.targetField, link);
+	assertNoHash(
+		rule.targetField,
+		link
+	);
 	return [link];
 }
 
 /**
- * Returns the notes linked from the creating note's fields, each as a bare `[[basename]]`. Throws when a value holds a `#`.
+ * Returns the notes linked from the creating note's fields,
+ * each as a bare `[[basename]]`. Throws when a value holds a `#`.
  * @param context The rule being planned.
  * @param fields The fields to read.
  * @returns The values.
  */
 function resolveValues(context: RuleContext, fields: string[]): string[] {
-	const files = fields.flatMap((field) => resolveOwn(context, field));
+	const files = fields.flatMap((field) => resolveOwn(
+		context,
+		field
+	));
 	const links = [...new Set(files.map((file) => toWikilink(file.basename)))];
-	assertNoHash(context.rule.targetField, links);
+	assertNoHash(
+		context.rule.targetField,
+		links
+	);
 	return links;
 }
 
@@ -313,7 +405,9 @@ export function withoutDropped(
 	value: FrontmatterValue | undefined,
 	dropped: DroppedLink[]
 ): FrontmatterValue | undefined {
-	const links = new Set<unknown>(dropped.filter((entry) => entry.field === field).map((entry) => entry.link));
+	const links = new Set<unknown>(dropped
+		.filter((entry) => entry.field === field)
+		.map((entry) => entry.link));
 	if (links.size === 0) {
 		return value;
 	}
@@ -329,5 +423,8 @@ export function withoutDropped(
  * @returns The notes without repeats.
  */
 function uniqueFiles(files: TFile[]): TFile[] {
-	return [...new Map(files.map((file) => [file.path, file])).values()];
+	return [...new Map(files.map((file) => [
+		file.path,
+		file
+	])).values()];
 }

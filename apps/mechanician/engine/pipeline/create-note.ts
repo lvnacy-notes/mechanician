@@ -1,4 +1,6 @@
-/** @file Creates a note from any object that satisfies the instance contract. */
+/**
+ * @file Creates a note from any object that satisfies the instance contract.
+ * */
 import type { App } from 'obsidian';
 import type {
 	ClassInstance,
@@ -7,18 +9,33 @@ import type {
 } from '@lvnacy/mechanician-pact';
 import { AccessionError } from '../accession/AccessionError';
 import { applyAccession } from '../accession/apply';
-import { planAccession, withoutDropped } from '../accession/plan';
-import { assertAccessionRules, assertRuleFields } from '../accession/validate-rule';
+import {
+	planAccession,
+	withoutDropped
+} from '../accession/plan';
+import {
+	assertAccessionRules,
+	assertRuleFields
+} from '../accession/validate-rule';
 import { markNoteCreated } from '../errors/note-created';
 import { reportError } from '../errors/report';
 import { buildFrontmatterBlock } from '../frontmatter/build-frontmatter-block';
 import { rememberFrontmatter } from '../frontmatter/read-frontmatter';
-import { layoutKeysOf, staticSideOf } from './class-static';
+import {
+	layoutKeysOf,
+	staticSideOf
+} from './class-static';
 import { notePath } from './note-path';
-import { reportSkips, reportTransfers } from './report-skips';
+import {
+	reportSkips,
+	reportTransfers
+} from './report-skips';
 
 /**
- * Creates a note. Plans the class's Accession rules, writes the note without the links a lenient rule dropped, applies the planned pushes, reports any that failed, then calls the instance's `postCreate()`. Throws before writing when the path is taken or a strict rule cannot be planned.
+ * Creates a note. Plans the class's Accession rules, writes the note without
+ * the links a lenient rule dropped, applies the planned pushes, reports any
+ * that failed, then calls the instance's `postCreate()`. Throws before writing
+ * when the path is taken or a strict rule cannot be planned.
  * @param app The Obsidian app.
  * @param instance The note object.
  * @returns The created note and what Accession did.
@@ -61,7 +78,7 @@ export async function createNote(app: App, instance: ClassInstance): Promise<Cre
 	rememberFrontmatter(file, fields);
 	let accession;
 	try {
-		accession = await applyAccession(app,plan);
+		accession = await applyAccession(app, plan);
 		reportSkips(accession);
 		reportTransfers(accession);
 		if (accession.failed.length > 0) {

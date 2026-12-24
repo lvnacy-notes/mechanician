@@ -1,7 +1,5 @@
 /** @file Performs the pushes of an Accession plan. */
-
 import type { App } from 'obsidian';
-
 import type {
 	AccessionPush,
 	AccessionResult,
@@ -24,7 +22,9 @@ import type {
 } from '../../types';
 
 /**
- * Performs every planned push. A `'one'` field found holding something else is a failure for a strict rule and a skip for a lenient one. A failed push is recorded in the result and the pass continues.
+ * Performs every planned push. A `'one'` field found holding something else
+ * is a failure for a strict rule and a skip for a lenient one. A failed push
+ * is recorded in the result and the pass continues.
  * @param app The Obsidian app.
  * @param plan The plan.
  * @returns What the pass did.
@@ -70,7 +70,10 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
 				if (planned.strict) {
 					failed.push({ push, reason });
 				} else {
-					skipped.push({ ruleIndex: planned.ruleIndex,reason: `Accession rule ${ planned.ruleIndex + 1 }: ${ reason }`, });
+					skipped.push({
+						ruleId: planned.ruleId,
+						reason: `Accession rule "${ planned.ruleId }": ${ reason }`,
+					});
 				}
 			}
 		} catch (error) {
@@ -91,9 +94,13 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
  * Performs one push according to its cardinality and conflict behavior.
  * @param app The Obsidian app.
  * @param planned The push.
- * @returns What happened to the field, and the replaced value after a transfer.
+ * @returns What happened to the field, and the replaced value after a
+ * transfer.
  */
-async function performPush(app: App, planned: PlannedPush): Promise<PushResult> {
+async function performPush(
+	app: App,
+	planned: PlannedPush
+): Promise<PushResult> {
 	const {
 		cardinality,
 		onConflict,
@@ -155,14 +162,22 @@ function namesNote(app: App, sourcePath: string, value: string): boolean {
 }
 
 /**
- * Removes the target's link from the note that held it before a transfer. Does nothing when the previous value does not resolve to a note.
+ * Removes the target's link from the note that held it before a transfer. Does
+ * nothing when the previous value does not resolve to a note.
  * @param app The Obsidian app.
  * @param planned The push that transferred the target.
  * @param previous The value the target field held.
  * @returns Why the removal failed, or `null` when nothing went wrong.
  */
-async function release(app: App, planned: PlannedPush, previous: string): Promise<string | null> {
-	const { onConflict, target } = planned;
+async function release(
+	app: App,
+	planned: PlannedPush,
+	previous: string
+): Promise<string | null> {
+	const {
+		onConflict,
+		target
+	} = planned;
 	if (!onConflict) {
 		return null;
 	}

@@ -1,4 +1,7 @@
-/** @file The types that declare and report Accession, the creation-time reverse-edge push. */
+/**
+ * @file The types that declare and report Accession, the creation-time
+ * reverse-edge push.
+ */
 
 /******************************************************************************
  * Types
@@ -20,7 +23,9 @@ export type AccessionValues = 'self' | { fields: string[] };
  * Interfaces
  *****************************************************************************/
 
-/** The error thrown after an Accession pass in which at least one push failed. */
+/**
+ * The error thrown after an Accession pass in which at least one push failed.
+ */
 export interface AccessionFailure extends Error {
 	/** The pushes that failed. */
 	readonly failed: FailedPush[];
@@ -37,9 +42,14 @@ export interface AccessionPush {
 
 /** What a transfer does about the note that held the value before. */
 export interface AccessionRelease {
-	/** List field on the previous note from which the target's link is removed. */
+	/**
+	 * List field on the previous note from which the target's link is removed.
+	 */
 	releaseFrom: string;
-	/** List field on the target that records each previous note, oldest first. Omit to keep no record. */
+	/**
+	 * List field on the target that records each previous note, oldest first.
+	 * Omit to keep no record.
+	 */
 	recordIn?: string;
 }
 
@@ -59,13 +69,24 @@ export interface AccessionResult {
 
 /** Declares one reverse-edge push performed when a note is created. */
 export interface AccessionRule {
-	/** Whether the target field holds one link as text or a list of links. A `'one'` field naming a different note is never overwritten. */
+	/** Names the rule within its class's rule list. */
+	id: string;
+	/**
+	 * Whether the target field holds one link as text or a list of links. A
+	 * `'one'` field naming a different note is never overwritten.
+	 */
 	cardinality: AccessionCardinality;
 	/** Fields on the creating note whose links identify the target notes. */
 	from: string[];
-	/** Lets a `'one'` rule replace a note already named in the target field. Omit to leave it in place. */
+	/**
+	 * Lets a `'one'` rule replace a note already named in the target field.
+	 * Omit to leave it in place.
+	 */
 	onConflict?: AccessionRelease;
-	/** Field read off each target; its links, resolved relative to that target, become the notes pushed into. */
+	/**
+	 * Field read off each target; its links, resolved relative to that target,
+	 * become the notes pushed into.
+	 */
 	through?: string;
 	/** Relational field on the pushed-into note that receives the value. */
 	targetField: string;
@@ -73,13 +94,16 @@ export interface AccessionRule {
 	targetClass: string[];
 	/** What is pushed. Every pushed link is a bare `[[basename]]`. */
 	values: AccessionValues;
-	/** When true, an unresolvable link, a class mismatch, or a cardinality conflict is an error; when false, the push is skipped and reported. */
+	/**
+	 * When true, an unresolvable link, a class mismatch, or a cardinality
+	 * conflict is an error; when false, the push is skipped and reported.
+	 */
 	strict: boolean;
 }
 
 /** A push a lenient rule skipped. */
 export interface AccessionSkip {
-	ruleIndex: number;
+	ruleId: string;
 	reason: string;
 }
 
