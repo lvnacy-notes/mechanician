@@ -5,7 +5,7 @@
 import type {
 	AccessionFailure,
 	AccessionPush,
-	FailedPush,
+	FailedPush
 } from '@lvnacy/mechanician-pact';
 
 /**

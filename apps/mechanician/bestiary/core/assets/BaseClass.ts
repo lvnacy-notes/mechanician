@@ -8,14 +8,14 @@ import type {
 	BaseClassInstance,
 	BaseOptions,
 	FieldLayoutEntry,
-	FrontmatterValue,
+	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
 import {
 	createNote,
 	notePath,
 	readFrontmatter,
-	toLinkList,
-} from '../../engine';
+	toLinkList
+} from '../../../engine';
 
 /**
  * Abstract base class for all Apparatus object classes. Supplies the shared
@@ -96,7 +96,7 @@ export abstract class BaseClass implements BaseClassInstance {
 			'created',
 			'modified',
 			'context',
-			'tags',
+			'tags'
 		].map((key) => ({ key }));
 	}
 

@@ -1,17 +1,14 @@
 /** @file Tests class registration and static-side validation. */
-
-import {
-	describe,
-	expect,
-	it,
-} from 'vitest';
-
-import { ClassRegistry } from './ClassRegistry';
-
 import type {
 	AccessionRule,
 	ClassStatic
 } from '@lvnacy/mechanician-pact';
+import {
+	describe,
+	expect,
+	it
+} from 'vitest';
+import { ClassRegistry } from './ClassRegistry';
 
 /** A valid rule reading the `link` field. */
 const rule: AccessionRule = {
@@ -21,7 +18,7 @@ const rule: AccessionRule = {
 	strict: false,
 	targetClass: ['scene'],
 	targetField: 'related',
-	values: 'self',
+	values: 'self'
 };
 
 /**
@@ -80,7 +77,7 @@ describe('ClassRegistry', () => {
 				from: ['missing']
 			}],
 			'does not have'
-		],
+		]
 	])('rejects the rules %j', (rules, message) => {
 		expect(() => new ClassRegistry().register(classWith(rules))).toThrow(message);
 	});

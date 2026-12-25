@@ -5,7 +5,7 @@ import type { App } from 'obsidian';
 import type {
 	ClassInstance,
 	CreateResult,
-	FrontmatterValue,
+	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
 import { AccessionError } from '../accession/AccessionError';
 import { applyAccession } from '../accession/apply';
@@ -40,7 +40,10 @@ import {
  * @param instance The note object.
  * @returns The created note and what Accession did.
  */
-export async function createNote(app: App, instance: ClassInstance): Promise<CreateResult> {
+export async function createNote(
+	app: App,
+	instance: ClassInstance
+): Promise<CreateResult> {
 	const owner = instance.constructor.name;
 	const cls = staticSideOf(instance);
 	const keys = layoutKeysOf(cls, owner);

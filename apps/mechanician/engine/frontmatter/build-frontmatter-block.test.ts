@@ -1,22 +1,16 @@
 /** @file Tests the frontmatter block builder. */
-
 import { parseYaml } from 'obsidian';
+import type { FrontmatterValue } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
-
 import { buildFrontmatterBlock } from './build-frontmatter-block';
-
-import type { FrontmatterValue } from '@lvnacy/mechanician-pact';
 
 /** Parses the YAML between a block's delimiters. */
 function parseBlock(block: string): unknown {
-	return parseYaml(block.split('\n').slice(
-		1,
-		-1
-	).join('\n'));
+	return parseYaml(block.split('\n').slice(1, -1).join('\n'));
 }
 
 describe('buildFrontmatterBlock', () => {
@@ -29,7 +23,7 @@ describe('buildFrontmatterBlock', () => {
 		'{x}',
 		'*star',
 		'[[Note]]',
-		'first\nsecond',
+		'first\nsecond'
 	])('round-trips the string %j', (value) => {
 		expect(parseBlock(buildFrontmatterBlock({ field: value }))).toEqual({ field: value });
 	});
@@ -45,7 +39,7 @@ describe('buildFrontmatterBlock', () => {
 				title: 'x: y'
 			},
 			number: 3,
-			toggle: false,
+			toggle: false
 		};
 
 		expect(parseBlock(buildFrontmatterBlock(fields))).toEqual(fields);
@@ -57,7 +51,7 @@ describe('buildFrontmatterBlock', () => {
 			b: [],
 			c: null,
 			d: undefined,
-			e: {},
+			e: {}
 		})).toBe('---\na:\nb:\nc:\nd:\ne:\n---');
 	});
 
@@ -69,7 +63,7 @@ describe('buildFrontmatterBlock', () => {
 		] },
 		{ field: { child: '#x' } },
 		{ field: { '#child': 'x' } },
-		{ '#field': 'x' },
+		{ '#field': 'x' }
 	])('throws on a # in %j', (fields) => {
 		expect(() => buildFrontmatterBlock(fields)).toThrow('cannot contain "#"');
 	});

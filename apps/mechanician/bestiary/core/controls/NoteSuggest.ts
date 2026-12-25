@@ -45,22 +45,13 @@ export class NoteSuggest extends AbstractInputSuggest<TFile> {
 		{
 			folderPath,
 			resolveFolderPath,
-			expectedClass,
+			expectedClass
 		}: NoteSuggestOptions = {}
 	) {
-		super(
-			app,
-			inputEl
-		);
-		validateExpectedClass(
-			expectedClass,
-			'NoteSuggest'
-		);
+		super(app, inputEl);
+		validateExpectedClass(expectedClass, 'NoteSuggest');
 		this.folderPath = resolveFolderPath
-			? resolveFolderPath(
-				app,
-				folderPath
-			)
+			? resolveFolderPath(app, folderPath)
 			: folderPath;
 		this.expectedClass = expectedClass;
 	}
@@ -81,19 +72,13 @@ export class NoteSuggest extends AbstractInputSuggest<TFile> {
 				}
 				if (!matchesExpectedClass(
 					this.expectedClass,
-					readFrontmatter(
-						this.app,
-						file
-					).class
+					readFrontmatter(this.app, file).class
 				)) {
 					return false;
 				}
 				return file.basename.toLowerCase().includes(lowerQuery);
 			})
-			.sort((
-				a,
-				b
-			) => a.basename.localeCompare(b.basename));
+			.sort((a, b) => a.basename.localeCompare(b.basename));
 	}
 
 	/**
@@ -101,10 +86,7 @@ export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	 * @param file The suggested note.
 	 * @param el The suggestion element.
 	 */
-	renderSuggestion(
-		file: TFile,
-		el: HTMLElement
-	): void {
+	renderSuggestion(file: TFile, el: HTMLElement): void {
 		el.setText(file.basename);
 	}
 

@@ -15,20 +15,11 @@ function isCreatableClass(value: unknown): value is CreatableClass {
 	if (typeof value !== 'function') {
 		return false;
 	}
-	const classValue = member(
-		value,
-		'classValue'
-	);
-	const accessionRules = member(
-		value,
-		'accessionRules'
-	);
+	const classValue = member(value, 'classValue');
+	const accessionRules = member(value, 'accessionRules');
 	return typeof classValue === 'string'
 		&& classValue !== ''
-		&& typeof member(
-			value,
-			'fieldLayout'
-		) === 'function'
+		&& typeof member(value, 'fieldLayout') === 'function'
 		&& (accessionRules === undefined || typeof accessionRules === 'function');
 }
 
@@ -39,7 +30,10 @@ function isCreatableClass(value: unknown): value is CreatableClass {
  * @param owner The class name used in error messages.
  * @returns The keys.
  */
-export function layoutKeysOf(cls: CreatableClass, owner: string): string[] {
+export function layoutKeysOf(
+	cls: CreatableClass,
+	owner: string
+): string[] {
 	const layout: unknown = cls.fieldLayout();
 	if (!Array.isArray(layout)) {
 		throw new Error(`${ owner }: fieldLayout() must return a list.`);
@@ -69,11 +63,11 @@ export function layoutKeysOf(cls: CreatableClass, owner: string): string[] {
  * @param key The member name.
  * @returns The member.
  */
-export function member(value: object, key: string): unknown {
-	return Reflect.get(
-		value,
-		key
-	);
+export function member(
+	value: object,
+	key: string
+): unknown {
+	return Reflect.get(value, key);
 }
 
 /**

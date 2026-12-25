@@ -10,51 +10,50 @@ import {
 } from 'obsidian';
 import type {
 	BaseModalInstance,
+	BaseModalOptions,
 	BaseModalResult,
 	CategoryFieldOptions,
 	ChoiceFieldOptions,
 	DropdownFieldOptions,
+	KeysOfType,
 	ListFieldOptions,
 	ListSuggestFieldOptions,
 	NoteFieldOptions,
 	TextFieldOptions,
 	TextSuggestFieldOptions,
-	ToggleFieldOptions,
+	ToggleFieldOptions
 } from '@lvnacy/mechanician-pact';
 import {
 	FileSuggest,
 	FolderSuggest,
 	NoteSuggest,
-	ValueSuggest,
-} from './controls';
+	ValueSuggest
+} from '../controls';
 import {
 	reportError,
 	wasNoteCreated
-} from '../../engine';
+} from '../../../engine';
+
+type keySet = 'affiliations' | 'category' | 'context' | 'tags';
 
 /**
  * Base modal for collecting an object's creation inputs into a result object.
  */
-export class BaseModal extends Modal implements BaseModalInstance {
-	readonly onSubmit: (result: BaseModalResult) => void | Promise<void>;
-	readonly result: BaseModalResult;
+export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
+	extends Modal
+	implements BaseModalInstance<TResult> {
+	readonly onSubmit: (result: TResult) => void | Promise<void>;
+	readonly result: TResult;
 
 	/**
-	 * Stores the submit callback and initializes the result object.
+	 * Stores the submit callback and the result object.
 	 * @param app The Obsidian app.
-	 * @param onSubmit Called with the result object on submit.
+	 * @param options The submit callback and the default result.
 	 */
-	constructor(
-		app: App,
-		onSubmit: (result: BaseModalResult) => void | Promise<void>
-	) {
+	constructor(app: App, options: BaseModalOptions<TResult>) {
 		super(app);
-		this.onSubmit = onSubmit;
-		this.result = {
-			affiliations: [],
-			context: [],
-			tags: [],
-		};
+		this.onSubmit = options.onSubmit;
+		this.result = options.result;
 	}
 
 	/**
@@ -76,7 +75,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				{
 					label: 'Category',
 					options,
-					resultKey: 'category',
+					resultKey: this.sharedKey('category')
 				}
 			);
 		} else {
@@ -85,7 +84,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				{
 					frontmatterKey: 'category',
 					label: 'Category',
-					resultKey: 'category',
+					resultKey: this.sharedKey('category')
 				}
 			);
 		}
@@ -101,7 +100,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 			containerEl,
 			{
 				label: 'Context',
-				resultKey: 'context',
+				resultKey: this.sharedKey('context')
 			}
 		);
 	}
@@ -113,33 +112,26 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildDropdownArraySetting(
 		containerEl: HTMLElement,
-		field: ChoiceFieldOptions
+		field: ChoiceFieldOptions<KeysOfType<TResult, string[]>>
 	): void {
 		const {
 			label,
 			options,
-			resultKey,
+			resultKey
 		} = field;
-		const current = this.result[resultKey];
-		const first: unknown = Array.isArray(current) ? current[0] : undefined;
-		this.result[resultKey] = Array.isArray(current) ? current : [];
+		const first = this.listAt(resultKey)[0];
 
 		new Setting(containerEl)
 			.setName(label)
 			.addDropdown((dropdown) => {
-				dropdown.addOption(
-					'',
-					'—'
-				);
+				dropdown.addOption('', '—');
 				for (const option of options) {
-					dropdown.addOption(
-						option,
-						option
-					);
+					dropdown.addOption(option, option);
 				}
-				dropdown.setValue(typeof first === 'string' ? first : '');
+				dropdown.setValue(first ?? '');
 				dropdown.onChange((value) => {
-					this.result[resultKey] = value ? [value] : [];
+					this.result[resultKey] =
+						(value ? [value] : []) as TResult[KeysOfType<TResult, string[]>];
 				});
 			});
 	}
@@ -152,31 +144,25 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildDropdownSetting(
 		containerEl: HTMLElement,
-		field: DropdownFieldOptions
+		field: DropdownFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			onChange,
 			options,
-			resultKey,
+			resultKey
 		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addDropdown((dropdown) => {
-				dropdown.addOption(
-					'',
-					'—'
-				);
+				dropdown.addOption('', '—');
 				for (const option of options) {
-					dropdown.addOption(
-						option,
-						option
-					);
+					dropdown.addOption(option, option);
 				}
-				const current = this.result[resultKey];
+				const current: unknown = this.result[resultKey];
 				dropdown.setValue(typeof current === 'string' ? current : '');
 				dropdown.onChange((value) => {
-					this.result[resultKey] = value;
+					this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
 					onChange?.(value);
 				});
 			});
@@ -189,25 +175,28 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildFileSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
+		const store = (value: string): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+		};
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
 				text
 					.setPlaceholder(placeholder)
 					.onChange((value) => {
-						this.result[resultKey] = value;
+						store(value);
 					});
 
 				const suggest = new FileSuggest(this.app, text.inputEl);
 				suggest.onSelectCb = (file) => {
-					this.result[resultKey] = file.path;
+					store(file.path);
 					text.setValue(file.path);
 				};
 			});
@@ -220,25 +209,28 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildFolderSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
+		const store = (value: string): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+		};
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
 				text
 					.setPlaceholder(placeholder)
 					.onChange((value) => {
-						this.result[resultKey] = value;
+						store(value);
 					});
 
 				const suggest = new FolderSuggest(this.app, text.inputEl);
 				suggest.onSelectCb = (path) => {
-					this.result[resultKey] = path;
+					store(path);
 				};
 			});
 	}
@@ -251,17 +243,20 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildListSetting(
 		containerEl: HTMLElement,
-		field: ListFieldOptions
+		field: ListFieldOptions<KeysOfType<TResult, string[]>>
 	): void {
 		const {
 			label,
 			defaultValue = '',
 			placeholder = '',
 			resultKey,
-			vocabulary = null,
+			vocabulary = null
 		} = field;
+		const store = (value: string[]): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string[]>];
+		};
 		if (defaultValue) {
-			this.result[resultKey] = parseList(defaultValue);
+			store(parseList(defaultValue));
 		}
 
 		new Setting(containerEl)
@@ -272,7 +267,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				.setValue(defaultValue)
 				.onChange((value) => {
 					const values = parseList(value);
-					this.result[resultKey] = values;
+					store(values);
 					if (vocabulary) {
 						const invalid = values.filter((entry) => !vocabulary.includes(entry));
 						if (invalid.length > 0) {
@@ -291,17 +286,20 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildListSuggestSetting(
 		containerEl: HTMLElement,
-		field: ListSuggestFieldOptions
+		field: ListSuggestFieldOptions<KeysOfType<TResult, string[]>>
 	): void {
 		const {
 			label,
 			defaultValue = '',
 			frontmatterKey,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
+		const store = (value: string[]): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string[]>];
+		};
 		if (defaultValue) {
-			this.result[resultKey] = parseList(defaultValue);
+			store(parseList(defaultValue));
 		}
 
 		new Setting(containerEl)
@@ -312,7 +310,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					.setPlaceholder(placeholder)
 					.setValue(defaultValue)
 					.onChange((value) => {
-						this.result[resultKey] = parseList(value);
+						store(parseList(value));
 					});
 
 				const suggest = new ValueSuggest(
@@ -322,7 +320,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					{ mode: 'list' }
 				);
 				suggest.onSelectCb = (fullValue) => {
-					this.result[resultKey] = parseList(fullValue);
+					store(parseList(fullValue));
 				};
 			});
 	}
@@ -335,24 +333,21 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildMultiSelectSetting(
 		containerEl: HTMLElement,
-		field: ChoiceFieldOptions
+		field: ChoiceFieldOptions<KeysOfType<TResult, string[]>>
 	): void {
 		const {
 			label,
 			options,
-			resultKey,
+			resultKey
 		} = field;
-		if (!Array.isArray(this.result[resultKey])) {
-			this.result[resultKey] = [];
-		}
+		this.listAt(resultKey);
 
 		new Setting(containerEl).setName(label).setHeading();
 		for (const option of options) {
 			new Setting(containerEl)
 				.setName(option)
 				.addToggle((toggle) => toggle.setValue(false).onChange((value) => {
-					const current = this.result[resultKey];
-					const selected = new Set(Array.isArray(current) ? current : []);
+					const selected = new Set(this.listAt(resultKey));
 
 					if (value) {
 						selected.add(option);
@@ -360,7 +355,8 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						selected.delete(option);
 					}
 
-					this.result[resultKey] = Array.from(selected);
+					this.result[resultKey] =
+						Array.from(selected) as TResult[KeysOfType<TResult, string[]>];
 				}));
 		}
 	}
@@ -373,14 +369,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildNoteLinkSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
-		const current = this.result[resultKey];
+		const store = (value: string): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+		};
+		const current: unknown = this.result[resultKey];
 
 		new Setting(containerEl)
 			.setName(label)
@@ -389,7 +388,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					.setPlaceholder(placeholder)
 					.setValue(typeof current === 'string' ? current : '')
 					.onChange((value) => {
-						this.result[resultKey] = value;
+						store(value);
 					});
 
 				const suggest = new NoteSuggest(
@@ -399,7 +398,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				);
 				suggest.onSelectCb = (file) => {
 					const wikilink = `[[${ file.basename }]]`;
-					this.result[resultKey] = wikilink;
+					store(wikilink);
 					text.setValue(wikilink);
 				};
 			});
@@ -414,12 +413,12 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildNoteListSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string[]>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
 		const entries = this.listAt(resultKey);
 
@@ -455,10 +454,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						.setIcon('trash')
 						.setTooltip(`Remove ${ label.toLowerCase() }`)
 						.onClick(() => {
-							entries.splice(
-								index,
-								1
-							);
+							entries.splice(index, 1);
 							renderRows();
 						}));
 			});
@@ -482,19 +478,22 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildNoteSuggestSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
+		const store = (value: string): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+		};
 		
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
 				text.setPlaceholder(placeholder).onChange((value) => {
-					this.result[resultKey] = value;
+					store(value);
 				});
 
 				const suggest = new NoteSuggest(
@@ -503,7 +502,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					field
 				);
 				suggest.onSelectCb = (file) => {
-					this.result[resultKey] = file.basename;
+					store(file.basename);
 				};
 			});
 	}
@@ -524,10 +523,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					await this.onSubmit(this.result);
 					this.close();
 				} catch (error) {
-					reportError(
-						'create',
-						error
-					);
+					reportError('create', error);
 
 					if (wasNoteCreated(error)) {
 						this.close();
@@ -546,17 +542,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildTextSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => text.setPlaceholder(placeholder).onChange((value) => {
-				this.result[resultKey] = value;
+				this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
 			}));
 	}
 
@@ -568,19 +564,22 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildTextSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextSuggestFieldOptions
+		field: TextSuggestFieldOptions<KeysOfType<TResult, string>>
 	): void {
 		const {
 			frontmatterKey,
 			label,
 			placeholder = '',
-			resultKey,
+			resultKey
 		} = field;
+		const store = (value: string): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+		};
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
 				text.setPlaceholder(placeholder).onChange((value) => {
-					this.result[resultKey] = value;
+					store(value);
 				});
 
 				const suggest = new ValueSuggest(
@@ -590,7 +589,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 					{ mode: 'single' }
 				);
 				suggest.onSelectCb = (value) => {
-					this.result[resultKey] = value;
+					store(value);
 				};
 			});
 	}
@@ -602,19 +601,22 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 */
 	buildToggleSetting(
 		containerEl: HTMLElement,
-		field: ToggleFieldOptions
+		field: ToggleFieldOptions<KeysOfType<TResult, boolean>>
 	): void {
 		const {
 			defaultValue = false,
 			label,
-			resultKey,
+			resultKey
 		} = field;
-		this.result[resultKey] = defaultValue;
+		const store = (value: boolean): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, boolean>];
+		};
+		store(defaultValue);
 
 		new Setting(containerEl)
 			.setName(label)
 			.addToggle((toggle) => toggle.setValue(defaultValue).onChange((value) => {
-				this.result[resultKey] = value;
+				store(value);
 			}));
 	}
 
@@ -624,16 +626,25 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * @param resultKey The key in `this.result`.
 	 * @returns The stored list.
 	 */
-	private listAt(resultKey: string): string[] {
+	private listAt(resultKey: KeysOfType<TResult, string[]>): string[] {
 		const current: unknown = this.result[resultKey];
-		
+
 		if (Array.isArray(current)) {
 			return current as string[];
 		}
 
 		const created: string[] = [];
-		this.result[resultKey] = created;
+		this.result[resultKey] = created as TResult[KeysOfType<TResult, string[]>];
 		return created;
+	}
+
+	/**
+	 * Returns a shared result key typed as a list key of this modal's result.
+	 * @param key The shared key.
+	 * @returns The key.
+	 */
+	private sharedKey(key: keySet): KeysOfType<TResult, string[]> {
+		return key as KeysOfType<TResult, string[]>;
 	}
 
 	/** Empties the modal content. */
@@ -649,7 +660,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 			{
 				frontmatterKey: 'affiliations',
 				label: 'Affiliations',
-				resultKey: 'affiliations',
+				resultKey: this.sharedKey('affiliations')
 			}
 		);
 		this.buildContextSetting(contentEl);
@@ -658,10 +669,24 @@ export class BaseModal extends Modal implements BaseModalInstance {
 			{
 				frontmatterKey: 'tags',
 				label: 'Tags',
-				resultKey: 'tags',
+				resultKey: this.sharedKey('tags')
 			}
 		);
 	}
+}
+
+/**
+ * Returns the default result of the fields every modal collects.
+ * @returns The result.
+ */
+export function baseModalResult(): BaseModalResult {
+	return {
+		affiliations: [],
+		category: [],
+		context: [],
+		filename: '',
+		tags: []
+	};
 }
 
 /**

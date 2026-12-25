@@ -25,6 +25,8 @@ Mechanician: the pact heterodox code builds against, an engine that registers an
 
 ## 1. Scope and Purpose
 
+Where this document and [[Code Style Guide]] conflict, this document takes precedence.
+
 Mechanician is the Apparatus operator within an Obsidian vault. It provides all the commands to scaffold Apparatus modules, instantiate notes pertaining to those modules, and registers and validates heterodox classes.
 
 - Mechanician exposes the shape of its classes as a Pact. Heterodox code, written in TypeScript and compiled by CodeScript Toolkit, builds on it by extending from an orthodox class.
@@ -46,7 +48,7 @@ Mechanician is the Apparatus operator within an Obsidian vault. It provides all 
 | rulebook    | the layer of named Accession rules that classes pick from                                   |
 
 
-### 1.2 Organization
+### 1.2 Project Organization
 
 The repository is a workspace: `apps/mechanician` is the plugin, `packages/pact` holds the Pact types and is consumed by external builders, and `tooling` holds the configs shared by both, except `.gitignore`, which stays at the repository root. Folders for content not yet built are created when the content lands.
 
@@ -97,6 +99,17 @@ tooling/
 - The [[#4. Accession rulebook|rulebook]] is not a class. Every orthodox class may import it, whatever its chain or module.
 - The plugin's exported types live in `types.ts`, which imports the other layers by type only.
 - Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrels among these directories are `bestiary/core/controls/index.ts` and `engine/registry/index.ts`.
+
+### 1.3 Bestiary Organization
+
+```sh
+module/							# core, creative, library, etc
+├── assets/						# all object and modal classes
+├── auxiliary/					# controls/ utils/ whatever;
+# helper modules are organized into their own directories as needed
+├── command-some-command.ts		# all command modules live at the root of the module directory
+└── register.ts					# module command registration
+```
 
 ## 2. Pact
 
@@ -191,6 +204,7 @@ See [CodeScript Toolkit: NPM Modules](https://mnaoumov.dev/obsidian-codescript-t
 ### 3.1 Registry
 
 - Registration is the engine's admission step. Every orthodox class registers at load. A script registers each heterodox class it defines through the API.
+- The API registers and creates only classes that extend an orthodox class.
 - Registration validates the class's static clauses (§2.2) with handwritten guards. A class that fails throws and does not register.
 - Registration claims a `class` value only for a class that declares its own `classValue`. A class that extends an orthodox class and keeps its parent's `class` value claims nothing and is still validated. A `class` value already claimed by another class throws.
 - Notes are found by frontmatter `class`, not by JavaScript class: an extender ships its own creation command—for example `pulpfiction-create-monograph`, which instantiates a `Pulp-Fiction-Monograph`—so subclass discovery is unnecessary in orthodox commands.
@@ -679,12 +693,14 @@ interface BaseOptions {
 
 type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder'>>;
 
+type BaseModalResult = ModalResult<BaseOptions>;
+
 type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T];
 ```
 
 - Even if no values are provided, the fields are still populated in the instantiated object.
 - Each class has an options interface that extends its parent class's options interface: `WorksOptions extends BaseOptions`, and `MonographOptions extends WorksOptions`. Nothing extends a leaf's interface.
-- `BaseModal<TResult>` is generic. Builders constrain their key by value type: `buildTextSetting` accepts `KeysOfType<TResult, string>`, `buildListSetting` accepts `string[]` keys, `buildToggleSetting` accepts `boolean` keys.
+- `BaseModal<TResult>` is generic, and its constructor is `(app, { onSubmit, result })`. Builders constrain their key by value type: `buildTextSetting` accepts `KeysOfType<TResult, string>`, `buildListSetting` accepts `string[]` keys, `buildToggleSetting` accepts `boolean` keys.
 - A command joins the two sides with `new Leaf(app, { ...result, folder })`, so a field a modal collects and a class ignores is a compile error.
 - Each modal tier exports a typed default-result factory in place of `Object.assign(this.result, {...})`.
 - A builder writes `this.result[resultKey] = value` for a key it receives as a generic type. TypeScript cannot prove the value matches whichever key was passed, so each builder contains one type assertion at that write. The assertion is safe because the builder's key parameter is limited to keys whose value type matches (`KeysOfType`), which the compiler checks at every call site.
@@ -764,7 +780,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
-| 2026-12-24 | Removed the container argument from `categoryOptions()`. Settled the instance member list from the code. Replaced references to `getFrontmatterFields()` with the field layout. Added the `BaseClass` specification rewrite to §6.1. Added `findIdentityAffiliation()` to §2.2. Settled that custom modals extend `BaseModal`, with no separate modal package, and that field builders take an options object. Added `engine/registry/` to §1.2. Added the `engine` and `registry` namespaces to §7.9. |
+| 2026-12-24 | Removed the container argument from `categoryOptions()`. Settled the instance member list from the code. Replaced references to `getFrontmatterFields()` with the field layout. Added the `BaseClass` specification rewrite to §6.1. Added `findIdentityAffiliation()` to §2.2. Settled that custom modals extend `BaseModal`, with no separate modal package, and that field builders take an options object. Added `engine/registry/` to §1.2. Added the `engine` and `registry` namespaces to §7.9. This document takes precedence over the Code Style Guide (§1). The API registers and creates only classes extending an orthodox class (§3.1). Added `BaseModalResult` and the `BaseModal` constructor options (§7.8). Removed `appendToFrontmatterArray`, which is not ported (§7.11). |
 | 2026-12-23 | `Entity` ships with Core in the first release. Added the handling of links that name no note (§2.4). A modal stays open after a failure that wrote nothing (§7.11). Accession fields are filled by note pickers (§2.4). Rules naming unknown fields are rejected, and a failed push no longer stops note creation (§2.4). |
 | 2026-12-22 | Added `cardinality` to `AccessionRule` (§2.4) and to the rule tables (§5.2, §5.3). Added `onConflict` to `AccessionRule` (§2.4) and the ownership claim rule (§5.3). |
 | 2026-12-21 | Renumbered Engine, Accession rulebook, and Bestiary to §3–§5 and corrected the cross-references to them. The Pact declares every orthodox class the API serves. The engine applies Accession before `postCreate()`. Scripts register heterodox classes through the API, and the plugin loads no outside code. Added frontmatter writing (§3.5). Pointed Accession references at the rewritten [[Accession Specification]] and removed the two open items it settles. |

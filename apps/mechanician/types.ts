@@ -8,14 +8,14 @@ import type {
 	AccessionRelease,
 	AccessionSkip,
 	ClassStatic,
-	MechanicianApi,
+	MechanicianApi
 } from '@lvnacy/mechanician-pact';
 
 /** The part of a class's static side the engine reads. */
 export type CreatableClass = Pick<ClassStatic, 'classValue' | 'fieldLayout' | 'accessionRules'>;
 
 /** The slice of the plugin that the runtime needs from Obsidian. */
-export type RuntimeHost = Pick<Plugin, 'app' | 'loadData' | 'saveData'>;
+export type RuntimeHost = Pick<Plugin, 'addCommand' | 'app' | 'loadData' | 'saveData'>;
 
 /**
  * Everything an Accession pass will do, resolved before anything is written.
@@ -65,15 +65,4 @@ export interface Runtime {
 	settings: PluginSettings;
 	/** Saves the settings and releases everything the runtime started. */
 	stop(): Promise<void>;
-}
-
-/** The options a value suggest control accepts. */
-export interface ValueSuggestOptions {
-	/** Accepted frontmatter `class` values. */
-	expectedClass?: string[];
-	/**
-	 * `single` completes the whole field;
-	 * `list` completes the fragment after the last comma.
-	 */
-	mode?: 'single' | 'list';
 }

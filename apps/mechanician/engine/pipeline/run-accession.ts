@@ -3,7 +3,7 @@ import type { App } from 'obsidian';
 import type {
 	AccessionResult,
 	AccessionRule,
-	ClassInstance,
+	ClassInstance
 } from '@lvnacy/mechanician-pact';
 import {
 	layoutKeysOf,

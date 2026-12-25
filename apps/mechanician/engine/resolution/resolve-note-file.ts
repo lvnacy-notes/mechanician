@@ -1,8 +1,8 @@
 /** @file Resolves a wikilink to the note it points at. */
-import { parseLinktext } from 'obsidian';
-import type {
-	App,
-	TFile
+import {
+	parseLinktext,
+	type App,
+	type TFile
 } from 'obsidian';
 
 /**
@@ -14,21 +14,21 @@ import type {
  * @param rawLink The wikilink.
  * @returns The note.
  */
-export function resolveNoteFile(app: App, sourcePath: string, rawLink: string): TFile {
+export function resolveNoteFile(
+	app: App,
+	sourcePath: string,
+	rawLink: string
+): TFile {
 	const trimmed = rawLink.trim();
 	if (!trimmed.startsWith('[[') || !trimmed.endsWith(']]')) {
 		throw new Error(`"${ rawLink }" is not a wikilink.`);
 	}
 
-	const [linktext = ''] = trimmed.slice(
-		2,
-		-2
-	).split('|');
+	const [linktext = ''] = trimmed.slice(2, -2).split('|');
 	const { path } = parseLinktext(linktext.trim());
-	const file = path === '' ? null : app.metadataCache.getFirstLinkpathDest(
-		path,
-		sourcePath
-	);
+	const file = path === ''
+		? null
+		: app.metadataCache.getFirstLinkpathDest(path, sourcePath);
 	if (!file) {
 		throw new Error(`Cannot resolve ${ rawLink } from ${ sourcePath }.`);
 	}

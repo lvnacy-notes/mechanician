@@ -1,5 +1,4 @@
 /** @file Reads a note's cached frontmatter and narrows its values. */
-
 import type {
 	App,
 	TFile
@@ -18,13 +17,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
  * The frontmatter of notes the engine wrote,
  * used until Obsidian's cache has them.
  */
-const written = new WeakMap<
-	TFile,
-	Record<
-		string,
-		unknown
-	>
->();
+const written = new WeakMap<TFile, Record<string, unknown>>();
 
 /**
  * Keeps a newly written note's fields so they
@@ -32,11 +25,11 @@ const written = new WeakMap<
  * @param file The note.
  * @param fields The fields written to it.
  */
-export function rememberFrontmatter(file: TFile, fields: Record<string, unknown>): void {
-	written.set(
-		file,
-		fields
-	);
+export function rememberFrontmatter(
+	file: TFile,
+	fields: Record<string, unknown>
+): void {
+	written.set(file, fields);
 }
 
 /**

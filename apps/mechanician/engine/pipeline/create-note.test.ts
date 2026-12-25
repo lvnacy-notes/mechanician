@@ -3,13 +3,13 @@ import type { App } from 'obsidian';
 import type {
 	AccessionRule,
 	ClassInstance,
-	FrontmatterValue,
+	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
 	it,
-	vi,
+	vi
 } from 'vitest';
 import { createNote } from './create-note';
 
@@ -24,20 +24,26 @@ function vault() {
 		) => {
 			change(written.get(file.basename));
 			return Promise.resolve();
-		},},
+		} },
 		metadataCache: {
 			getFileCache: () => null,
-			getFirstLinkpathDest: (name: string) => notes.get(name) ?? null,
+			getFirstLinkpathDest: (name: string) => notes.get(name) ?? null
 		},
-		vault: {create: (path: string) => {
-			const basename = path.replace(/\.md$/, '');
-			const file = { basename, path };
-			notes.set(basename, file);
-			written.set(basename, {});
-			return Promise.resolve(file);
-		},getAbstractFileByPath: () => null,},
+		vault: {
+			create: (path: string) => {
+				const basename = path.replace(/\.md$/, '');
+				const file = { basename, path };
+				notes.set(basename, file);
+				written.set(basename, {});
+				return Promise.resolve(file);
+			},
+			getAbstractFileByPath: () => null
+		}
 	} as unknown as App;
-	return { app, written };
+	return {
+		app,
+		written
+	};
 }
 
 /**
@@ -74,7 +80,7 @@ const rule: AccessionRule = {
 	strict: true,
 	targetClass: ['person'],
 	targetField: 'possessions',
-	values: 'self',
+	values: 'self'
 };
 
 describe('createNote', () => {
@@ -84,7 +90,10 @@ describe('createNote', () => {
 		await createNote(app, note('Ada', { class: 'person' }));
 		await createNote(app, note(
 			'Ring',
-			{ class: 'artifact', possessor: '[[Ada]]' },
+			{
+				class: 'artifact',
+				possessor: '[[Ada]]'
+			},
 			[rule]
 		));
 
@@ -92,14 +101,20 @@ describe('createNote', () => {
 	});
 
 	it('finishes creating the note when a push fails', async () => {
-		const { app, written } = vault();
+		const {
+			app,
+			written
+		} = vault();
 		const postCreate = vi.fn(() => Promise.resolve());
 		await createNote(app, note('Ada', { class: 'person' }));
 		written.set('Ada', { possessions: 'text' });
 
 		const { accession } = await createNote(app, note(
 			'Ring',
-			{ class: 'artifact', possessor: '[[Ada]]' },
+			{
+				class: 'artifact',
+				possessor: '[[Ada]]'
+			},
 			[rule],
 			postCreate
 		));
@@ -109,14 +124,16 @@ describe('createNote', () => {
 	});
 
 	it('rejects a rule that reads a field the class does not have', async () => {
-		const { app, written } = vault();
+		const {
+			app,
+			written
+		} = vault();
 
 		await expect(createNote(app, note(
 			'Ring',
 			{ class: 'artifact' },
 			[rule]
-		)))
-			.rejects.toThrow('reads "possessor"');
+		))).rejects.toThrow('reads "possessor"');
 		expect(written.size).toBe(0);
 	});
 });

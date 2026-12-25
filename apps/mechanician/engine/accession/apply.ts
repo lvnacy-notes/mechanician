@@ -5,20 +5,20 @@ import type {
 	AccessionResult,
 	AccessionSkip,
 	AccessionTransfer,
-	FailedPush,
+	FailedPush
 } from '@lvnacy/mechanician-pact';
 import { errorMessage } from '../errors/report';
 import {
 	mergeLinkIntoFrontmatterArray,
 	removeLinkFromFrontmatterArray,
 	setLinkInFrontmatter,
-	transferLinkInFrontmatter,
+	transferLinkInFrontmatter
 } from '../frontmatter/merge-link';
 import { resolveNoteFile } from '../resolution/resolve-note-file';
 import type {
 	AccessionPlan,
 	PlannedPush,
-	PushResult,
+	PushResult
 } from '../../types';
 
 /**
@@ -40,7 +40,7 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
 		const push: AccessionPush = {
 			targetPath: planned.target.path,
 			targetField: planned.targetField,
-			value: planned.value,
+			value: planned.value
 		};
 
 		try {
@@ -51,7 +51,7 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
 					targetPath: push.targetPath,
 					targetField: push.targetField,
 					previous,
-					value: push.value,
+					value: push.value
 				});
 				const reason = await release(
 					app,
@@ -72,7 +72,7 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
 				} else {
 					skipped.push({
 						ruleId: planned.ruleId,
-						reason: `Accession rule "${ planned.ruleId }": ${ reason }`,
+						reason: `Accession rule "${ planned.ruleId }": ${ reason }`
 					});
 				}
 			}
@@ -86,7 +86,7 @@ export async function applyAccession(app: App, plan: AccessionPlan): Promise<Acc
 		pushed,
 		unchanged,
 		skipped,
-		transferred,
+		transferred
 	};
 }
 
@@ -106,7 +106,7 @@ async function performPush(
 		onConflict,
 		target,
 		targetField,
-		value,
+		value
 	} = planned;
 
 	if (onConflict) {
@@ -148,7 +148,11 @@ async function performPush(
  * @param value The value.
  * @returns Whether it names a note.
  */
-function namesNote(app: App, sourcePath: string, value: string): boolean {
+function namesNote(
+	app: App,
+	sourcePath: string,
+	value: string
+): boolean {
 	try {
 		resolveNoteFile(
 			app,

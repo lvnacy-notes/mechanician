@@ -1,6 +1,10 @@
 /** @file The public surface of the bestiary layer. */
-export * from './core/BaseClass';
-export * from './core/BaseModal';
+export { register as registerCore } from './core/register';
+export * from './core/assets/Archive';
+export * from './core/assets/BaseClass';
+export * from './core/assets/BaseModal';
+export * from './core/assets/Image';
+export * from './core/assets/ImageModal';
 export * from './core/controls/FileSuggest';
 export * from './core/controls/FolderSuggest';
 export * from './core/controls/NoteSuggest';

@@ -18,10 +18,7 @@ export function assertNoHash(
 	}
 
 	if (Array.isArray(value)) {
-		value.forEach((item) => assertNoHash(
-			key,
-			item
-		));
+		value.forEach((item) => assertNoHash(key, item));
 		return;
 	}
 
@@ -30,10 +27,7 @@ export function assertNoHash(
 			childKey,
 			childValue
 		] of Object.entries(value)) {
-			assertNoHash(
-				childKey,
-				childValue
-			);
+			assertNoHash(childKey, childValue);
 		}
 	}
 }
@@ -53,15 +47,12 @@ export function buildFrontmatterBlock(fields: Record<
 	const entries = Object.entries(fields).map(([
 		key,
 		value
-	]) => formatEntry(
-		key,
-		value
-	));
+	]) => formatEntry(key, value));
 
 	return [
 		'---',
 		...entries,
-		'---',
+		'---'
 	].join('\n');
 }
 
@@ -75,20 +66,14 @@ function formatEntry(
 	key: string,
 	value: FrontmatterValue | undefined
 ): string {
-	assertNoHash(
-		key,
-		value
-	);
+	assertNoHash(key, value);
 
 	if (Array.isArray(value) && value.some((item) => typeof item === 'object' && item !== null)) {
 		throw new Error(`The list "${ key }" holds a value that is not text, a number, or a boolean.`);
 	}
 
 	if (isEmpty(value)) {
-		return stringifyYaml({ [key]: '' }).replace(
-			/ ""\n?$/,
-			''
-		);
+		return stringifyYaml({ [key]: '' }).replace(/ ""\n?$/, '');
 	}
 
 	return stringifyYaml({ [key]: value }).trimEnd();

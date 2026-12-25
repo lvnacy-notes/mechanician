@@ -55,10 +55,7 @@ Build order: finish the base work, then Creative, then `Entity`.
 ## 5. Code that trails the SPEC
 ---
 
-These need no SPEC decision.
-
-- `engine.createNote` still accepts any instance.
-- `packages/pact` declares `BaseClass` and `BaseModal` only; the Pact covers every orthodox class the API serves.
+None open.
 
 ## 6. Engine defects to fix before building on it
 ---

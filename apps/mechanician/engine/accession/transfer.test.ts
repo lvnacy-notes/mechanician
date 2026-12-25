@@ -7,7 +7,7 @@ import type {
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
 import { applyAccession } from './apply';
 import { planAccession } from './plan';
@@ -25,7 +25,7 @@ const claim: AccessionRule = {
 	strict: false,
 	targetClass: ['artifact'],
 	targetField: 'possessor',
-	values: 'self',
+	values: 'self'
 };
 
 /** Builds a vault of the Ring, held by Smeagol, and Smeagol. */
@@ -41,22 +41,25 @@ function vault() {
 				'[[Ring|precious]]',
 				'[[Fish]]'
 			]
-		},
+		}
 	};
 	const fileOf = (name: string) => name in notes ? {
 		basename: name,
 		path: name
 	} : null;
-	const app = { fileManager: { processFrontMatter: (
-		file: { basename: string },
-		change: (data: unknown) => void
-	) => {
-		change(notes[file.basename]);
-		return Promise.resolve();
-	},},metadataCache: {
-		getFileCache: (file: { basename: string }) => ({ frontmatter: notes[file.basename] }),
-		getFirstLinkpathDest: fileOf,
-	},} as unknown as App;
+	const app = {
+		fileManager: { processFrontMatter: (
+			file: { basename: string },
+			change: (data: unknown) => void
+		) => {
+			change(notes[file.basename]);
+			return Promise.resolve();
+		} },
+		metadataCache: {
+			getFileCache: (file: { basename: string }) => ({ frontmatter: notes[file.basename] }),
+			getFirstLinkpathDest: fileOf
+		}
+	} as unknown as App;
 	return {
 		app,
 		notes
@@ -64,7 +67,11 @@ function vault() {
 }
 
 /** Runs the claim for a new owner. */
-function claimRing(app: App, owner: string, rule = claim) {
+function claimRing(
+	app: App,
+	owner: string,
+	rule = claim
+) {
 	const source = {
 		filename: owner,
 		fieldValue: () => ['[[Ring]]']
@@ -76,10 +83,7 @@ function claimRing(app: App, owner: string, rule = claim) {
 		new Set(['possessions']),
 		[rule]
 	);
-	return applyAccession(
-		app,
-		plan
-	);
+	return applyAccession(app, plan);
 }
 
 describe('transfer', () => {
@@ -89,15 +93,9 @@ describe('transfer', () => {
 			notes
 		} = vault();
 
-		const result = await claimRing(
-			app,
-			'Bilbo'
-		);
+		const result = await claimRing(app, 'Bilbo');
 		notes.Bilbo = { possessions: ['[[Ring]]'] };
-		await claimRing(
-			app,
-			'Frodo'
-		);
+		await claimRing(app, 'Frodo');
 
 		expect(notes.Ring?.possessor).toBe('[[Frodo]]');
 		expect(notes.Ring?.['former-possessors']).toEqual([
@@ -119,10 +117,7 @@ describe('transfer', () => {
 			possessor: 'a stranger'
 		};
 
-		await claimRing(
-			app,
-			'Bilbo'
-		);
+		await claimRing(app, 'Bilbo');
 
 		expect(notes.Ring.possessor).toBe('[[Bilbo]]');
 		expect(notes.Ring['former-possessors']).toBeUndefined();
@@ -139,10 +134,7 @@ describe('transfer', () => {
 			'former-possessors': 'text'
 		};
 
-		const result = await claimRing(
-			app,
-			'Bilbo'
-		);
+		const result = await claimRing(app, 'Bilbo');
 
 		expect(result.failed[0]?.reason).toContain('is not a list');
 		expect(notes.Ring.possessor).toBe('[[Smeagol]]');
@@ -155,10 +147,7 @@ describe('transfer', () => {
 		} = vault();
 		notes.Smeagol = { possessions: 'text' };
 
-		const result = await claimRing(
-			app,
-			'Bilbo'
-		);
+		const result = await claimRing(app, 'Bilbo');
 
 		expect(result.failed[0]?.reason).toContain('was transferred, but not removed');
 	});

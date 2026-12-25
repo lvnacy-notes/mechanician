@@ -3,7 +3,7 @@ import type { ClassInstance } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
 import { notePath } from './note-path';
 
@@ -20,7 +20,7 @@ describe('notePath', () => {
 		[
 			'A/B',
 			'A/B/Note.md'
-		],
+		]
 	])('builds the path in folder "%s"', (folder, expected) => {
 		expect(notePath({
 			filename: 'Note',

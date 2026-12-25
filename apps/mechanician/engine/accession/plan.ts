@@ -10,7 +10,7 @@ import type {
 	AccessionRule,
 	AccessionSkip,
 	ClassInstance,
-	FrontmatterValue,
+	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
 import { errorMessage } from '../errors/report';
 import { assertNoHash } from '../frontmatter/build-frontmatter-block';
@@ -26,16 +26,13 @@ import { resolveNoteFile } from '../resolution/resolve-note-file';
 import type {
 	AccessionPlan,
 	DroppedLink,
-	PlannedPush,
+	PlannedPush
 } from '../../types';
 
 /** What the planning of one rule reads and records. */
 interface RuleContext {
 	app: App;
-	claimed: Map<
-		string,
-		string
-	>;
+	claimed: Map<string, string>;
 	dropped: DroppedLink[];
 	layoutKeys: ReadonlySet<string>;
 	rule: AccessionRule;
@@ -51,17 +48,17 @@ interface RuleContext {
  * @param files The candidate targets.
  * @returns The files that pass.
  */
-function checkTargetClass(context: RuleContext, files: TFile[]): TFile[] {
+function checkTargetClass(
+	context: RuleContext,
+	files: TFile[]
+): TFile[] {
 	const {
 		app,
 		rule
 	} = context;
 
 	return files.filter((file) => {
-		const actual = readFrontmatter(
-			app,
-			file
-		).class;
+		const actual = readFrontmatter(app, file).class;
 		if (typeof actual === 'string' && rule.targetClass.includes(actual)) {
 			return true;
 		}
@@ -81,10 +78,13 @@ function checkTargetClass(context: RuleContext, files: TFile[]): TFile[] {
  * @param reason What went wrong.
  * @returns `null`, for a lenient rule.
  */
-function fail(context: RuleContext, reason: string): null {
+function fail(
+	context: RuleContext,
+	reason: string
+): null {
 	const {
 		rule,
-		skipped,
+		skipped
 	} = context;
 	const message = `Accession rule "${ rule.id }": ${ reason }`;
 
@@ -148,13 +148,13 @@ export function planAccession(
 		rule,
 		skipped,
 		source,
-		sourcePath,
+		sourcePath
 	}));
 
 	return {
 		dropped,
 		pushes,
-		skipped,
+		skipped
 	};
 }
 
@@ -169,10 +169,7 @@ function planRule(context: RuleContext): PlannedPush[] {
 		context,
 		uniqueFiles(reachTargets(context))
 	);
-	const linked = rule.values === 'self' ? null : resolveValues(
-		context,
-		rule.values.fields
-	);
+	const linked = rule.values === 'self' ? null : resolveValues(context, rule.values.fields);
 	if (targets.length === 0) {
 		return [];
 	}
@@ -201,7 +198,7 @@ function planRule(context: RuleContext): PlannedPush[] {
 		strict: rule.strict,
 		target,
 		targetField: rule.targetField,
-		value,
+		value
 	})));
 }
 
@@ -223,13 +220,10 @@ function claimSingle(
 	const {
 		app,
 		claimed,
-		rule,
+		rule
 	} = context;
 	const key = `${ target.path }\n${ rule.targetField }`;
-	const current = readFrontmatter(
-		app,
-		target
-	)[rule.targetField];
+	const current = readFrontmatter(app, target)[rule.targetField];
 	const identity = noteIdentity(value);
 
 	const taken = claimed.get(key)
@@ -245,10 +239,7 @@ function claimSingle(
 		);
 		return false;
 	}
-	claimed.set(
-		key,
-		identity
-	);
+	claimed.set(key, identity);
 	return true;
 }
 
@@ -261,22 +252,16 @@ function claimSingle(
  */
 function reachTargets(context: RuleContext): TFile[] {
 	const { app, rule } = context;
-	const direct = rule.from.flatMap((field) => resolveOwn(
-		context,
-		field
-	));
-
+	const direct = rule.from.flatMap((field) => resolveOwn(context, field));
 	const { through } = rule;
+
 	if (through === undefined) {
 		return direct;
 	}
 
 	return direct.flatMap((intermediate) => resolveAll(
 		context,
-		toLinkList(readFrontmatter(
-			app,
-			intermediate
-		)[through]),
+		toLinkList(readFrontmatter(app, intermediate)[through]),
 		intermediate.path
 	));
 }
@@ -288,7 +273,11 @@ function reachTargets(context: RuleContext): TFile[] {
  * @param fromPath The path of the note that contains the links.
  * @returns The resolved notes.
  */
-function resolveAll(context: RuleContext, links: string[], fromPath: string): TFile[] {
+function resolveAll(
+	context: RuleContext,
+	links: string[],
+	fromPath: string
+): TFile[] {
 	return links.flatMap((link) => {
 		const file = resolveLink(
 			context,
@@ -307,7 +296,11 @@ function resolveAll(context: RuleContext, links: string[], fromPath: string): TF
  * @returns The note, or `null` when the link
  * did not resolve in a lenient rule.
  */
-function resolveLink(context: RuleContext, link: string, fromPath: string): TFile | null {
+function resolveLink(
+	context: RuleContext,
+	link: string,
+	fromPath: string
+): TFile | null {
 	try {
 		return resolveNoteFile(
 			context.app,
@@ -315,10 +308,7 @@ function resolveLink(context: RuleContext, link: string, fromPath: string): TFil
 			link
 		);
 	} catch (error) {
-		return fail(
-			context,
-			errorMessage(error)
-		);
+		return fail(context, errorMessage(error));
 	}
 }
 
@@ -329,16 +319,16 @@ function resolveLink(context: RuleContext, link: string, fromPath: string): TFil
  * @param field The field name.
  * @returns The linked notes.
  */
-function resolveOwn(context: RuleContext, field: string): TFile[] {
+function resolveOwn(
+	context: RuleContext,
+	field: string
+): TFile[] {
 	const {
 		dropped,
 		sourcePath
 	} = context;
 
-	return linksIn(
-		context,
-		field
-	).flatMap((link) => {
+	return linksIn(context, field).flatMap((link) => {
 		const file = resolveLink(
 			context,
 			link,
@@ -380,16 +370,13 @@ function selfValue(context: RuleContext): string[] {
  * @param fields The fields to read.
  * @returns The values.
  */
-function resolveValues(context: RuleContext, fields: string[]): string[] {
-	const files = fields.flatMap((field) => resolveOwn(
-		context,
-		field
-	));
+function resolveValues(
+	context: RuleContext,
+	fields: string[]
+): string[] {
+	const files = fields.flatMap((field) => resolveOwn(context, field));
 	const links = [...new Set(files.map((file) => toWikilink(file.basename)))];
-	assertNoHash(
-		context.rule.targetField,
-		links
-	);
+	assertNoHash(context.rule.targetField, links);
 	return links;
 }
 

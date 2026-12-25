@@ -8,10 +8,7 @@
  */
 export function markNoteCreated(error: unknown): Error {
 	const marked = error instanceof Error ? error : new Error(String(error));
-	return Object.assign(
-		marked,
-		{ noteCreated: true }
-	);
+	return Object.assign(marked, { noteCreated: true });
 }
 
 /**

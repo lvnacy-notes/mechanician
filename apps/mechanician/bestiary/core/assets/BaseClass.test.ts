@@ -6,10 +6,10 @@ import type {
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
 import { BaseClass } from './BaseClass';
-import { rememberFrontmatter } from '../../engine';
+import { rememberFrontmatter } from '../../../engine';
 
 /**
  * Builds an app whose metadata cache holds the given frontmatter.
@@ -33,7 +33,7 @@ describe('BaseClass.findIdentityAffiliation', () => {
 		],
 		['world.solo', 'world.solo'],
 		[['era.old'], undefined],
-		[undefined, undefined],
+		[undefined, undefined]
 	])('reads %j', (affiliations, expected) => {
 		expect(BaseClass.findIdentityAffiliation(
 			appWith({ affiliations }),

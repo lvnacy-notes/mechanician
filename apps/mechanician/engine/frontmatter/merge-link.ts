@@ -2,7 +2,6 @@
  * @file Writes links into list and text frontmatter
  * fields without repeating or replacing them.
  */
-
 import type {
 	App,
 	TFile
@@ -33,6 +32,7 @@ export async function mergeLinkIntoFrontmatterArray(
 
 	await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 		const current = frontmatter[key];
+		
 		if (current !== undefined && current !== null && !Array.isArray(current)) {
 			throw new Error(`The field "${ key }" in ${ file.path } is not a list.`);
 		}
@@ -40,6 +40,7 @@ export async function mergeLinkIntoFrontmatterArray(
 		const entries: unknown[] = Array.isArray(current) ? current : [];
 		const identity = noteIdentity(link);
 		const present = entries.some((entry) => typeof entry === 'string' && noteIdentity(entry) === identity);
+
 		if (present) {
 			return;
 		}

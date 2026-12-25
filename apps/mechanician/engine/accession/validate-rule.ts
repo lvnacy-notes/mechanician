@@ -30,10 +30,7 @@ export function assertAccessionRules(
 		ids.add(id);
 	});
 	const checked = rules as AccessionRule[];
-	assertOneCardinalityPerField(
-		checked,
-		owner
-	);
+	assertOneCardinalityPerField(checked, owner);
 	return checked;
 }
 
@@ -55,10 +52,7 @@ export function assertOneCardinalityPerField(
 		if ((declared.get(targetField) ?? cardinality) !== cardinality) {
 			throw new Error(`${ owner }: "${ targetField }" is declared with both cardinalities.`);
 		}
-		declared.set(
-			targetField,
-			cardinality
-		);
+		declared.set(targetField, cardinality);
 	}
 }
 
@@ -129,10 +123,7 @@ function assertRule(
 	if (rule.cardinality !== 'one' && rule.cardinality !== 'many') {
 		throw new Error(`${ label }: "cardinality" must be 'one' or 'many'.`);
 	}
-	assertRelease(
-		rule,
-		label
-	);
+	assertRelease(rule, label);
 	if (typeof rule.strict !== 'boolean') {
 		throw new Error(`${ label }: "strict" must be true or false.`);
 	}

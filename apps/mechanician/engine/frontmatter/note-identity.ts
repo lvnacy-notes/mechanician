@@ -10,13 +10,7 @@
  * @returns The basename.
  */
 export function noteIdentity(link: string): string {
-	const inner = link.trim().replace(
-		/^\[\[/,
-		''
-	).replace(
-		/\]\]$/,
-		''
-	);
+	const inner = link.trim().replace(/^\[\[/, '').replace(/\]\]$/, '');
 	const [target = ''] = inner.split('|');
 	const [withoutSubpath = ''] = target.split('#');
 	const segments = withoutSubpath.split('/');

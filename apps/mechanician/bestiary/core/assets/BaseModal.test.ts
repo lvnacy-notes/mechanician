@@ -10,10 +10,13 @@ import {
 	describe,
 	expect,
 	it,
-	vi,
+	vi
 } from 'vitest';
-import { BaseModal } from './BaseModal';
-import { markNoteCreated } from '../../engine/errors/note-created';
+import {
+	BaseModal,
+	baseModalResult
+} from './BaseModal';
+import { markNoteCreated } from '../../../engine';
 
 /**
  * Runs the Create button's click handler on a modal whose submit callback is
@@ -24,20 +27,11 @@ import { markNoteCreated } from '../../engine/errors/note-created';
 async function submit(onSubmit: () => Promise<void>) {
 	const modal = new BaseModal(
 		App.createConfigured__().asOriginalType__(),
-		onSubmit
+		{ onSubmit, result: baseModalResult() }
 	);
-	const close = vi.spyOn(
-		modal,
-		'close'
-	);
-	const onClick = vi.spyOn(
-		ButtonComponent.prototype,
-		'onClick'
-	);
-	const setDisabled = vi.spyOn(
-		ButtonComponent.prototype,
-		'setDisabled'
-	);
+	const close = vi.spyOn(modal, 'close');
+	const onClick = vi.spyOn(ButtonComponent.prototype, 'onClick');
+	const setDisabled = vi.spyOn(ButtonComponent.prototype, 'setDisabled');
 
 	modal.buildSubmitButton(modal.contentEl);
 	await onClick.mock.lastCall?.[0](new MouseEvent('click'));

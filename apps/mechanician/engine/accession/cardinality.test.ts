@@ -7,7 +7,7 @@ import type {
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
 import { applyAccession } from './apply';
 import { planAccession } from './plan';
@@ -24,7 +24,7 @@ const rule: AccessionRule = {
 	strict: true,
 	targetClass: ['scene'],
 	targetField: 'successor',
-	values: 'self',
+	values: 'self'
 };
 
 /** A note object whose `predecessor` links to `Old`. */
@@ -52,13 +52,16 @@ function appWith(frontmatter: Record<string, unknown>): App {
 		}},
 		metadataCache: {
 			getFileCache: () => ({ frontmatter }),
-			getFirstLinkpathDest: () => file,
+			getFirstLinkpathDest: () => file
 		}
 	} as unknown as App;
 }
 
 /** Plans the rules against an app. */
-function plan(app: App, rules: AccessionRule[]) {
+function plan(
+	app: App,
+	rules: AccessionRule[]
+) {
 	return planAccession(
 		app,
 		source,
@@ -80,13 +83,7 @@ describe('single-link Accession', () => {
 		};
 		const app = appWith(data);
 
-		await applyAccession(
-			app,
-			plan(
-				app,
-				[rule]
-			)
-		);
+		await applyAccession(app, plan(app, [rule]));
 
 		expect(data.successor).toBe('[[New]]');
 	});
@@ -98,13 +95,7 @@ describe('single-link Accession', () => {
 		};
 		const app = appWith(data);
 
-		const result = await applyAccession(
-			app,
-			plan(
-				app,
-				[rule]
-			)
-		);
+		const result = await applyAccession(app, plan(app, [rule]));
 
 		expect(data.successor).toBe('[[New|alias]]');
 		expect(result.unchanged).toHaveLength(1);
@@ -116,10 +107,7 @@ describe('single-link Accession', () => {
 			successor: '[[Other]]'
 		});
 
-		expect(() => plan(
-			app,
-			[rule]
-		)).toThrow('already holds something else');
+		expect(() => plan(app, [rule])).toThrow('already holds something else');
 	});
 
 	it('skips for a lenient rule when another note is named', () => {
@@ -127,13 +115,10 @@ describe('single-link Accession', () => {
 			class: 'scene',
 			successor: '[[Other]]'
 		});
-		const planned = plan(
-			app,
-			[{
-				...rule,
-				strict: false
-			}]
-		);
+		const planned = plan(app, [{
+			...rule,
+			strict: false
+		}]);
 
 		expect(planned.pushes).toEqual([]);
 		expect(planned.skipped).toHaveLength(1);
@@ -145,19 +130,13 @@ describe('single-link Accession', () => {
 	])('never overwrites a value that appears after planning (strict: %j)', async (strict) => {
 		const data: Record<string, unknown> = { class: 'scene' };
 		const app = appWith(data);
-		const planned = plan(
-			app,
-			[{
-				...rule,
-				strict
-			}]
-		);
+		const planned = plan(app, [{
+			...rule,
+			strict
+		}]);
 		data.successor = '[[Other]]';
 
-		const result = await applyAccession(
-			app,
-			planned
-		);
+		const result = await applyAccession(app, planned);
 
 		expect(result.failed).toHaveLength(strict ? 1 : 0);
 		expect(result.skipped).toHaveLength(strict ? 0 : 1);
@@ -169,14 +148,7 @@ describe('single-link Accession', () => {
 			class: 'scene',
 			successor: []
 		});
-
-		const result = await applyAccession(
-			app,
-			plan(
-				app,
-				[rule]
-			)
-		);
+		const result = await applyAccession(app, plan(app, [rule]));
 
 		expect(result.failed[0]?.reason).toContain('is a list');
 	});
@@ -190,12 +162,9 @@ describe('single-link Accession', () => {
 	});
 
 	it('rejects a rule without a cardinality', () => {
-		expect(() => assertAccessionRules(
-			[{
-				...rule,
-				cardinality: undefined
-			}],
-			'Scene'
-		)).toThrow('cardinality');
+		expect(() => assertAccessionRules([{
+			...rule,
+			cardinality: undefined
+		}], 'Scene')).toThrow('cardinality');
 	});
 });

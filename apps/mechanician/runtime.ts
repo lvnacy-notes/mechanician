@@ -1,9 +1,15 @@
 /**
  * @file Starts the plugin: loads the settings,
- * builds the registry and the API, and returns the running plugin.
+ * claims the orthodox classes, adds the commands, builds the API, and returns
+ * the running plugin.
  */
 import { buildApiV1 } from './api/v1';
-import { ClassRegistry } from './registry';
+import {
+	Archive,
+	Image,
+	registerCore
+} from './bestiary';
+import { ClassRegistry } from './engine';
 import { normalizeSettings } from './settings/normalizeSettings';
 import type {
 	Runtime,
@@ -18,16 +24,17 @@ import type {
  */
 export async function startRuntime(host: RuntimeHost): Promise<Runtime> {
 	const settings = normalizeSettings(await host.loadData());
-	const api = { v1: buildApiV1(
-		host.app,
-		new ClassRegistry()
-	) };
+	const registry = new ClassRegistry();
+	registry.register(Archive);
+	registry.register(Image);
+	registerCore(host);
+	const api = { v1: buildApiV1(host.app, registry) };
 
 	return {
 		api,
 		settings,
 		stop: async (): Promise<void> => {
 			await host.saveData(settings);
-		},
+		}
 	};
 }

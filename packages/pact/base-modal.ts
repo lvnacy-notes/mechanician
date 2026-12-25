@@ -6,21 +6,24 @@ import type {
 	App,
 	Modal
 } from 'obsidian';
+import type { BaseOptions } from './options';
 
 /** The constructor of `BaseModal`. */
-export type BaseModalConstructor = new (
+export type BaseModalConstructor = new <TResult extends BaseModalResult = BaseModalResult>(
 	app: App,
-	onSubmit: (result: BaseModalResult) => void | Promise<void>
-) => BaseModalInstance;
+	options: BaseModalOptions<TResult>
+) => BaseModalInstance<TResult>;
 
 /** The members of a `BaseModal` instance. */
-export interface BaseModalInstance extends Modal {
+export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalResult>
+	extends Modal
+{
 
 	/** Called with the result object when the Create button is clicked. */
-	readonly onSubmit: (result: BaseModalResult) => void | Promise<void>;
+	readonly onSubmit: (result: TResult) => void | Promise<void>;
 
 	/** The values collected so far. */
-	readonly result: BaseModalResult;
+	readonly result: TResult;
 
 	/** Renders the Category field from the class's category vocabulary. */
 	buildCategorySetting(
@@ -34,31 +37,31 @@ export interface BaseModalInstance extends Modal {
 	/** Renders a pick-one dropdown storing the selection as a string array. */
 	buildDropdownArraySetting(
 		containerEl: HTMLElement,
-		field: ChoiceFieldOptions
+		field: ChoiceFieldOptions<KeysOfType<TResult, string[]>>
 	): void;
 	
 	/** Renders a pick-one dropdown that stores the selected string. */
 	buildDropdownSetting(
 		containerEl: HTMLElement,
-		field: DropdownFieldOptions
+		field: DropdownFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/** Renders a text input with file suggestions storing the file path. */
 	buildFileSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/** Renders a text input with folder suggestions storing the path. */
 	buildFolderSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/** Renders a comma-separated input storing trimmed, non-empty entries. */
 	buildListSetting(
 		containerEl: HTMLElement,
-		field: ListFieldOptions
+		field: ListFieldOptions<KeysOfType<TResult, string[]>>
 	): void;
 	
 	/**
@@ -67,7 +70,7 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildListSuggestSetting(
 		containerEl: HTMLElement,
-		field: ListSuggestFieldOptions
+		field: ListSuggestFieldOptions<KeysOfType<TResult, string[]>>
 	): void;
 	
 	/**
@@ -75,13 +78,13 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildMultiSelectSetting(
 		containerEl: HTMLElement,
-		field: ChoiceFieldOptions
+		field: ChoiceFieldOptions<KeysOfType<TResult, string[]>>
 	): void;
 	
 	/** Renders a note picker storing one `[[basename]]` wikilink. */
 	buildNoteLinkSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/**
@@ -90,13 +93,13 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildNoteListSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string[]>>
 	): void;
 	
 	/** Renders a note picker storing the bare file basename. */
 	buildNoteSuggestSetting(
 		containerEl: HTMLElement,
-		field: NoteFieldOptions
+		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/**
@@ -112,19 +115,19 @@ export interface BaseModalInstance extends Modal {
 	/** Renders a plain text input that stores the entered string. */
 	buildTextSetting(
 		containerEl: HTMLElement,
-		field: TextFieldOptions
+		field: TextFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/** Renders a text input with value suggestions from a frontmatter key. */
 	buildTextSuggestSetting(
 		containerEl: HTMLElement,
-		field: TextSuggestFieldOptions
+		field: TextSuggestFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
 	/** Renders a single toggle that stores a boolean. */
 	buildToggleSetting(
 		containerEl: HTMLElement,
-		field: ToggleFieldOptions
+		field: ToggleFieldOptions<KeysOfType<TResult, boolean>>
 	): void;
 	
 	/** Empties the modal content. */
@@ -134,13 +137,24 @@ export interface BaseModalInstance extends Modal {
 	onOpen(): void;
 }
 
-/** The values a modal collects. Every modal carries the shared list fields. */
-export interface BaseModalResult {
-	affiliations: string[];
-	context: string[];
-	tags: string[];
-	[key: string]: unknown;
+/** The keys of `T` whose values are of type `V`. */
+export type KeysOfType<T, V> = {
+	[K in keyof T]-?: T[K] extends V ? K : never;
+}[keyof T] & string;
+
+/** What the `BaseModal` constructor takes beside the app. */
+export interface BaseModalOptions<TResult extends BaseModalResult> {
+	/** Called with the result object when the Create button is clicked. */
+	onSubmit: (result: TResult) => void | Promise<void>;
+	/** The result object, holding a default for every key. */
+	result: TResult;
 }
+
+/** The values every modal collects. */
+export type BaseModalResult = ModalResult<BaseOptions>;
+
+/** The result of a modal that collects the options of a class. */
+export type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder'>>;
 
 /** The options of the Category field. */
 export interface CategoryFieldOptions {
@@ -149,27 +163,28 @@ export interface CategoryFieldOptions {
 }
 
 /** The options of a field that offers fixed values. */
-export interface ChoiceFieldOptions extends FieldOptions {
+export interface ChoiceFieldOptions<TKey extends string = string> extends FieldOptions<TKey> {
 	/** The selectable values. */
 	options: string[];
 }
 
 /** The options of a dropdown. */
-export interface DropdownFieldOptions extends ChoiceFieldOptions {
+export interface DropdownFieldOptions<TKey extends string = string>
+	extends ChoiceFieldOptions<TKey> {
 	/** Called with the selected value after it is stored. */
 	onChange?: (value: string) => void;
 }
 
 /** What every labeled field takes. */
-export interface FieldOptions {
+export interface FieldOptions<TKey extends string = string> {
 	/** The field label. */
 	label: string;
 	/** The key in the modal's result. */
-	resultKey: string;
+	resultKey: TKey;
 }
 
 /** The options of a comma-separated field. */
-export interface ListFieldOptions extends TextFieldOptions {
+export interface ListFieldOptions<TKey extends string = string> extends TextFieldOptions<TKey> {
 	/** The comma-separated initial value. */
 	defaultValue?: string;
 	/** The valid entries. Others are stored, with a Notice. */
@@ -177,13 +192,15 @@ export interface ListFieldOptions extends TextFieldOptions {
 }
 
 /** The options of a comma-separated field with suggestions. */
-export interface ListSuggestFieldOptions extends TextSuggestFieldOptions {
+export interface ListSuggestFieldOptions<TKey extends string = string>
+	extends TextSuggestFieldOptions<TKey> {
 	/** The comma-separated initial value. */
 	defaultValue?: string;
 }
 
 /** The options of a note picker field. */
-export interface NoteFieldOptions extends FieldOptions, NoteSuggestOptions {}
+export interface NoteFieldOptions<TKey extends string = string>
+	extends FieldOptions<TKey>, NoteSuggestOptions {}
 
 /** The options a note picker accepts. */
 export interface NoteSuggestOptions {
@@ -208,19 +225,20 @@ export interface NoteSuggestOptions {
 }
 
 /** The options of a text input. */
-export interface TextFieldOptions extends FieldOptions {
+export interface TextFieldOptions<TKey extends string = string> extends FieldOptions<TKey> {
 	/** The input placeholder. */
 	placeholder?: string;
 }
 
 /** The options of a text input with value suggestions. */
-export interface TextSuggestFieldOptions extends TextFieldOptions {
+export interface TextSuggestFieldOptions<TKey extends string = string>
+	extends TextFieldOptions<TKey> {
 	/** The frontmatter key suggestions are drawn from. */
 	frontmatterKey: string;
 }
 
 /** The options of a toggle. */
-export interface ToggleFieldOptions extends FieldOptions {
+export interface ToggleFieldOptions<TKey extends string = string> extends FieldOptions<TKey> {
 	/** The initial value. */
 	defaultValue?: boolean;
 }

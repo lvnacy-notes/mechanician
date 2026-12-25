@@ -32,10 +32,7 @@ export class FolderSuggest extends AbstractInputSuggest<string> {
 	 * @param path The suggested folder path.
 	 * @param el The suggestion element.
 	 */
-	renderSuggestion(
-		path: string,
-		el: HTMLElement
-	): void {
+	renderSuggestion(path: string, el: HTMLElement): void {
 		el.setText(path || '/');
 	}
 

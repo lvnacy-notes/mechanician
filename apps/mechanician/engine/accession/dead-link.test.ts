@@ -7,7 +7,7 @@ import type {
 import {
 	describe,
 	expect,
-	it,
+	it
 } from 'vitest';
 import {
 	planAccession,
@@ -22,7 +22,7 @@ const rule: AccessionRule = {
 	strict: false,
 	targetClass: ['person'],
 	targetField: 'works',
-	values: 'self',
+	values: 'self'
 };
 
 /** An app holding one note, `Ada`. */
@@ -87,7 +87,7 @@ describe('a link that names no note', () => {
 			...rule,
 			from: ['missing'],
 			strict: true,
-			values: { fields: ['authors'] },
+			values: { fields: ['authors'] }
 		};
 
 		expect(() => plan([values])).toThrow('Nobody');

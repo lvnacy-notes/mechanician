@@ -5,12 +5,12 @@ import {
 	AbstractInputSuggest,
 	type App
 } from 'obsidian';
+import type { ValueSuggestOptions } from '@lvnacy/mechanician-pact';
 import {
 	matchesExpectedClass,
 	validateExpectedClass
 } from './validate-expected-class';
 import { readFrontmatter } from '../../../engine';
-import type { ValueSuggestOptions } from '../../../types';
 
 /**
  * Suggests values already used for a frontmatter key across the vault.
@@ -48,14 +48,8 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 			expectedClass
 		}: ValueSuggestOptions = {}
 	) {
-		super(
-			app,
-			inputEl
-		);
-		validateExpectedClass(
-			expectedClass,
-			'ValueSuggest'
-		);
+		super(app, inputEl);
+		validateExpectedClass(expectedClass, 'ValueSuggest');
 		this.expectedClass = expectedClass;
 		this.frontmatterKey = frontmatterKey;
 		this.inputEl = inputEl;
@@ -69,24 +63,17 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 	collectKnownValues(): string[] {
 		const values = new Set<string>();
 		for (const file of this.app.vault.getMarkdownFiles()) {
-			const frontmatter = readFrontmatter(
-				this.app,
-				file
-			);
-			if (!matchesExpectedClass(
-				this.expectedClass,
-				frontmatter.class
-			)) {
+			const frontmatter = readFrontmatter(this.app, file);
+
+			if (!matchesExpectedClass(this.expectedClass, frontmatter.class)) {
 				continue;
 			}
+
 			for (const value of toValueStrings(frontmatter[this.frontmatterKey])) {
 				values.add(value);
 			}
 		}
-		return Array.from(values).sort((
-			a,
-			b
-		) => a.localeCompare(b));
+		return Array.from(values).sort((a, b) => a.localeCompare(b));
 	}
 
 	/**
@@ -118,10 +105,7 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 	 * @param value The suggested value.
 	 * @param el The suggestion element.
 	 */
-	renderSuggestion(
-		value: string,
-		el: HTMLElement
-	): void {
+	renderSuggestion(value: string, el: HTMLElement): void {
 		el.setText(value);
 	}
 
@@ -135,10 +119,7 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 		if (this.mode === 'list') {
 			const current = this.inputEl.value;
 			const lastComma = current.lastIndexOf(',');
-			const prefix = lastComma === -1 ? '' : `${ current.slice(
-				0,
-				lastComma + 1
-			) } `;
+			const prefix = lastComma === -1 ? '' : `${ current.slice(0, lastComma + 1) } `;
 			const newValue = `${ prefix }${ value }, `;
 			this.setValue(newValue);
 			this.close();

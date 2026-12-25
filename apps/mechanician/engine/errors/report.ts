@@ -18,11 +18,11 @@ export function errorMessage(error: unknown): string {
  * @param context What was being done when the error was thrown.
  * @param error The thrown value.
  */
-export function reportError(context: string, error: unknown): void {
-	console.error(
-		`Mechanician: ${ context }`,
-		error
-	);
+export function reportError(
+	context: string,
+	error: unknown
+): void {
+	console.error(`Mechanician: ${ context }`, error);
 	new Notice(`Mechanician: ${ errorMessage(error) }`);
 }
 
@@ -34,10 +34,7 @@ export function reportError(context: string, error: unknown): void {
  */
 export function reportNotice(message: string, detail?: unknown): void {
 	if (detail !== undefined) {
-		console.warn(
-			`Mechanician: ${ message }`,
-			detail
-		);
+		console.warn(`Mechanician: ${ message }`, detail);
 	}
 	new Notice(`Mechanician: ${ message }`);
 }

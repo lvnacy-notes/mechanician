@@ -28,10 +28,7 @@ export class FileSuggest extends AbstractInputSuggest<TFile> {
 			.getFiles()
 			.filter((file) => file.extension !== 'md')
 			.filter((file) => file.path.toLowerCase().includes(lowerQuery))
-			.sort((
-				a,
-				b
-			) => a.path.localeCompare(b.path));
+			.sort((a, b) => a.path.localeCompare(b.path));
 	}
 
 	/**
@@ -39,10 +36,7 @@ export class FileSuggest extends AbstractInputSuggest<TFile> {
 	 * @param file The suggested file.
 	 * @param el The suggestion element.
 	 */
-	renderSuggestion(
-		file: TFile,
-		el: HTMLElement
-	): void {
+	renderSuggestion(file: TFile, el: HTMLElement): void {
 		el.setText(file.path);
 	}
 
