@@ -103,6 +103,10 @@ _Enforced by the linter, with one caveat: leniency. The linter will allow two-it
 1. Lists in imports are always broken up.
 2. Lines of code exceeding 100 characters where a list of two exists, the list is broken up.
 
+## Parameters
+
+Avoid positional arguments wherever possible. Pass an options object.
+
 ## Formatting
 
 - Spaces inside braces: `{ foo }`, not `{foo}`.

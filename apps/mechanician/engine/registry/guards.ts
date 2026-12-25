@@ -6,10 +6,12 @@ import {
 	assertAccessionRules,
 	assertRuleFields,
 	isStringList,
+} from '../accession/validate-rule';
+import {
 	layoutKeysOf,
 	member,
-} from '../engine';
-import type { CreatableClass } from '../types';
+} from '../pipeline/class-static';
+import type { CreatableClass } from '../../types';
 
 /**
  * Throws a descriptive error unless the value satisfies the static side of the

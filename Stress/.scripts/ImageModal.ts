@@ -1,12 +1,9 @@
 /** @file Modal that collects the fields for a new Image note. */
-
 import type { App } from 'obsidian';
-
 import type {
 	BaseModalResult,
 	MechanicianApiV1,
 } from '@lvnacy/mechanician-pact';
-
 import type { ImageClass } from './Image';
 
 /**
@@ -41,14 +38,61 @@ export function buildImageModal(api: MechanicianApiV1, Image: ImageClass) {
 			const { contentEl } = this;
 			contentEl.createEl('h2', { text: 'New Image' });
 
-			this.buildTextSetting(contentEl, 'Filename', 'filename');
-			this.buildCategorySetting(contentEl, Image);
-			this.buildFileSuggestSetting(contentEl, 'Vault path to image', 'imageVaultPath');
-			this.buildTextSetting(contentEl, 'Source', 'source');
-			this.buildTextSetting(contentEl, 'Attribution', 'attribution');
-			this.buildTextSetting(contentEl, 'License', 'license');
-			this.buildTextSetting(contentEl, 'Alt text', 'altText');
-			this.buildTextSetting(contentEl, 'Caption', 'caption');
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'Filename',
+					resultKey: 'filename'
+				}
+			);
+			this.buildCategorySetting(
+				contentEl,
+				{
+					objectClass: Image,
+				}
+			);
+			this.buildFileSuggestSetting(
+				contentEl,
+				{
+					label: 'Vault path to image',
+					resultKey: 'imageVaultPath'
+				}
+			);
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'Source',
+					resultKey: 'source'
+				}
+			);
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'Attribution',
+					resultKey: 'attribution'
+				}
+			);
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'License',
+					resultKey: 'license'
+				}
+			);
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'Alt text',
+					resultKey: 'altText'
+				}
+			);
+			this.buildTextSetting(
+				contentEl,
+				{
+					label: 'Caption',
+					resultKey: 'caption'
+				}
+			);
 
 			super.onOpen();
 

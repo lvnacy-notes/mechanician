@@ -112,7 +112,7 @@ export default defineConfig([
 					'variables': true,
 				},
 			],
-
+			'@stylistic/comma-dangle': ['error', 'never'],
 			'@stylistic/indent': ['error', 'tab'],
 			'@stylistic/no-mixed-spaces-and-tabs': 'error',
 			'@stylistic/quotes': [

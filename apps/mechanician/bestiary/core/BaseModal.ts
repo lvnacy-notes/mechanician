@@ -11,7 +11,15 @@ import {
 import type {
 	BaseModalInstance,
 	BaseModalResult,
-	NoteSuggestOptions,
+	CategoryFieldOptions,
+	ChoiceFieldOptions,
+	DropdownFieldOptions,
+	ListFieldOptions,
+	ListSuggestFieldOptions,
+	NoteFieldOptions,
+	TextFieldOptions,
+	TextSuggestFieldOptions,
+	ToggleFieldOptions,
 } from '@lvnacy/mechanician-pact';
 import {
 	FileSuggest,
@@ -54,26 +62,31 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * back to a comma-separated list with value suggestions when it declares
 	 * none.
 	 * @param containerEl The element the field renders into.
-	 * @param objectClass A class exposing a static `categoryOptions()`.
+	 * @param field The class that declares the vocabulary.
 	 */
 	buildCategorySetting(
 		containerEl: HTMLElement,
-		objectClass: { categoryOptions(): string[] | null }
+		field: CategoryFieldOptions
 	): void {
+		const { objectClass } = field;
 		const options = objectClass.categoryOptions();
 		if (options && options.length > 0) {
 			this.buildMultiSelectSetting(
 				containerEl,
-				'Category',
-				'category',
-				options
+				{
+					label: 'Category',
+					options,
+					resultKey: 'category',
+				}
 			);
 		} else {
 			this.buildListSuggestSetting(
 				containerEl,
-				'Category',
-				'category',
-				'category'
+				{
+					frontmatterKey: 'category',
+					label: 'Category',
+					resultKey: 'category',
+				}
 			);
 		}
 	}
@@ -86,24 +99,27 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	buildContextSetting(containerEl: HTMLElement): void {
 		this.buildNoteListSetting(
 			containerEl,
-			'Context',
-			'context'
+			{
+				label: 'Context',
+				resultKey: 'context',
+			}
 		);
 	}
 
 	/**
 	 * Renders a pick-one dropdown that stores the selection as a string array.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The selectable values.
+	 * @param field The label, result key, and selectable values.
 	 */
 	buildDropdownArraySetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[]
+		field: ChoiceFieldOptions
 	): void {
+		const {
+			label,
+			options,
+			resultKey,
+		} = field;
 		const current = this.result[resultKey];
 		const first: unknown = Array.isArray(current) ? current[0] : undefined;
 		this.result[resultKey] = Array.isArray(current) ? current : [];
@@ -131,18 +147,19 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a pick-one dropdown that stores the selected string.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The selectable values.
-	 * @param onChange Called with the selected value after it is stored.
+	 * @param field The label, result key, selectable values, and change
+	 * callback.
 	 */
 	buildDropdownSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[],
-		onChange?: (value: string) => void
+		field: DropdownFieldOptions
 	): void {
+		const {
+			label,
+			onChange,
+			options,
+			resultKey,
+		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addDropdown((dropdown) => {
@@ -168,16 +185,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a text input with file suggestions that stores the file path.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param placeholder The input placeholder.
+	 * @param field The label, result key, and placeholder.
 	 */
 	buildFileSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder = ''
+		field: TextFieldOptions
 	): void {
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
@@ -187,10 +205,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						this.result[resultKey] = value;
 					});
 
-				const suggest = new FileSuggest(
-					this.app,
-					text.inputEl
-				);
+				const suggest = new FileSuggest(this.app, text.inputEl);
 				suggest.onSelectCb = (file) => {
 					this.result[resultKey] = file.path;
 					text.setValue(file.path);
@@ -201,16 +216,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a text input with folder suggestions that stores the folder path.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param placeholder The input placeholder.
+	 * @param field The label, result key, and placeholder.
 	 */
 	buildFolderSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder = ''
+		field: TextFieldOptions
 	): void {
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
@@ -220,10 +236,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						this.result[resultKey] = value;
 					});
 
-				const suggest = new FolderSuggest(
-					this.app,
-					text.inputEl
-				);
+				const suggest = new FolderSuggest(this.app, text.inputEl);
 				suggest.onSelectCb = (path) => {
 					this.result[resultKey] = path;
 				};
@@ -233,21 +246,20 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a comma-separated input that stores trimmed, non-empty entries.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param placeholder The input placeholder.
-	 * @param defaultValue The comma-separated initial value.
-	 * @param vocabulary The valid entries.
-	 * Others are still stored, with a Notice.
+	 * @param field The label, result key, placeholder, comma-separated initial
+	 * value, and valid entries. Other entries are stored, with a Notice.
 	 */
 	buildListSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder = '',
-		defaultValue = '',
-		vocabulary: string[] | null = null
+		field: ListFieldOptions
 	): void {
+		const {
+			label,
+			defaultValue = '',
+			placeholder = '',
+			resultKey,
+			vocabulary = null,
+		} = field;
 		if (defaultValue) {
 			this.result[resultKey] = parseList(defaultValue);
 		}
@@ -274,20 +286,20 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * Renders a comma-separated input with value
 	 * suggestions drawn from a frontmatter key.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param frontmatterKey The frontmatter key suggestions are drawn from.
-	 * @param placeholder The input placeholder.
-	 * @param defaultValue The comma-separated initial value.
+	 * @param field The label, result key, frontmatter key suggestions are
+	 * drawn from, placeholder, and comma-separated initial value.
 	 */
 	buildListSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		frontmatterKey: string,
-		placeholder = '',
-		defaultValue = ''
+		field: ListSuggestFieldOptions
 	): void {
+		const {
+			label,
+			defaultValue = '',
+			frontmatterKey,
+			placeholder = '',
+			resultKey,
+		} = field;
 		if (defaultValue) {
 			this.result[resultKey] = parseList(defaultValue);
 		}
@@ -319,16 +331,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * Renders one toggle per option and stores
 	 * the selected options as an array.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The toggleable values.
+	 * @param field The label, result key, and toggleable values.
 	 */
 	buildMultiSelectSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[]
+		field: ChoiceFieldOptions
 	): void {
+		const {
+			label,
+			options,
+			resultKey,
+		} = field;
 		if (!Array.isArray(this.result[resultKey])) {
 			this.result[resultKey] = [];
 		}
@@ -355,17 +368,18 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a note picker that stores one `[[basename]]` wikilink.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The folder restriction, class filter, and placeholder.
+	 * @param field The label, result key, folder restriction, class filter,
+	 * and placeholder.
 	 */
 	buildNoteLinkSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: NoteSuggestOptions = {}
+		field: NoteFieldOptions
 	): void {
-		const { placeholder = '' } = options;
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		const current = this.result[resultKey];
 
 		new Setting(containerEl)
@@ -381,7 +395,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				const suggest = new NoteSuggest(
 					this.app,
 					text.inputEl,
-					options
+					field
 				);
 				suggest.onSelectCb = (file) => {
 					const wikilink = `[[${ file.basename }]]`;
@@ -395,17 +409,18 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	 * Renders a repeatable note picker that stores
 	 * an array of `[[basename]]` wikilinks.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The folder restriction, class filter, and placeholder.
+	 * @param field The label, result key, folder restriction, class filter,
+	 * and placeholder.
 	 */
 	buildNoteListSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: NoteSuggestOptions = {}
+		field: NoteFieldOptions
 	): void {
-		const { placeholder = '' } = options;
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		const entries = this.listAt(resultKey);
 
 		new Setting(containerEl).setName(label).setHeading();
@@ -428,7 +443,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 						const suggest = new NoteSuggest(
 							this.app,
 							text.inputEl,
-							options
+							field
 						);
 						suggest.onSelectCb = (file) => {
 							const wikilink = `[[${ file.basename }]]`;
@@ -462,18 +477,19 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a note picker that stores the bare file basename.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param options The folder restriction, class filter, and placeholder.
+	 * @param field The label, result key, folder restriction, class filter,
+	 * and placeholder.
 	 */
 	buildNoteSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: NoteSuggestOptions = {}
+		field: NoteFieldOptions
 	): void {
-		const { placeholder = '' } = options;
-
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
+		
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
@@ -484,7 +500,7 @@ export class BaseModal extends Modal implements BaseModalInstance {
 				const suggest = new NoteSuggest(
 					this.app,
 					text.inputEl,
-					options
+					field
 				);
 				suggest.onSelectCb = (file) => {
 					this.result[resultKey] = file.basename;
@@ -526,16 +542,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a plain text input that stores the entered string.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param placeholder The input placeholder.
+	 * @param field The label, result key, and placeholder.
 	 */
 	buildTextSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder = ''
+		field: TextFieldOptions
 	): void {
+		const {
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => text.setPlaceholder(placeholder).onChange((value) => {
@@ -546,18 +563,19 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a text input with value suggestions drawn from a frontmatter key.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param frontmatterKey The frontmatter key suggestions are drawn from.
-	 * @param placeholder The input placeholder.
+	 * @param field The label, result key, placeholder, and frontmatter key
+	 * suggestions are drawn from.
 	 */
 	buildTextSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		frontmatterKey: string,
-		placeholder = ''
+		field: TextSuggestFieldOptions
 	): void {
+		const {
+			frontmatterKey,
+			label,
+			placeholder = '',
+			resultKey,
+		} = field;
 		new Setting(containerEl)
 			.setName(label)
 			.addText((text) => {
@@ -580,16 +598,17 @@ export class BaseModal extends Modal implements BaseModalInstance {
 	/**
 	 * Renders a single toggle that stores a boolean.
 	 * @param containerEl The element the field renders into.
-	 * @param label The field label.
-	 * @param resultKey The key in `this.result`.
-	 * @param defaultValue The initial value.
+	 * @param field The label, result key, and initial value.
 	 */
 	buildToggleSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		defaultValue = false
+		field: ToggleFieldOptions
 	): void {
+		const {
+			defaultValue = false,
+			label,
+			resultKey,
+		} = field;
 		this.result[resultKey] = defaultValue;
 
 		new Setting(containerEl)
@@ -627,16 +646,20 @@ export class BaseModal extends Modal implements BaseModalInstance {
 		const { contentEl } = this;
 		this.buildListSuggestSetting(
 			contentEl,
-			'Affiliations',
-			'affiliations',
-			'affiliations'
+			{
+				frontmatterKey: 'affiliations',
+				label: 'Affiliations',
+				resultKey: 'affiliations',
+			}
 		);
 		this.buildContextSetting(contentEl);
 		this.buildListSuggestSetting(
 			contentEl,
-			'Tags',
-			'tags',
-			'tags'
+			{
+				frontmatterKey: 'tags',
+				label: 'Tags',
+				resultKey: 'tags',
+			}
 		);
 	}
 }

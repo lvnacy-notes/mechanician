@@ -4,7 +4,7 @@ category:
   - specification
 affiliations:
 created: 2026-12-16
-modified: 2026-12-23
+modified: 2026-12-24
 context:
 tags:
 ---
@@ -22,13 +22,9 @@ Section numbers refer to the SPEC modified 2026-12-21. Open items are cited by n
 ## 1. Decisions for the first release
 ---
 
-| Id | Question | SPEC | Code today | Proposal | Answer |
-| --- | --- | --- | --- | --- | --- |
-| D4 | What is the `categoryOptions` container argument? (Container argument) | §2.2 takes `container`. | No argument. | Drop it. An optional argument can be added later. | |
-| D5 | Where is the instance member list settled from? (Instance member list) | A `BaseClass` specification not yet reviewed. | `BaseClass.ts` and `base-class.ts` in the pact. | Settle it from the code. | |
-| D6 | Is there a modal pact? (Modal pact) | Undecided. | `BaseModal` is declared in the pact. | No separate modal pact; `BaseModal`'s public surface is the pact. Builder signatures still need a ruling. | |
-| D7 | Is the registry its own layer? | §1.2 has no `registry/` directory or layer row. | `apps/mechanician/registry/`. | None until answered. | |
-| D8 | Which API namespaces exist? (Names) | §7.9 lists no `engine` or `registry`. | `core`, `engine`, `registry`. | Add both to §7.9. | |
+None open.
+
+Build order: finish the base work, then Creative, then `Entity`.
 
 ## 2. Accession limits accepted
 ---

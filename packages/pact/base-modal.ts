@@ -22,11 +22,10 @@ export interface BaseModalInstance extends Modal {
 	/** The values collected so far. */
 	readonly result: BaseModalResult;
 
-	/**
-	 * Renders the Category field from the class's category vocab */
+	/** Renders the Category field from the class's category vocabulary. */
 	buildCategorySetting(
 		containerEl: HTMLElement,
-		objectClass: { categoryOptions(): string[] | null }
+		field: CategoryFieldOptions
 	): void;
 	
 	/** Renders the Context field as a vault-wide note-list picker. */
@@ -35,44 +34,31 @@ export interface BaseModalInstance extends Modal {
 	/** Renders a pick-one dropdown storing the selection as a string array. */
 	buildDropdownArraySetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[]
+		field: ChoiceFieldOptions
 	): void;
 	
 	/** Renders a pick-one dropdown that stores the selected string. */
 	buildDropdownSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[],
-		onChange?: (value: string) => void
+		field: DropdownFieldOptions
 	): void;
 	
 	/** Renders a text input with file suggestions storing the file path. */
 	buildFileSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder?: string
+		field: TextFieldOptions
 	): void;
 	
 	/** Renders a text input with folder suggestions storing the path. */
 	buildFolderSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder?: string
+		field: TextFieldOptions
 	): void;
 	
 	/** Renders a comma-separated input storing trimmed, non-empty entries. */
 	buildListSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder?: string,
-		defaultValue?: string,
-		vocabulary?: string[] | null
+		field: ListFieldOptions
 	): void;
 	
 	/**
@@ -81,11 +67,7 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildListSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		frontmatterKey: string,
-		placeholder?: string,
-		defaultValue?: string
+		field: ListSuggestFieldOptions
 	): void;
 	
 	/**
@@ -93,17 +75,13 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildMultiSelectSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options: string[]
+		field: ChoiceFieldOptions
 	): void;
 	
 	/** Renders a note picker storing one `[[basename]]` wikilink. */
 	buildNoteLinkSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options?: NoteSuggestOptions
+		field: NoteFieldOptions
 	): void;
 	
 	/**
@@ -112,17 +90,13 @@ export interface BaseModalInstance extends Modal {
 	 */
 	buildNoteListSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options?: NoteSuggestOptions
+		field: NoteFieldOptions
 	): void;
 	
 	/** Renders a note picker storing the bare file basename. */
 	buildNoteSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		options?: NoteSuggestOptions
+		field: NoteFieldOptions
 	): void;
 	
 	/**
@@ -138,26 +112,19 @@ export interface BaseModalInstance extends Modal {
 	/** Renders a plain text input that stores the entered string. */
 	buildTextSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		placeholder?: string
+		field: TextFieldOptions
 	): void;
 	
 	/** Renders a text input with value suggestions from a frontmatter key. */
 	buildTextSuggestSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		frontmatterKey: string,
-		placeholder?: string
+		field: TextSuggestFieldOptions
 	): void;
 	
 	/** Renders a single toggle that stores a boolean. */
 	buildToggleSetting(
 		containerEl: HTMLElement,
-		label: string,
-		resultKey: string,
-		defaultValue?: boolean
+		field: ToggleFieldOptions
 	): void;
 	
 	/** Empties the modal content. */
@@ -174,6 +141,49 @@ export interface BaseModalResult {
 	tags: string[];
 	[key: string]: unknown;
 }
+
+/** The options of the Category field. */
+export interface CategoryFieldOptions {
+	/** The class that declares the vocabulary. */
+	objectClass: { categoryOptions(): string[] | null };
+}
+
+/** The options of a field that offers fixed values. */
+export interface ChoiceFieldOptions extends FieldOptions {
+	/** The selectable values. */
+	options: string[];
+}
+
+/** The options of a dropdown. */
+export interface DropdownFieldOptions extends ChoiceFieldOptions {
+	/** Called with the selected value after it is stored. */
+	onChange?: (value: string) => void;
+}
+
+/** What every labeled field takes. */
+export interface FieldOptions {
+	/** The field label. */
+	label: string;
+	/** The key in the modal's result. */
+	resultKey: string;
+}
+
+/** The options of a comma-separated field. */
+export interface ListFieldOptions extends TextFieldOptions {
+	/** The comma-separated initial value. */
+	defaultValue?: string;
+	/** The valid entries. Others are stored, with a Notice. */
+	vocabulary?: string[] | null;
+}
+
+/** The options of a comma-separated field with suggestions. */
+export interface ListSuggestFieldOptions extends TextSuggestFieldOptions {
+	/** The comma-separated initial value. */
+	defaultValue?: string;
+}
+
+/** The options of a note picker field. */
+export interface NoteFieldOptions extends FieldOptions, NoteSuggestOptions {}
 
 /** The options a note picker accepts. */
 export interface NoteSuggestOptions {
@@ -195,4 +205,22 @@ export interface NoteSuggestOptions {
 		app: App,
 		folderPath: string | undefined
 	) => string | undefined;
+}
+
+/** The options of a text input. */
+export interface TextFieldOptions extends FieldOptions {
+	/** The input placeholder. */
+	placeholder?: string;
+}
+
+/** The options of a text input with value suggestions. */
+export interface TextSuggestFieldOptions extends TextFieldOptions {
+	/** The frontmatter key suggestions are drawn from. */
+	frontmatterKey: string;
+}
+
+/** The options of a toggle. */
+export interface ToggleFieldOptions extends FieldOptions {
+	/** The initial value. */
+	defaultValue?: boolean;
 }

@@ -55,6 +55,15 @@ export interface BaseClassStatic {
 	categoryOptions(): string[] | null;
 	/** Returns the frontmatter order. */
 	fieldLayout(): FieldLayoutEntry[];
+	/**
+	 * Returns the first of a note's `affiliations` that starts with one of the
+	 * prefixes, or `undefined`.
+	 */
+	findIdentityAffiliation(
+		app: App,
+		file: TFile,
+		prefixes: string[]
+	): string | undefined;
 	/** Returns the destination folder path. */
 	resolveFolder(app: App): Promise<string>;
 }

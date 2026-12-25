@@ -19,7 +19,7 @@ data.json
 tabcandy/
 */*Handoff.md
 temp.md
-temp.js
+temp.ts
 
 # test build
 .obsidian/plugins/mechanician

@@ -5,7 +5,7 @@ category:
 affiliations:
 git-repo-url: https://github.com/lvnacy-notes/mechanician
 created: 2026-11-25
-modified: 2026-12-23
+modified: 2026-12-24
 context:
   - "[[Apparatus Module Taxonomy]]"
   - "[[Apparatus Status Taxonomy]]"
@@ -66,6 +66,7 @@ apps/
     │   ├── frontmatter/
     │   ├── resolution/
     │   ├── errors/
+    │   ├── registry/
     │   ├── schema/
     │   └── containers/
     ├── bestiary/
@@ -95,7 +96,7 @@ tooling/
 - An orthodox class imports another orthodox class along its inheritance chain. A leaf may import its parents, including a parent in another module, but may not import a sibling or another chain. For example, Library's `person` imports from Core's `person` but cannot import from Core's `image`, nor Library's `place`.
 - The [[#4. Accession rulebook|rulebook]] is not a class. Every orthodox class may import it, whatever its chain or module.
 - The plugin's exported types live in `types.ts`, which imports the other layers by type only.
-- Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. It has no other barrels. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrel among these directories is `bestiary/core/controls/index.ts`.
+- Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrels among these directories are `bestiary/core/controls/index.ts` and `engine/registry/index.ts`.
 
 ## 2. Pact
 
@@ -111,11 +112,13 @@ The Pact is the foundation upon which Mechanician bases its operations. All orth
 | Member | Kind | Purpose | Rationale |
 | --- | --- | --- | --- |
 | `classValue` | static | The `class` frontmatter value the class writes. | A class that extends an orthodox class keeps its parent's value, so queries keyed on `class` continue to apply. |
-| `categoryOptions(container)` | hook | Closed category vocabulary, or `null` for free text. | — |
+| `categoryOptions()` | hook | Closed category vocabulary, or `null` for free text. A schema's category additions (§7.7.1) are added on top of this list. | — |
 | `fieldLayout()` | hook | Ordered `FieldLayoutEntry` list, readable without running a constructor or a resolver (§7.7.4). | — |
 | `resolveFolder(app)` | hook | Resolves the folder a note is created in. | — |
 | `accessionRules()` | hook | Returns the class's `AccessionRule` list (§2.4). `BaseClass` returns an empty list; a class with rules overrides it. | The empty default lets the engine call it on every class, and a class with no relational fields declares nothing. |
 | Constructor | static | `new (app, options)`, with options extending `BaseOptions` (§7.8). | — |
+
+`BaseClass` also has the static `findIdentityAffiliation(app, file, prefixes)`, which returns the first of a note's `affiliations` that starts with one of the prefixes, or `undefined`. A referencing note copies the value rather than retyping it. Registration does not require it.
 
 ### 2.3 Instance clauses
 
@@ -127,7 +130,7 @@ The Pact is the foundation upon which Mechanician bases its operations. All orth
 | `getBody()` | hook | The note body. | — |
 | `postCreate()` | hook | Runs after the file write succeeds and the engine has applied the class's Accession rules. No-op on `BaseClass`. | — |
 
-The exact instance member list is settled against the `BaseClass` specification (§6).
+The table lists what the engine reads from any note object. A `BaseClass` instance also carries `app`, `category`, `affiliations`, `context`, `tags`, `path`, and `create()`.
 
 ### 2.4 `AccessionRule`
 
@@ -291,18 +294,17 @@ This document specifies no Accession rules for Creative or Publication.
 
 ### 6.1 Unresolved
 
-1. **Instance member list.** Settled against the `BaseClass` specification, which this document has not reviewed.
-2. **Names.** The interface names, the engine function names, and the namespace that serves them.
-3. **Registry.** The relationship to [[Apparatus Module Taxonomy]] (whether a new class value must be added there), and the module a new class belongs to.
-4. **Placement of carried content.** §7 holds content whose place relative to §2–§5 is undecided.
-5. **Library documentation.** [[Library Accession Trigger Map]], [[Works.js Specification]] §5, and `Library Module` §3 restate the Library rules in prose. Once the rules in §5.2 are the source, those restatements need reconciling.
-6. **Taxonomy gap.** `author` and `library` are class values in use and are absent from the class tables of [[Apparatus Module Taxonomy]].
-7. **Modal pact.** Undecided. Under consideration: no modal pact, with a heterodox class building its modal over `BaseModal`'s builders, which makes `BaseModal`'s public surface part of the version's pact. To settle before the version freezes: whether builder signatures stay positional or take an options object, since additions to a positional list are additive only as trailing optionals; whether `ControlName` is derived from the builders so the two cannot drift (`buildDateSetting` has no schema control, and it is unclear whether the array-valued `buildSingleSelectSetting` overlaps `dropdown`); whether the schema field renderer, absent from the `core` namespace table of §7.9, is exposed on `api.v1`; how a heterodox class's modal is held to layout order and the awaited submit; and the load-order effect of every external modal extending `BaseModal` at module load (unverified for CodeScript Toolkit).
-8. **Accession rulebook placement and naming.** The rulebook's folder name and location, the name of its layer in §1.1, the `api.v1` namespace that serves it, and the naming convention for rule ids.
-9. **Rulebook membership.** Whether every rule in §5.2 and §5.3 is a rulebook entry, or only the rules that more than one class picks. The id of each orthodox rule.
-10. **Removing an inherited rule.** No orthodox rule requires a class to drop a rule it inherits, so no member removes one. A removal member is added if a class needs it.
-11. **`categoryOptions` container argument.** The signature in §2.2 takes a container argument. Its purpose, its type, and the value a class receives outside a container are undefined.
-12. **Schema note instructions.** The full wording of the instruction text in the scaffolded schema note (§7.7.2).
+1. **Names.** The interface names and the engine function names.
+2. **Registry.** The relationship to [[Apparatus Module Taxonomy]] (whether a new class value must be added there), and the module a new class belongs to.
+3. **Placement of carried content.** §7 holds content whose place relative to §2–§5 is undecided.
+4. **Library documentation.** [[Library Accession Trigger Map]], [[Works.js Specification]] §5, and `Library Module` §3 restate the Library rules in prose. Once the rules in §5.2 are the source, those restatements need reconciling.
+5. **Taxonomy gap.** `author` and `library` are class values in use and are absent from the class tables of [[Apparatus Module Taxonomy]].
+6. **Custom modals.** To settle before the version freezes: whether `ControlName` is derived from the builders so the two cannot drift (`buildDateSetting` has no schema control, and it is unclear whether the array-valued `buildSingleSelectSetting` overlaps `dropdown`); whether the schema field renderer, absent from the `core` namespace table of §7.9, is exposed on `api.v1`; how a heterodox class's modal is held to layout order and the awaited submit; and the load-order effect of every external modal extending `BaseModal` at module load (unverified for CodeScript Toolkit).
+7. **Accession rulebook placement and naming.** The rulebook's folder name and location, the name of its layer in §1.1, the `api.v1` namespace that serves it, and the naming convention for rule ids.
+8. **Rulebook membership.** Whether every rule in §5.2 and §5.3 is a rulebook entry, or only the rules that more than one class picks. The id of each orthodox rule.
+9. **Removing an inherited rule.** No orthodox rule requires a class to drop a rule it inherits, so no member removes one. A removal member is added if a class needs it.
+10. **Schema note instructions.** The full wording of the instruction text in the scaffolded schema note (§7.7.2).
+11. **`BaseClass` specification.** [[BaseClass.js Specification]] describes the `.codex` class. It needs a rewrite that guides the Bestiary tooling. This document takes precedence over it.
 
 ### 6.2 Porting the `.codex` Accession scripts
 
@@ -442,7 +444,7 @@ The overlay is local and leaves the template files untouched:
 
 Consequences of the overlay:
 
-- `noImplicitOverride` requires `override` on every `getBody`, `getFrontmatterFields`, `postCreate`, and `onOpen` override.
+- `noImplicitOverride` requires `override` on every `getBody`, `fieldLayout`, `fieldValue`, `postCreate`, and `onOpen` override.
 - `noUnusedParameters` rejects a base `postCreate(file) {}` with an empty body. No underscore-prefixed identifiers are used anywhere. Privacy is expressed in code with `private`, `protected`, or a non-exported module member, not by naming convention. The empty hook is typed without an unused parameter, or the base implementation uses it.
 - `no-misused-promises` requires every `async` call site, including `BaseModal.buildSubmitButton()` calling `onSubmit(this.result)`, to await or otherwise handle the returned promise.
 - `noUncheckedIndexedAccess` applies to every indexed access, such as `this.result[resultKey][index]` in `buildNoteListSetting()`.
@@ -592,7 +594,7 @@ A class and its modal support schemas through the following behavior.
 | Requirement | Behavior |
 | --- | --- |
 | Schema fields held on the instance | Class options accept `schemaFields`, and the instance holds it. |
-| Frontmatter composed from the layout | A class's `getFrontmatterFields()` is composed from `fieldLayout()` (§7.7.4), which places `schemaFields` according to the schema. |
+| Frontmatter composed from the layout | A class's frontmatter is composed from `fieldLayout()` (§7.7.4), which places `schemaFields` according to the schema. |
 | Modal fields rendered from the schema | A modal renders schema fields through the existing `BaseModal` builders into `schemaFields`. |
 | Base field order without construction | Each class exposes its base field order without running its constructor, so a scaffold can write the schema note before any note of that class exists. |
 
@@ -606,7 +608,7 @@ Each class exposes its field order as data, without running its constructor or a
   - `manuscript-links`, on `Story`, expands to one key per stage in the story's pipeline.
 - A schema block writes a slot as its name in angle brackets, `<status>` or `<manuscript-links>`. The marker cannot collide with a property, because the Apparatus Status Taxonomy retires plain `status`. The position rule in §7.7.1 applies to a slot as it does to a base field, so a schema cannot remove one.
 - The scaffolded schema note is generated from `fieldLayout()`.
-- `getFrontmatterFields()` is composed from the layout. The class supplies the layout and a value for each key, and `BaseClass` assembles them in order, so a class's field order is defined once.
+- Frontmatter is composed from the layout. The class supplies the layout and a value for each key, and the engine assembles them in order, so a class's field order is defined once.
 
 **Write-time sequence**
 
@@ -704,6 +706,8 @@ Mechanician does not load code from outside itself. Loading code from vault file
 | Namespace | Contents |
 | --- | --- |
 | `core` | `BaseClass`, `BaseModal`, `Archive`, `Image`, `ImageModal`, the controls, the frontmatter helpers, the resolvers, and `reportError` |
+| `engine` | `createNote` and `runAccession` |
+| `registry` | `register`, `has`, and `list` |
 | `containers` | The gate resolver |
 | `schema` | Schema loading and merging (§7.7.1, §7.7.6) |
 | `layout` | The field layout types and ordering (§7.7.4) |
@@ -713,8 +717,9 @@ Mechanician does not load code from outside itself. Loading code from vault file
 **Subclass pact.** The hooks an extending script relies on are part of the pact:
 
 - `static classValue`, `static categoryOptions()`, `static fieldLayout()`, and `static resolveFolder()`.
-- A per-key value hook, `fieldValue(key)`, which `BaseClass` calls for each key in the layout (§7.7.4). A subclass overrides `fieldLayout()` to add keys and `fieldValue(key)` to supply their values, calling `super` for the rest.
+- A per-key value hook, `fieldValue(key)`, which the engine calls for each key in the layout (§7.7.4). A subclass overrides `fieldLayout()` to add keys and `fieldValue(key)` to supply their values, calling `super` for the rest.
 - `getBody()` and the section hooks beneath it, and `postCreate()`.
+- A custom modal extends `BaseModal` and calls its builders. There is no separate modal package: the Pact declares `BaseModalInstance`. Each field builder takes the container element and one options object, so an option can be added without breaking a custom modal.
 - A subclass keeps its parent's `classValue`, so schema blocks and Dataview queries that key off `class` continue to apply. A monograph is a monograph in any library, and the library tag provides the differentiation.
 - A script that instantiates a class loads the schema first, through `api.v1.schema`, and passes the resolved schema in the options, as the plugin's own commands do.
 
@@ -759,6 +764,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-24 | Removed the container argument from `categoryOptions()`. Settled the instance member list from the code. Replaced references to `getFrontmatterFields()` with the field layout. Added the `BaseClass` specification rewrite to §6.1. Added `findIdentityAffiliation()` to §2.2. Settled that custom modals extend `BaseModal`, with no separate modal package, and that field builders take an options object. Added `engine/registry/` to §1.2. Added the `engine` and `registry` namespaces to §7.9. |
 | 2026-12-23 | `Entity` ships with Core in the first release. Added the handling of links that name no note (§2.4). A modal stays open after a failure that wrote nothing (§7.11). Accession fields are filled by note pickers (§2.4). Rules naming unknown fields are rejected, and a failed push no longer stops note creation (§2.4). |
 | 2026-12-22 | Added `cardinality` to `AccessionRule` (§2.4) and to the rule tables (§5.2, §5.3). Added `onConflict` to `AccessionRule` (§2.4) and the ownership claim rule (§5.3). |
 | 2026-12-21 | Renumbered Engine, Accession rulebook, and Bestiary to §3–§5 and corrected the cross-references to them. The Pact declares every orthodox class the API serves. The engine applies Accession before `postCreate()`. Scripts register heterodox classes through the API, and the plugin loads no outside code. Added frontmatter writing (§3.5). Pointed Accession references at the rewritten [[Accession Specification]] and removed the two open items it settles. |

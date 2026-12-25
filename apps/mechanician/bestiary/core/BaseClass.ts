@@ -1,5 +1,8 @@
 /** @file The abstract base class of every Apparatus object class. */
-import type { App, TFile } from 'obsidian';
+import type {
+	App,
+	TFile
+} from 'obsidian';
 import type {
 	AccessionRule,
 	BaseClassInstance,
@@ -7,7 +10,12 @@ import type {
 	FieldLayoutEntry,
 	FrontmatterValue,
 } from '@lvnacy/mechanician-pact';
-import { createNote, notePath } from '../../engine';
+import {
+	createNote,
+	notePath,
+	readFrontmatter,
+	toLinkList,
+} from '../../engine';
 
 /**
  * Abstract base class for all Apparatus object classes. Supplies the shared
@@ -71,10 +79,7 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * @returns The created note.
 	 */
 	async create(): Promise<TFile> {
-		const { file } = await createNote(
-			this.app,
-			this
-		);
+		const { file } = await createNote(this.app, this);
 		return file;
 	}
 
@@ -124,6 +129,24 @@ export abstract class BaseClass implements BaseClassInstance {
 	}
 
 	/**
+	 * Returns the first of a note's `affiliations` that starts with one of the
+	 * prefixes, so a referencing note can copy the value exactly.
+	 * @param app The Obsidian app.
+	 * @param file The note to read.
+	 * @param prefixes The accepted prefixes.
+	 * @returns The affiliation, or `undefined` when none matches.
+	 */
+	static findIdentityAffiliation(
+		app: App,
+		file: TFile,
+		prefixes: string[]
+	): string | undefined {
+		const { affiliations } = readFrontmatter(app, file);
+		return toLinkList(affiliations)
+			.find((value) => prefixes.some((prefix) => value.startsWith(prefix)));
+	}
+
+	/**
 	 * Returns the markdown body below the frontmatter. Override in subclasses.
 	 * @returns The body.
 	 */
@@ -166,13 +189,7 @@ export abstract class BaseClass implements BaseClassInstance {
  */
 function today(): string {
 	const now = new Date();
-	const month = String(now.getMonth() + 1).padStart(
-		2,
-		'0'
-	);
-	const day = String(now.getDate()).padStart(
-		2,
-		'0'
-	);
+	const month = String(now.getMonth() + 1).padStart(2, '0');
+	const day = String(now.getDate()).padStart(2, '0');
 	return `${ now.getFullYear() }-${ month }-${ day }`;
 }

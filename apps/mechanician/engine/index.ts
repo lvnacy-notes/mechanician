@@ -14,4 +14,5 @@ export * from './pipeline/create-note';
 export * from './pipeline/note-path';
 export * from './pipeline/report-skips';
 export * from './pipeline/run-accession';
+export * from './registry';
 export * from './resolution/resolve-note-file';
