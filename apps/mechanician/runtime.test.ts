@@ -32,10 +32,7 @@ describe('startRuntime', () => {
 
 		await runtime.stop();
 
-		expect(host.saveData).toHaveBeenCalledWith({
-			...DEFAULT_SETTINGS,
-			enabled: false
-		});
+		expect(host.saveData).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, enabled: false });
 	});
 });
 describe('the plugin API', () => {

@@ -1,8 +1,5 @@
 /** @file Tests the static helpers of `BaseClass`. */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 import {
 	describe,
 	expect,
@@ -23,14 +20,11 @@ function appWith(frontmatter?: Record<string, unknown>): App {
 
 describe('BaseClass.findIdentityAffiliation', () => {
 	it.each([
-		[
-			[
-				'era.old',
-				'world.one',
-				'world.two'
-			],
-			'world.one'
-		],
+		[[
+			'era.old',
+			'world.one',
+			'world.two'
+		], 'world.one'],
 		['world.solo', 'world.solo'],
 		[['era.old'], undefined],
 		[undefined, undefined]
@@ -44,10 +38,7 @@ describe('BaseClass.findIdentityAffiliation', () => {
 
 	it('reads a note Obsidian has not indexed yet', () => {
 		const file = {} as TFile;
-		rememberFrontmatter(
-			file,
-			{ affiliations: ['world.new'] }
-		);
+		rememberFrontmatter(file, { affiliations: ['world.new'] });
 
 		expect(BaseClass.findIdentityAffiliation(
 			appWith(),

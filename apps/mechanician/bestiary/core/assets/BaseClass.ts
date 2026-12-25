@@ -1,8 +1,5 @@
 /** @file The abstract base class of every Apparatus object class. */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 import type {
 	AccessionRule,
 	BaseClassInstance,

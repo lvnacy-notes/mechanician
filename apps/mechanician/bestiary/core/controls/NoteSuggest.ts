@@ -8,10 +8,7 @@ import {
 	type TFile
 } from 'obsidian';
 import type { NoteSuggestOptions } from '@lvnacy/mechanician-pact';
-import {
-	matchesExpectedClass,
-	validateExpectedClass
-} from './validate-expected-class';
+import { matchesExpectedClass, validateExpectedClass } from './validate-expected-class';
 import { readFrontmatter } from '../../../engine';
 
 /**

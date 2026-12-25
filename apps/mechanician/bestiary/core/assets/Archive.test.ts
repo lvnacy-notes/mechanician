@@ -21,10 +21,7 @@ describe('Archive', () => {
 	});
 
 	it('writes a body for an overview only', () => {
-		const overview = new Archive(app, {
-			category: ['overview'],
-			filename: 'a'
-		});
+		const overview = new Archive(app, { category: ['overview'], filename: 'a' });
 		const other = new Archive(app, { filename: 'b' });
 
 		expect(overview.getBody()).toContain('# changelog');

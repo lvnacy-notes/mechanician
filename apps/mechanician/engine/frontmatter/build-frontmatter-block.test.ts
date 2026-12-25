@@ -30,14 +30,8 @@ describe('buildFrontmatterBlock', () => {
 
 	it('round-trips lists, mappings, numbers, and booleans', () => {
 		const fields = {
-			list: [
-				'a: b',
-				'[[Note]]'
-			],
-			longform: {
-				scenes: ['one'],
-				title: 'x: y'
-			},
+			list: ['a: b', '[[Note]]'],
+			longform: { scenes: ['one'], title: 'x: y' },
 			number: 3,
 			toggle: false
 		};
@@ -57,10 +51,7 @@ describe('buildFrontmatterBlock', () => {
 
 	it.each<Record<string, FrontmatterValue>>([
 		{ field: 'Vol #2' },
-		{ field: [
-			'ok',
-			'#tag'
-		] },
+		{ field: ['ok', '#tag'] },
 		{ field: { child: '#x' } },
 		{ field: { '#child': 'x' } },
 		{ '#field': 'x' }

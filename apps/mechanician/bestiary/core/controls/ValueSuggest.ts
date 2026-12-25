@@ -1,15 +1,9 @@
 /**
  * @file Suggests values already used for a frontmatter key across the vault.
  */
-import {
-	AbstractInputSuggest,
-	type App
-} from 'obsidian';
+import { AbstractInputSuggest, type App } from 'obsidian';
 import type { ValueSuggestOptions } from '@lvnacy/mechanician-pact';
-import {
-	matchesExpectedClass,
-	validateExpectedClass
-} from './validate-expected-class';
+import { matchesExpectedClass, validateExpectedClass } from './validate-expected-class';
 import { readFrontmatter } from '../../../engine';
 
 /**
@@ -43,10 +37,7 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 		app: App,
 		inputEl: HTMLInputElement,
 		frontmatterKey: string,
-		{
-			mode = 'single',
-			expectedClass
-		}: ValueSuggestOptions = {}
+		{ mode = 'single', expectedClass }: ValueSuggestOptions = {}
 	) {
 		super(app, inputEl);
 		validateExpectedClass(expectedClass, 'ValueSuggest');

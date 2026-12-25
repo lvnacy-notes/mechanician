@@ -32,7 +32,10 @@ export function reportError(
  * @param message The text shown in the Notice.
  * @param detail Extra detail written to the console.
  */
-export function reportNotice(message: string, detail?: unknown): void {
+export function reportNotice(
+	message: string,
+	detail?: unknown
+): void {
 	if (detail !== undefined) {
 		console.warn(`Mechanician: ${ message }`, detail);
 	}

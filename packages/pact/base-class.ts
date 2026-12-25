@@ -2,10 +2,7 @@
  * @file The declaration of `BaseClass`, the abstract class every Apparatus
  * object class extends.
  */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 import type { AccessionRule } from './accession';
 import type { ClassInstance } from './class';
 import type { FrontmatterValue } from './frontmatter';

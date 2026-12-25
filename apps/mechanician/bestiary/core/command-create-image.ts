@@ -1,15 +1,9 @@
 /** @file The Create image command. */
-import type {
-	App,
-	Command
-} from 'obsidian';
+import type { App, Command } from 'obsidian';
 import type { ImageModalResult } from '@lvnacy/mechanician-pact';
 import { Image } from './assets/Image';
 import { ImageModal } from './assets/ImageModal';
-import {
-	markNoteCreated,
-	reportError
-} from '../../engine';
+import { markNoteCreated, reportError } from '../../engine';
 
 const COMMAND_ID = 'core-create-image';
 
@@ -38,7 +32,10 @@ export function buildInvokeCommand(app: App): Command {
  * @param app The Obsidian app.
  * @param result The modal result.
  */
-async function createImage(app: App, result: ImageModalResult): Promise<void> {
+async function createImage(
+	app: App,
+	result: ImageModalResult
+): Promise<void> {
 	if (!result.imageVaultPath && !result.source) {
 		throw new Error('Image requires either a vault path or a source to be meaningful.');
 	}

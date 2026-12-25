@@ -1,18 +1,12 @@
 /** @file Tests links that name no note. */
 import type { App } from 'obsidian';
-import type {
-	AccessionRule,
-	ClassInstance
-} from '@lvnacy/mechanician-pact';
+import type { AccessionRule, ClassInstance } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
 	it
 } from 'vitest';
-import {
-	planAccession,
-	withoutDropped
-} from './plan';
+import { planAccession, withoutDropped } from './plan';
 
 /** A lenient rule pushing the new note into the works of each author. */
 const rule: AccessionRule = {
@@ -28,19 +22,15 @@ const rule: AccessionRule = {
 /** An app holding one note, `Ada`. */
 const app = { metadataCache: {
 	getFileCache: () => ({ frontmatter: { class: 'person' } }),
-	getFirstLinkpathDest: (name: string) => name === 'Ada' ? {
-		basename: name,
-		path: name
-	} : null
+	getFirstLinkpathDest: (name: string) => name === 'Ada'
+		? { basename: name, path: name }
+		: null
 } } as unknown as App;
 
 /** A note object whose `authors` names one real note and one missing one. */
 const source = {
 	filename: 'New',
-	fieldValue: () => [
-		'[[Ada]]',
-		'[[Nobody]]'
-	]
+	fieldValue: () => ['[[Ada]]','[[Nobody]]']
 } as unknown as ClassInstance;
 
 /** Plans a rule for the note object. */
@@ -56,10 +46,7 @@ function plan(rules: AccessionRule[]) {
 
 describe('a link that names no note', () => {
 	it('fails a strict rule', () => {
-		expect(() => plan([{
-			...rule,
-			strict: true
-		}])).toThrow('Nobody');
+		expect(() => plan([{ ...rule, strict: true }])).toThrow('Nobody');
 	});
 
 	it('is dropped from the field and reported by a lenient rule', () => {
@@ -67,10 +54,7 @@ describe('a link that names no note', () => {
 
 		expect(withoutDropped(
 			'authors',
-			[
-				'[[Ada]]',
-				'[[Nobody]]'
-			],
+			['[[Ada]]', '[[Nobody]]'],
 			planned.dropped
 		)).toEqual(['[[Ada]]']);
 		expect(withoutDropped(

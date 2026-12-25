@@ -29,7 +29,10 @@ import type {
  * @param plan The plan.
  * @returns What the pass did.
  */
-export async function applyAccession(app: App, plan: AccessionPlan): Promise<AccessionResult> {
+export async function applyAccession(
+	app: App,
+	plan: AccessionPlan
+): Promise<AccessionResult> {
 	const pushed: AccessionPush[] = [];
 	const unchanged: AccessionPush[] = [];
 	const failed: FailedPush[] = [];
@@ -178,10 +181,7 @@ async function release(
 	planned: PlannedPush,
 	previous: string
 ): Promise<string | null> {
-	const {
-		onConflict,
-		target
-	} = planned;
+	const { onConflict, target } = planned;
 	if (!onConflict) {
 		return null;
 	}

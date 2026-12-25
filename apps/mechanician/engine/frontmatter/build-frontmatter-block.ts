@@ -23,10 +23,7 @@ export function assertNoHash(
 	}
 
 	if (typeof value === 'object' && value !== null) {
-		for (const [
-			childKey,
-			childValue
-		] of Object.entries(value)) {
+		for (const [childKey, childValue] of Object.entries(value)) {
 			assertNoHash(childKey, childValue);
 		}
 	}
@@ -40,14 +37,10 @@ export function assertNoHash(
  * @param fields The frontmatter fields.
  * @returns The block, including both `---` delimiters.
  */
-export function buildFrontmatterBlock(fields: Record<
-	string,
-	FrontmatterValue | undefined
->): string {
-	const entries = Object.entries(fields).map(([
-		key,
-		value
-	]) => formatEntry(key, value));
+export function buildFrontmatterBlock(
+	fields: Record<string, FrontmatterValue | undefined>
+): string {
+	const entries = Object.entries(fields).map(([key, value]) => formatEntry(key, value));
 
 	return [
 		'---',

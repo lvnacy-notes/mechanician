@@ -2,10 +2,7 @@
  * @file The declaration of `BaseModal`, the modal
  * that collects an object's creation inputs.
  */
-import type {
-	App,
-	Modal
-} from 'obsidian';
+import type { App, Modal } from 'obsidian';
 import type { BaseOptions } from './options';
 
 /** The constructor of `BaseModal`. */
@@ -26,10 +23,7 @@ export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalRe
 	readonly result: TResult;
 
 	/** Renders the Category field from the class's category vocabulary. */
-	buildCategorySetting(
-		containerEl: HTMLElement,
-		field: CategoryFieldOptions
-	): void;
+	buildCategorySetting(containerEl: HTMLElement, field: CategoryFieldOptions): void;
 	
 	/** Renders the Context field as a vault-wide note-list picker. */
 	buildContextSetting(containerEl: HTMLElement): void;
@@ -218,10 +212,7 @@ export interface NoteSuggestOptions {
 	/** The input placeholder. */
 	placeholder?: string;
 	/** Computes the restriction folder from `folderPath`. */
-	resolveFolderPath?: (
-		app: App,
-		folderPath: string | undefined
-	) => string | undefined;
+	resolveFolderPath?: (app: App, folderPath: string | undefined) => string | undefined;
 }
 
 /** The options of a text input. */

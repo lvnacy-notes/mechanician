@@ -9,27 +9,15 @@ import type {
 } from '@lvnacy/mechanician-pact';
 import { AccessionError } from '../accession/AccessionError';
 import { applyAccession } from '../accession/apply';
-import {
-	planAccession,
-	withoutDropped
-} from '../accession/plan';
-import {
-	assertAccessionRules,
-	assertRuleFields
-} from '../accession/validate-rule';
+import { planAccession, withoutDropped } from '../accession/plan';
+import { assertAccessionRules, assertRuleFields } from '../accession/validate-rule';
 import { markNoteCreated } from '../errors/note-created';
 import { reportError } from '../errors/report';
 import { buildFrontmatterBlock } from '../frontmatter/build-frontmatter-block';
 import { rememberFrontmatter } from '../frontmatter/read-frontmatter';
-import {
-	layoutKeysOf,
-	staticSideOf
-} from './class-static';
+import { layoutKeysOf, staticSideOf } from './class-static';
 import { notePath } from './note-path';
-import {
-	reportSkips,
-	reportTransfers
-} from './report-skips';
+import { reportSkips, reportTransfers } from './report-skips';
 
 /**
  * Creates a note. Plans the class's Accession rules, writes the note without

@@ -45,10 +45,7 @@ export function assertOneCardinalityPerField(
 ): void {
 	const declared = new Map<string, AccessionRule['cardinality']>();
 
-	for (const {
-		cardinality,
-		targetField
-	} of rules) {
+	for (const { cardinality, targetField } of rules) {
 		if ((declared.get(targetField) ?? cardinality) !== cardinality) {
 			throw new Error(`${ owner }: "${ targetField }" is declared with both cardinalities.`);
 		}
@@ -142,10 +139,7 @@ export function assertRuleFields(
 	owner: string
 ): void {
 	rules.forEach((rule) => {
-		const read = [
-			...rule.from,
-			...rule.values === 'self' ? [] : rule.values.fields
-		];
+		const read = [...rule.from, ...rule.values === 'self' ? [] : rule.values.fields];
 		const unknown = read.find((field) => !keys.includes(field));
 		if (unknown !== undefined) {
 			throw new Error(`${ owner }: Accession rule "${ rule.id }" reads "${ unknown }", which the class does not have.`);

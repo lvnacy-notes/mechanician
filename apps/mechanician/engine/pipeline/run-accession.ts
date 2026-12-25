@@ -5,22 +5,13 @@ import type {
 	AccessionRule,
 	ClassInstance
 } from '@lvnacy/mechanician-pact';
-import {
-	layoutKeysOf,
-	staticSideOf
-} from './class-static';
+import { layoutKeysOf, staticSideOf } from './class-static';
 import { notePath } from './note-path';
-import {
-	reportSkips,
-	reportTransfers
-} from './report-skips';
+import { reportSkips, reportTransfers } from './report-skips';
 import { AccessionError } from '../accession/AccessionError';
 import { applyAccession } from '../accession/apply';
 import { planAccession } from '../accession/plan';
-import {
-	assertAccessionRules,
-	assertRuleFields
-} from '../accession/validate-rule';
+import { assertAccessionRules, assertRuleFields } from '../accession/validate-rule';
 
 /**
  * Plans and applies a rule list for a note that already exists.

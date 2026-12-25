@@ -1,10 +1,7 @@
 /** 
  * @file Tests what the modal does with a submission that succeeds or fails.
  */
-import {
-	App,
-	ButtonComponent
-} from 'obsidian-test-mocks/obsidian';
+import { App, ButtonComponent } from 'obsidian-test-mocks/obsidian';
 import {
 	afterEach,
 	describe,
@@ -12,10 +9,7 @@ import {
 	it,
 	vi
 } from 'vitest';
-import {
-	BaseModal,
-	baseModalResult
-} from './BaseModal';
+import { BaseModal, baseModalResult } from './BaseModal';
 import { markNoteCreated } from '../../../engine';
 
 /**
@@ -36,10 +30,7 @@ async function submit(onSubmit: () => Promise<void>) {
 	modal.buildSubmitButton(modal.contentEl);
 	await onClick.mock.lastCall?.[0](new MouseEvent('click'));
 
-	return {
-		close,
-		setDisabled
-	};
+	return { close, setDisabled };
 }
 
 describe('the Create button', () => {

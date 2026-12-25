@@ -40,10 +40,7 @@ function vault() {
 			getAbstractFileByPath: () => null
 		}
 	} as unknown as App;
-	return {
-		app,
-		written
-	};
+	return { app, written };
 }
 
 /**
@@ -90,10 +87,7 @@ describe('createNote', () => {
 		await createNote(app, note('Ada', { class: 'person' }));
 		await createNote(app, note(
 			'Ring',
-			{
-				class: 'artifact',
-				possessor: '[[Ada]]'
-			},
+			{ class: 'artifact', possessor: '[[Ada]]' },
 			[rule]
 		));
 
@@ -101,20 +95,14 @@ describe('createNote', () => {
 	});
 
 	it('finishes creating the note when a push fails', async () => {
-		const {
-			app,
-			written
-		} = vault();
+		const { app, written } = vault();
 		const postCreate = vi.fn(() => Promise.resolve());
 		await createNote(app, note('Ada', { class: 'person' }));
 		written.set('Ada', { possessions: 'text' });
 
 		const { accession } = await createNote(app, note(
 			'Ring',
-			{
-				class: 'artifact',
-				possessor: '[[Ada]]'
-			},
+			{ class: 'artifact', possessor: '[[Ada]]' },
 			[rule],
 			postCreate
 		));
@@ -124,10 +112,7 @@ describe('createNote', () => {
 	});
 
 	it('rejects a rule that reads a field the class does not have', async () => {
-		const {
-			app,
-			written
-		} = vault();
+		const { app, written } = vault();
 
 		await expect(createNote(app, note(
 			'Ring',

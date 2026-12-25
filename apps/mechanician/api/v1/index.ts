@@ -31,7 +31,10 @@ import {
  * @param registry The class registry.
  * @returns The API.
  */
-export function buildApiV1(app: App, registry: ClassRegistry): MechanicianApiV1 {
+export function buildApiV1(
+	app: App,
+	registry: ClassRegistry
+): MechanicianApiV1 {
 	const create: MechanicianApiV1['engine']['createNote'] = (instance) => {
 		if (!(instance instanceof BaseClass)) {
 			return Promise.reject(new Error('Only an instance of a class extending BaseClass can be created.'));
@@ -61,10 +64,7 @@ export function buildApiV1(app: App, registry: ClassRegistry): MechanicianApiV1 
 			resolveNoteFile,
 			validateExpectedClass
 		},
-		engine: {
-			createNote: create,
-			runAccession: run
-		},
+		engine: { createNote: create, runAccession: run },
 		registry: {
 			register: (cls) => {
 				assertExtendsBaseClass(cls);

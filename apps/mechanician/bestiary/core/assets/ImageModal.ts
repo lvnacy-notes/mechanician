@@ -1,10 +1,7 @@
 /** @file The modal that collects the fields of a new Image note. */
 import type { App } from 'obsidian';
 import type { ImageModalResult } from '@lvnacy/mechanician-pact';
-import {
-	BaseModal,
-	baseModalResult
-} from './BaseModal';
+import { BaseModal, baseModalResult } from './BaseModal';
 import { Image } from './Image';
 
 /** Modal that collects the fields of a new Image note. */
@@ -15,10 +12,7 @@ export class ImageModal extends BaseModal<ImageModalResult> {
 	 * @param onSubmit Called with the result on submit.
 	 */
 	constructor(app: App, onSubmit: (result: ImageModalResult) => void | Promise<void>) {
-		super(app, {
-			onSubmit,
-			result: imageModalResult()
-		});
+		super(app, { onSubmit, result: imageModalResult() });
 	}
 
 	/** Renders the Image fields, the shared fields, and the submit button. */
@@ -26,35 +20,17 @@ export class ImageModal extends BaseModal<ImageModalResult> {
 		const { contentEl } = this;
 		contentEl.createEl('h2', { text: 'New image' });
 
-		this.buildTextSetting(contentEl, {
-			label: 'Filename',
-			resultKey: 'filename'
-		});
+		this.buildTextSetting(contentEl, { label: 'Filename', resultKey: 'filename' });
 		this.buildCategorySetting(contentEl, { objectClass: Image });
 		this.buildFileSuggestSetting(contentEl, {
 			label: 'Vault path to image',
 			resultKey: 'imageVaultPath'
 		});
-		this.buildTextSetting(contentEl, {
-			label: 'Source',
-			resultKey: 'source'
-		});
-		this.buildTextSetting(contentEl, {
-			label: 'Attribution',
-			resultKey: 'attribution'
-		});
-		this.buildTextSetting(contentEl, {
-			label: 'License',
-			resultKey: 'license'
-		});
-		this.buildTextSetting(contentEl, {
-			label: 'Alt text',
-			resultKey: 'altText'
-		});
-		this.buildTextSetting(contentEl, {
-			label: 'Caption',
-			resultKey: 'caption'
-		});
+		this.buildTextSetting(contentEl, { label: 'Source', resultKey: 'source' });
+		this.buildTextSetting(contentEl, { label: 'Attribution', resultKey: 'attribution' });
+		this.buildTextSetting(contentEl, { label: 'License', resultKey: 'license' });
+		this.buildTextSetting(contentEl, { label: 'Alt text', resultKey: 'altText' });
+		this.buildTextSetting(contentEl, { label: 'Caption', resultKey: 'caption' });
 
 		super.onOpen();
 		this.buildSubmitButton(contentEl);

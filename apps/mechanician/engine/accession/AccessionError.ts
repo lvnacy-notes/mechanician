@@ -22,7 +22,11 @@ export class AccessionError extends Error implements AccessionFailure {
 	 * @param landed The pushes that landed.
 	 * @param failed The pushes that failed.
 	 */
-	constructor(sourcePath: string, landed: AccessionPush[], failed: FailedPush[]) {
+	constructor(
+		sourcePath: string,
+		landed: AccessionPush[],
+		failed: FailedPush[]
+	) {
 		const landedText = landed.length > 0 ? landed.map(describePush).join('; ') : 'none';
 		const failedText = failed
 			.map((entry) => `${ describePush(entry.push) } (${ entry.reason })`)

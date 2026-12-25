@@ -1,8 +1,5 @@
 /** @file Reads a note's cached frontmatter and narrows its values. */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 
 /**
  * Returns whether a value is a plain object.

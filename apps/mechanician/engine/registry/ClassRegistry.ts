@@ -1,8 +1,5 @@
 /** @file Holds the claims on `class` values. */
-import type {
-	ClassStatic,
-	RegistryApi
-} from '@lvnacy/mechanician-pact';
+import type { ClassStatic, RegistryApi } from '@lvnacy/mechanician-pact';
 import { assertClassStatic } from './guards';
 
 /**

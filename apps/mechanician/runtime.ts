@@ -11,10 +11,7 @@ import {
 } from './bestiary';
 import { ClassRegistry } from './engine';
 import { normalizeSettings } from './settings/normalizeSettings';
-import type {
-	Runtime,
-	RuntimeHost
-} from './types';
+import type { Runtime, RuntimeHost } from './types';
 
 /**
  * Loads the persisted settings and returns the running plugin. Everything

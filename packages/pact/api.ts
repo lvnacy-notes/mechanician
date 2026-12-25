@@ -1,21 +1,9 @@
 /** @file The types of the API the plugin serves. */
-import type {
-	App,
-	TFile
-} from 'obsidian';
-import type {
-	AccessionResult,
-	AccessionRule
-} from './accession';
-import type {
-	BaseClassConstructor,
-	BaseClassInstance
-} from './base-class';
+import type { App, TFile } from 'obsidian';
+import type { AccessionResult, AccessionRule } from './accession';
+import type { BaseClassConstructor, BaseClassInstance } from './base-class';
 import type { BaseModalConstructor } from './base-modal';
-import type {
-	ClassInstance,
-	ClassStatic
-} from './class';
+import type { ClassInstance, ClassStatic } from './class';
 import type {
 	ArchiveConstructor,
 	FileSuggestConstructor,
@@ -41,10 +29,7 @@ export interface CoreApi {
 	/** Builds a `---`-delimited frontmatter block. */
 	buildFrontmatterBlock(fields: Record<string, FrontmatterValue | undefined>): string;
 	/** Returns whether a frontmatter `class` value is accepted. */
-	matchesExpectedClass(
-		expectedClass: string[] | undefined,
-		actual: unknown
-	): boolean;
+	matchesExpectedClass(expectedClass: string[] | undefined, actual: unknown): boolean;
 	/** Logs the error to the console and shows one Notice. */
 	reportError(context: string, error: unknown): void;
 	/** Resolves a wikilink to its note. Throws when it does not resolve. */
@@ -54,10 +39,7 @@ export interface CoreApi {
 		rawLink: string
 	): TFile;
 	/** Throws when `expectedClass` is defined but is not a list of strings. */
-	validateExpectedClass(
-		expectedClass: unknown,
-		controlName: string
-	): void;
+	validateExpectedClass(expectedClass: unknown, controlName: string): void;
 }
 
 /** What creating a note produced. */
@@ -71,10 +53,7 @@ export interface EngineApi {
 	/** Creates a note from an instance of a class extending `BaseClass`. */
 	createNote(instance: BaseClassInstance): Promise<CreateResult>;
 	/** Plans and applies a rule list for a note that already exists. */
-	runAccession(
-		source: ClassInstance,
-		rules: AccessionRule[]
-	): Promise<AccessionResult>;
+	runAccession(source: ClassInstance, rules: AccessionRule[]): Promise<AccessionResult>;
 }
 
 /** The API the plugin serves, by version. */

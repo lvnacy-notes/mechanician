@@ -27,10 +27,7 @@ describe('Image', () => {
 
 	it('embeds the image only when it has a path', () => {
 		const app = {} as App;
-		const withPath = new Image(app, {
-			filename: 'a',
-			imageVaultPath: 'img/a.png'
-		});
+		const withPath = new Image(app, { filename: 'a', imageVaultPath: 'img/a.png' });
 
 		expect(withPath.getBody()).toBe('![[img/a.png]]');
 		expect(new Image(app, { filename: 'b' }).getBody()).toBe('');

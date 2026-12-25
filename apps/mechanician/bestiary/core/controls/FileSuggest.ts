@@ -1,8 +1,5 @@
 /** @file Suggests non-Markdown vault files for a text input. */
-import {
-	AbstractInputSuggest,
-	type TFile
-} from 'obsidian';
+import { AbstractInputSuggest, type TFile } from 'obsidian';
 
 /**
  * Suggests non-Markdown vault files for a text input.

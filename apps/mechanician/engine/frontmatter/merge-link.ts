@@ -2,15 +2,9 @@
  * @file Writes links into list and text frontmatter
  * fields without repeating or replacing them.
  */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 import { assertNoHash } from './build-frontmatter-block';
-import {
-	noteIdentity,
-	toWikilink
-} from './note-identity';
+import { noteIdentity, toWikilink } from './note-identity';
 import type { PushResult } from '../../types';
 
 /**
@@ -138,23 +132,14 @@ export async function transferLinkInFrontmatter(
 				throw new Error(`The field "${ recordIn }" in ${ file.path } is not a list.`);
 			}
 			const former = toWikilink(noteIdentity(current));
-			assertNoHash(
-				recordIn,
-				former
-			);
+			assertNoHash(recordIn, former);
 			const last: unknown = record[record.length - 1];
 			if (typeof last !== 'string' || noteIdentity(last) !== noteIdentity(former)) {
-				frontmatter[recordIn] = [
-					...record as unknown[],
-					former
-				];
+				frontmatter[recordIn] = [...record as unknown[], former];
 			}
 		}
 		frontmatter[key] = link;
-		result = {
-			outcome: 'transferred',
-			previous: current
-		};
+		result = { outcome: 'transferred', previous: current };
 	});
 
 	return result;

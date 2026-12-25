@@ -29,10 +29,7 @@ import {
 	NoteSuggest,
 	ValueSuggest
 } from '../controls';
-import {
-	reportError,
-	wasNoteCreated
-} from '../../../engine';
+import { reportError, wasNoteCreated } from '../../../engine';
 
 type keySet = 'affiliations' | 'category' | 'context' | 'tags';
 
@@ -63,30 +60,21 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	 * @param containerEl The element the field renders into.
 	 * @param field The class that declares the vocabulary.
 	 */
-	buildCategorySetting(
-		containerEl: HTMLElement,
-		field: CategoryFieldOptions
-	): void {
+	buildCategorySetting(containerEl: HTMLElement, field: CategoryFieldOptions): void {
 		const { objectClass } = field;
 		const options = objectClass.categoryOptions();
 		if (options && options.length > 0) {
-			this.buildMultiSelectSetting(
-				containerEl,
-				{
-					label: 'Category',
-					options,
-					resultKey: this.sharedKey('category')
-				}
-			);
+			this.buildMultiSelectSetting(containerEl, {
+				label: 'Category',
+				options,
+				resultKey: this.sharedKey('category')
+			});
 		} else {
-			this.buildListSuggestSetting(
-				containerEl,
-				{
-					frontmatterKey: 'category',
-					label: 'Category',
-					resultKey: this.sharedKey('category')
-				}
-			);
+			this.buildListSuggestSetting(containerEl, {
+				frontmatterKey: 'category',
+				label: 'Category',
+				resultKey: this.sharedKey('category')
+			});
 		}
 	}
 
@@ -95,15 +83,10 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	 * scope the results.
 	 * @param containerEl The element the field renders into.
 	 */
-	buildContextSetting(containerEl: HTMLElement): void {
-		this.buildNoteListSetting(
-			containerEl,
-			{
-				label: 'Context',
-				resultKey: this.sharedKey('context')
-			}
-		);
-	}
+	buildContextSetting(containerEl: HTMLElement): void {this.buildNoteListSetting(containerEl, {
+		label: 'Context',
+		resultKey: this.sharedKey('context')
+	}); }
 
 	/**
 	 * Renders a pick-one dropdown that stores the selection as a string array.
@@ -655,23 +638,17 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	/** Renders the shared Affiliations, Context, and Tags fields. */
 	override onOpen(): void {
 		const { contentEl } = this;
-		this.buildListSuggestSetting(
-			contentEl,
-			{
-				frontmatterKey: 'affiliations',
-				label: 'Affiliations',
-				resultKey: this.sharedKey('affiliations')
-			}
-		);
+		this.buildListSuggestSetting(contentEl, {
+			frontmatterKey: 'affiliations',
+			label: 'Affiliations',
+			resultKey: this.sharedKey('affiliations')
+		});
 		this.buildContextSetting(contentEl);
-		this.buildListSuggestSetting(
-			contentEl,
-			{
-				frontmatterKey: 'tags',
-				label: 'Tags',
-				resultKey: this.sharedKey('tags')
-			}
-		);
+		this.buildListSuggestSetting(contentEl, {
+			frontmatterKey: 'tags',
+			label: 'Tags',
+			resultKey: this.sharedKey('tags')
+		});
 	}
 }
 

@@ -115,16 +115,16 @@ Changelog entries are generated and managed by Archivist -- run \`archivist chan
  * @param checks The checks.
  * @returns The section, or `''` without a title or checks.
  */
-function renderChecksSection(title: string | null, checks: ArchiveCheck[]): string {
+function renderChecksSection(
+	title: string | null,
+	checks: ArchiveCheck[]
+): string {
 	if (!title || checks.length === 0) {
 		return '';
 	}
 
 	const blocks = checks
-		.map(({
-			label,
-			script
-		}) => `## ${ label }\n\n\`\`\`dataviewjs\n${ script }\n\`\`\`\n`)
+		.map(({ label, script }) => `## ${ label }\n\n\`\`\`dataviewjs\n${ script }\n\`\`\`\n`)
 		.join('\n');
 
 	return `# ${ title }\n\n${ blocks }\n`;

@@ -1,9 +1,6 @@
 /** @file Tests Accession into single-link and list fields. */
 import type { App } from 'obsidian';
-import type {
-	AccessionRule,
-	ClassInstance
-} from '@lvnacy/mechanician-pact';
+import type { AccessionRule, ClassInstance } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
@@ -28,20 +25,14 @@ const rule: AccessionRule = {
 };
 
 /** A note object whose `predecessor` links to `Old`. */
-const source = {
-	filename: 'New',
-	fieldValue: () => '[[Old]]'
-} as unknown as ClassInstance;
+const source = { filename: 'New', fieldValue: () => '[[Old]]' } as unknown as ClassInstance;
 
 /**
  * Builds an app holding one note, `Old`.
  * @param frontmatter The frontmatter of `Old`.
  */
 function appWith(frontmatter: Record<string, unknown>): App {
-	const file = {
-		basename: 'Old',
-		path: 'Old.md'
-	};
+	const file = { basename: 'Old', path: 'Old.md' };
 	return {
 		fileManager: { processFrontMatter: (
 			_file: unknown,
@@ -49,11 +40,8 @@ function appWith(frontmatter: Record<string, unknown>): App {
 		) => {
 			change(frontmatter);
 			return Promise.resolve();
-		}},
-		metadataCache: {
-			getFileCache: () => ({ frontmatter }),
-			getFirstLinkpathDest: () => file
-		}
+		} },
+		metadataCache: { getFileCache: () => ({ frontmatter }), getFirstLinkpathDest: () => file }
 	} as unknown as App;
 }
 
@@ -77,10 +65,7 @@ describe('single-link Accession', () => {
 		null,
 		''
 	])('writes text into a field holding %j', async (successor) => {
-		const data = {
-			class: 'scene',
-			successor
-		};
+		const data = { class: 'scene', successor };
 		const app = appWith(data);
 
 		await applyAccession(app, plan(app, [rule]));
@@ -89,10 +74,7 @@ describe('single-link Accession', () => {
 	});
 
 	it('leaves a field already naming the note', async () => {
-		const data = {
-			class: 'scene',
-			successor: '[[New|alias]]'
-		};
+		const data = { class: 'scene', successor: '[[New|alias]]' };
 		const app = appWith(data);
 
 		const result = await applyAccession(app, plan(app, [rule]));
@@ -102,23 +84,14 @@ describe('single-link Accession', () => {
 	});
 
 	it('throws in planning for a strict rule when another note is named', () => {
-		const app = appWith({
-			class: 'scene',
-			successor: '[[Other]]'
-		});
+		const app = appWith({ class: 'scene', successor: '[[Other]]' });
 
 		expect(() => plan(app, [rule])).toThrow('already holds something else');
 	});
 
 	it('skips for a lenient rule when another note is named', () => {
-		const app = appWith({
-			class: 'scene',
-			successor: '[[Other]]'
-		});
-		const planned = plan(app, [{
-			...rule,
-			strict: false
-		}]);
+		const app = appWith({ class: 'scene', successor: '[[Other]]' });
+		const planned = plan(app, [{ ...rule, strict: false }]);
 
 		expect(planned.pushes).toEqual([]);
 		expect(planned.skipped).toHaveLength(1);
@@ -130,10 +103,7 @@ describe('single-link Accession', () => {
 	])('never overwrites a value that appears after planning (strict: %j)', async (strict) => {
 		const data: Record<string, unknown> = { class: 'scene' };
 		const app = appWith(data);
-		const planned = plan(app, [{
-			...rule,
-			strict
-		}]);
+		const planned = plan(app, [{ ...rule, strict }]);
 		data.successor = '[[Other]]';
 
 		const result = await applyAccession(app, planned);
@@ -144,10 +114,7 @@ describe('single-link Accession', () => {
 	});
 
 	it('rejects a list in a single-link field', async () => {
-		const app = appWith({
-			class: 'scene',
-			successor: []
-		});
+		const app = appWith({ class: 'scene', successor: [] });
 		const result = await applyAccession(app, plan(app, [rule]));
 
 		expect(result.failed[0]?.reason).toContain('is a list');

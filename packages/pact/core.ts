@@ -4,19 +4,13 @@ import type {
 	App,
 	TFile
 } from 'obsidian';
-import type {
-	BaseClassInstance,
-	BaseClassStatic
-} from './base-class';
+import type { BaseClassInstance, BaseClassStatic } from './base-class';
 import type {
 	BaseModalInstance,
 	ModalResult,
 	NoteSuggestOptions
 } from './base-modal';
-import type {
-	ArchiveOptions,
-	ImageOptions
-} from './options';
+import type { ArchiveOptions, ImageOptions } from './options';
 
 /** One DataviewJS check of an Archive overview. */
 export interface ArchiveCheck {

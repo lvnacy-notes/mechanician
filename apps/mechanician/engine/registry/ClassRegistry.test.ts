@@ -1,8 +1,5 @@
 /** @file Tests class registration and static-side validation. */
-import type {
-	AccessionRule,
-	ClassStatic
-} from '@lvnacy/mechanician-pact';
+import type { AccessionRule, ClassStatic } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
@@ -57,27 +54,9 @@ describe('ClassRegistry', () => {
 	});
 
 	it.each([
-		[
-			[{
-				...rule,
-				id: ''
-			}],
-			'needs a non-empty "id"'
-		],
-		[
-			[
-				rule,
-				rule
-			],
-			'declared more than once'
-		],
-		[
-			[{
-				...rule,
-				from: ['missing']
-			}],
-			'does not have'
-		]
+		[[{ ...rule, id: '' }], 'needs a non-empty "id"'],
+		[[rule, rule], 'declared more than once'],
+		[[{ ...rule, from: ['missing'] }], 'does not have']
 	])('rejects the rules %j', (rules, message) => {
 		expect(() => new ClassRegistry().register(classWith(rules))).toThrow(message);
 	});

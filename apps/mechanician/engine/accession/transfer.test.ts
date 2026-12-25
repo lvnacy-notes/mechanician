@@ -1,9 +1,6 @@
 /** @file Tests transferring a single-link field from one note to another. */
 import type { App } from 'obsidian';
-import type {
-	AccessionRule,
-	ClassInstance
-} from '@lvnacy/mechanician-pact';
+import type { AccessionRule, ClassInstance } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
@@ -18,10 +15,7 @@ const claim: AccessionRule = {
 	cardinality: 'one',
 	id: 'transfer',
 	from: ['possessions'],
-	onConflict: {
-		releaseFrom: 'possessions',
-		recordIn: 'former-possessors'
-	},
+	onConflict: { releaseFrom: 'possessions', recordIn: 'former-possessors' },
 	strict: false,
 	targetClass: ['artifact'],
 	targetField: 'possessor',
@@ -31,22 +25,10 @@ const claim: AccessionRule = {
 /** Builds a vault of the Ring, held by Smeagol, and Smeagol. */
 function vault() {
 	const notes: Record<string, Record<string, unknown>> = {
-		Ring: {
-			class: 'artifact',
-			possessor: '[[Smeagol]]'
-		},
-		Smeagol: {
-			class: 'person',
-			possessions: [
-				'[[Ring|precious]]',
-				'[[Fish]]'
-			]
-		}
+		Ring: { class: 'artifact', possessor: '[[Smeagol]]' },
+		Smeagol: { class: 'person', possessions: ['[[Ring|precious]]', '[[Fish]]'] }
 	};
-	const fileOf = (name: string) => name in notes ? {
-		basename: name,
-		path: name
-	} : null;
+	const fileOf = (name: string) => name in notes ? { basename: name, path: name } : null;
 	const app = {
 		fileManager: { processFrontMatter: (
 			file: { basename: string },
@@ -60,10 +42,7 @@ function vault() {
 			getFirstLinkpathDest: fileOf
 		}
 	} as unknown as App;
-	return {
-		app,
-		notes
-	};
+	return { app, notes };
 }
 
 /** Runs the claim for a new owner. */
@@ -72,10 +51,7 @@ function claimRing(
 	owner: string,
 	rule = claim
 ) {
-	const source = {
-		filename: owner,
-		fieldValue: () => ['[[Ring]]']
-	} as unknown as ClassInstance;
+	const source = { filename: owner, fieldValue: () => ['[[Ring]]'] } as unknown as ClassInstance;
 	const plan = planAccession(
 		app,
 		source,
@@ -88,34 +64,22 @@ function claimRing(
 
 describe('transfer', () => {
 	it('moves the item, releases the old owner, and records the chain', async () => {
-		const {
-			app,
-			notes
-		} = vault();
+		const { app, notes } = vault();
 
 		const result = await claimRing(app, 'Bilbo');
 		notes.Bilbo = { possessions: ['[[Ring]]'] };
 		await claimRing(app, 'Frodo');
 
 		expect(notes.Ring?.possessor).toBe('[[Frodo]]');
-		expect(notes.Ring?.['former-possessors']).toEqual([
-			'[[Smeagol]]',
-			'[[Bilbo]]'
-		]);
+		expect(notes.Ring?.['former-possessors']).toEqual(['[[Smeagol]]', '[[Bilbo]]']);
 		expect(notes.Smeagol?.possessions).toEqual(['[[Fish]]']);
 		expect(notes.Bilbo.possessions).toEqual([]);
 		expect(result.transferred).toHaveLength(1);
 	});
 
 	it('does not record a previous value that names no note', async () => {
-		const {
-			app,
-			notes
-		} = vault();
-		notes.Ring = {
-			class: 'artifact',
-			possessor: 'a stranger'
-		};
+		const { app, notes } = vault();
+		notes.Ring = { class: 'artifact', possessor: 'a stranger' };
 
 		await claimRing(app, 'Bilbo');
 
@@ -124,10 +88,7 @@ describe('transfer', () => {
 	});
 
 	it('changes nothing when the record field is not a list', async () => {
-		const {
-			app,
-			notes
-		} = vault();
+		const { app, notes } = vault();
 		notes.Ring = {
 			'class': 'artifact',
 			'possessor': '[[Smeagol]]',
@@ -141,10 +102,7 @@ describe('transfer', () => {
 	});
 
 	it('reports a transfer whose release fails', async () => {
-		const {
-			app,
-			notes
-		} = vault();
+		const { app, notes } = vault();
 		notes.Smeagol = { possessions: 'text' };
 
 		const result = await claimRing(app, 'Bilbo');
@@ -153,18 +111,12 @@ describe('transfer', () => {
 	});
 
 	it('leaves the owner in place without onConflict', async () => {
-		const {
-			app,
-			notes
-		} = vault();
+		const { app, notes } = vault();
 
 		await claimRing(
 			app,
 			'Bilbo',
-			{
-				...claim,
-				onConflict: undefined
-			}
+			{ ...claim, onConflict: undefined }
 		);
 
 		expect(notes.Ring?.possessor).toBe('[[Smeagol]]');
@@ -172,10 +124,7 @@ describe('transfer', () => {
 
 	it('rejects onConflict on a list rule', () => {
 		expect(() => assertAccessionRules(
-			[{
-				...claim,
-				cardinality: 'many'
-			}],
+			[{ ...claim, cardinality: 'many' }],
 			'Person'
 		)).toThrow('needs cardinality');
 	});

@@ -7,10 +7,7 @@ import {
 	assertRuleFields,
 	isStringList
 } from '../accession/validate-rule';
-import {
-	layoutKeysOf,
-	member
-} from '../pipeline/class-static';
+import { layoutKeysOf, member } from '../pipeline/class-static';
 import type { CreatableClass } from '../../types';
 
 /**

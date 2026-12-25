@@ -3,6 +3,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import obs from 'eslint-plugin-obsidianmd';
+import breakLists from './break-lists.js';
 
 export default defineConfig([
 	...obs.configs.recommended,
@@ -152,7 +153,15 @@ export default defineConfig([
 				tsconfigRootDir: import.meta.dirname,
 			},
 		},
+		plugins: {
+			local: {
+				rules: {
+					'break-lists': breakLists
+				}
+			}
+		},
 		rules: {
+			'local/break-lists': 'error',
 			'@typescript-eslint/prefer-nullish-coalescing': 'error',
 			'@typescript-eslint/prefer-optional-chain': 'error',
 			'@typescript-eslint/no-unnecessary-type-assertion': 'error',
@@ -166,6 +175,19 @@ export default defineConfig([
 						minItems: 2
 					},
 					overrides: {
+						// Node types covered by local/break-lists.
+						ArrayExpression: 'off',
+						ArrayPattern: 'off',
+						ArrowFunctionExpression: 'off',
+						CallExpression: 'off',
+						FunctionDeclaration: 'off',
+						FunctionExpression: 'off',
+						ImportDeclaration: 'off',
+						NewExpression: 'off',
+						ObjectExpression: 'off',
+						ObjectPattern: 'off',
+						TSDeclareFunction: 'off',
+						TSFunctionType: 'off',
 						'TSInterfaceBody': {
 							multiLine: {
 								minItems: 0

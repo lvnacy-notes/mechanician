@@ -1,8 +1,5 @@
 /** @file Types and interfaces serving the Mechanician plugin alone. */
-import type {
-	Plugin,
-	TFile
-} from 'obsidian';
+import type { Plugin, TFile } from 'obsidian';
 import type {
 	AccessionCardinality,
 	AccessionRelease,

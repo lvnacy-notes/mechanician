@@ -2,10 +2,7 @@
  * @file Plans an Accession pass: resolves every rule's
  * targets and values before anything is written.
  */
-import type {
-	App,
-	TFile
-} from 'obsidian';
+import type { App, TFile } from 'obsidian';
 import type {
 	AccessionRule,
 	AccessionSkip,
@@ -14,14 +11,8 @@ import type {
 } from '@lvnacy/mechanician-pact';
 import { errorMessage } from '../errors/report';
 import { assertNoHash } from '../frontmatter/build-frontmatter-block';
-import {
-	noteIdentity,
-	toWikilink
-} from '../frontmatter/note-identity';
-import {
-	readFrontmatter,
-	toLinkList
-} from '../frontmatter/read-frontmatter';
+import { noteIdentity, toWikilink } from '../frontmatter/note-identity';
+import { readFrontmatter, toLinkList } from '../frontmatter/read-frontmatter';
 import { resolveNoteFile } from '../resolution/resolve-note-file';
 import type {
 	AccessionPlan,
@@ -52,10 +43,7 @@ function checkTargetClass(
 	context: RuleContext,
 	files: TFile[]
 ): TFile[] {
-	const {
-		app,
-		rule
-	} = context;
+	const { app, rule } = context;
 
 	return files.filter((file) => {
 		const actual = readFrontmatter(app, file).class;
@@ -82,20 +70,14 @@ function fail(
 	context: RuleContext,
 	reason: string
 ): null {
-	const {
-		rule,
-		skipped
-	} = context;
+	const { rule, skipped } = context;
 	const message = `Accession rule "${ rule.id }": ${ reason }`;
 
 	if (rule.strict) {
 		throw new Error(message);
 	}
 
-	skipped.push({
-		ruleId: rule.id,
-		reason: message
-	});
+	skipped.push({ ruleId: rule.id, reason: message });
 	return null;
 }
 
@@ -110,10 +92,7 @@ function linksIn(
 	context: RuleContext,
 	field: string
 ): string[] {
-	const {
-		layoutKeys,
-		source
-	} = context;
+	const { layoutKeys, source } = context;
 	return layoutKeys.has(field) ? toLinkList(source.fieldValue(field)) : [];
 }
 
@@ -165,10 +144,7 @@ export function planAccession(
  */
 function planRule(context: RuleContext): PlannedPush[] {
 	const { rule } = context;
-	const targets = checkTargetClass(
-		context,
-		uniqueFiles(reachTargets(context))
-	);
+	const targets = checkTargetClass(context, uniqueFiles(reachTargets(context)));
 	const linked = rule.values === 'self' ? null : resolveValues(context, rule.values.fields);
 	if (targets.length === 0) {
 		return [];
@@ -323,10 +299,7 @@ function resolveOwn(
 	context: RuleContext,
 	field: string
 ): TFile[] {
-	const {
-		dropped,
-		sourcePath
-	} = context;
+	const { dropped, sourcePath } = context;
 
 	return linksIn(context, field).flatMap((link) => {
 		const file = resolveLink(
@@ -337,10 +310,7 @@ function resolveOwn(
 		if (file) {
 			return [file];
 		}
-		dropped.push({
-			field,
-			link
-		});
+		dropped.push({ field, link });
 		return [];
 	});
 }
@@ -351,15 +321,9 @@ function resolveOwn(
  * @returns The value, in a list.
  */
 function selfValue(context: RuleContext): string[] {
-	const {
-		rule,
-		source
-	} = context;
+	const { rule, source } = context;
 	const link = toWikilink(source.filename);
-	assertNoHash(
-		rule.targetField,
-		link
-	);
+	assertNoHash(rule.targetField, link);
 	return [link];
 }
 
@@ -410,8 +374,5 @@ export function withoutDropped(
  * @returns The notes without repeats.
  */
 function uniqueFiles(files: TFile[]): TFile[] {
-	return [...new Map(files.map((file) => [
-		file.path,
-		file
-	])).values()];
+	return [...new Map(files.map((file) => [file.path, file])).values()];
 }
