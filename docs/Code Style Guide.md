@@ -67,7 +67,7 @@ In general, modules are organized as follows, from top to bottom: _@file_ banner
 3. `buildInvokeCommand`, at the top of the functions.
 4. Supporting functions below it, alphabetized.
 
-Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`.
+Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`. Per the [[Mechanician SPEC]], commands are registered through each module's `register.ts`, wired up via `runtime.ts`.
 
 **Plain utility modules** (no class, not a command file):
 
