@@ -1,49 +1,69 @@
 /** @file Tests the static helpers of `BaseClass`. */
-import type { App, TFile } from 'obsidian';
 import {
+	afterEach,
 	describe,
 	expect,
-	it
+	it,
+	vi
 } from 'vitest';
 import { BaseClass } from './BaseClass';
 import { rememberFrontmatter } from '../../../engine';
-
-/**
- * Builds an app whose metadata cache holds the given frontmatter.
- * @param frontmatter The cached frontmatter, or `undefined` when not indexed.
- * @returns The app.
- */
-function appWith(frontmatter?: Record<string, unknown>): App {
-	const cache = frontmatter ? { frontmatter } : null;
-	return { metadataCache: { getFileCache: () => cache } } as unknown as App;
-}
+import { buildApp, fileOf } from '../../../test/fakes';
 
 describe('BaseClass.findIdentityAffiliation', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it.each([
-		[[
-			'era.old',
-			'world.one',
-			'world.two'
-		], 'world.one'],
-		['world.solo', 'world.solo'],
-		[['era.old'], undefined],
-		[undefined, undefined]
-	])('reads %j', (affiliations, expected) => {
-		expect(BaseClass.findIdentityAffiliation(
-			appWith({ affiliations }),
-			{} as TFile,
+		[
+			'the first match in a list',
+			['era.old', 'world.one'],
+			'world.one'
+		],
+		[
+			'a match held as text',
+			'world.solo',
+			'world.solo'
+		],
+		[
+			'nothing without a match',
+			['era.old'],
+			undefined
+		],
+		[
+			'nothing without affiliations',
+			null,
+			undefined
+		]
+	])('returns %s', (
+		_case,
+		affiliations,
+		expected
+	) => {
+		const app = buildApp({ Old: { affiliations } });
+
+		const result = BaseClass.findIdentityAffiliation(
+			app,
+			fileOf(app, 'Old'),
 			['world.']
-		)).toBe(expected);
+		);
+
+		expect(result).toBe(expected);
 	});
 
 	it('reads a note Obsidian has not indexed yet', () => {
-		const file = {} as TFile;
+		const app = buildApp({ Old: {} });
+		const file = fileOf(app, 'Old');
+		vi.spyOn(app.metadataCache, 'getFileCache').mockReturnValue(null);
 		rememberFrontmatter(file, { affiliations: ['world.new'] });
 
-		expect(BaseClass.findIdentityAffiliation(
-			appWith(),
+		const result = BaseClass.findIdentityAffiliation(
+			app,
 			file,
 			['world.']
-		)).toBe('world.new');
+		);
+
+		expect(result).toBe('world.new');
 	});
 });

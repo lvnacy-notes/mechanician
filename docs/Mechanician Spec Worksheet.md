@@ -60,11 +60,7 @@ None open.
 ## 6. Engine defects to fix before building on it
 ---
 
-Found by reading the engine and running the branch's checks at `86b9f58`.
-
-| Defect | Evidence |
-| --- | --- |
-| The tests cover settings, runtime, the frontmatter writer, and single-link Accession only. None cover the rest of the engine, the registry, `BaseClass`, or `BaseModal`. | The patches add frontmatter writer, cardinality, transfer, and note creation tests; 50 tests pass with the patches. |
+None open.
 
 ## 7. Not blocking the first release
 ---

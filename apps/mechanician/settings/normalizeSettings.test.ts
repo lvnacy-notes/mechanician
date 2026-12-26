@@ -1,3 +1,4 @@
+/** @file Tests normalizing persisted settings. */
 import {
 	describe,
 	expect,

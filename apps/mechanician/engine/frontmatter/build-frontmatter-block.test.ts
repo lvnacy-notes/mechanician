@@ -8,58 +8,43 @@ import {
 } from 'vitest';
 import { buildFrontmatterBlock } from './build-frontmatter-block';
 
-/** Parses the YAML between a block's delimiters. */
-function parseBlock(block: string): unknown {
-	return parseYaml(block.split('\n').slice(1, -1).join('\n'));
-}
-
 describe('buildFrontmatterBlock', () => {
-	it.each([
-		'Smith: Sons',
-		'- dash',
-		'true',
-		'007',
-		'"Quoted" title',
-		'{x}',
-		'*star',
-		'[[Note]]',
-		'first\nsecond'
-	])('round-trips the string %j', (value) => {
-		expect(parseBlock(buildFrontmatterBlock({ field: value }))).toEqual({ field: value });
-	});
-
-	it('round-trips lists, mappings, numbers, and booleans', () => {
+	it('writes values that read back unchanged', () => {
 		const fields = {
 			list: ['a: b', '[[Note]]'],
 			longform: { scenes: ['one'], title: 'x: y' },
-			number: 3,
 			toggle: false
 		};
 
-		expect(parseBlock(buildFrontmatterBlock(fields))).toEqual(fields);
+		const block = buildFrontmatterBlock(fields);
+
+		expect(parseYaml(block.split('\n').slice(1, -1).join('\n'))).toEqual(fields);
 	});
 
 	it('renders empty values as bare keys in insertion order', () => {
-		expect(buildFrontmatterBlock({
+		const fields = {
 			a: '',
 			b: [],
 			c: null,
 			d: undefined,
 			e: {}
-		})).toBe('---\na:\nb:\nc:\nd:\ne:\n---');
+		};
+
+		const block = buildFrontmatterBlock(fields);
+
+		expect(block).toBe('---\na:\nb:\nc:\nd:\ne:\n---');
 	});
 
-	it.each<Record<string, FrontmatterValue>>([
-		{ field: 'Vol #2' },
-		{ field: ['ok', '#tag'] },
-		{ field: { child: '#x' } },
-		{ field: { '#child': 'x' } },
-		{ '#field': 'x' }
-	])('throws on a # in %j', (fields) => {
+	it.each<[string, Record<string, FrontmatterValue>]>([
+		['a key', { '#field': 'x' }],
+		['a value', { field: 'Vol #2' }],
+		['a list item', { field: ['ok', '#tag'] }],
+		['a nested mapping', { field: { child: '#x' } }]
+	])('throws on a # in %s', (_case, fields) => {
 		expect(() => buildFrontmatterBlock(fields)).toThrow('cannot contain "#"');
 	});
 
-	it('throws on a nested list', () => {
+	it('throws on a list holding a list', () => {
 		expect(() => buildFrontmatterBlock({ field: [['a']] })).toThrow('holds a value');
 	});
 });

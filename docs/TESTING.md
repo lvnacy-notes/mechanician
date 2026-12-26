@@ -1,13 +1,19 @@
 # Testing
 
-This project applies the [LVNACY Testing Philosophy](./LVNACY_Testing_Philosophy.md). Where this file is silent, that document decides.
+This project applies the [LVNACY Testing Philosophy](./LVNACY%20Testing%20Philosophy.md). Where this file is silent, that document decides.
 
 ## Load-bearing behaviors
 
 | Behavior | Status |
 | --- | --- |
-| Persisted settings are normalized: missing, malformed, legacy and unknown fields never reach the plugin | Covered by `src/settings/normalizeSettings.test.ts` |
-| Stopping the runtime saves the settings and releases everything it started | Covered by `src/runtime.test.ts` (settings save); extend as the runtime starts listeners and timers |
+| Persisted settings are normalized: missing, malformed, legacy and unknown fields never reach the plugin | Covered by `settings/normalizeSettings.test.ts` |
+| Stopping the runtime saves the settings and releases everything it started | Covered by `runtime.test.ts` (settings save); extend as the runtime starts listeners and timers |
+| Frontmatter is written as YAML that reads back unchanged, and a `#` is refused | Covered by `engine/frontmatter/build-frontmatter-block.test.ts` |
+| Creating a note never overwrites a file, and writes nothing when it cannot be planned | Covered by `engine/pipeline/create-note.test.ts` |
+| Accession never replaces or repeats a link unless a rule declares it, and never pushes into the wrong class | Covered by `engine/accession/plan.test.ts`, `engine/accession/apply.test.ts`, `engine/frontmatter/merge-link.test.ts` |
+| A transfer releases the former holder and keeps the history | Covered by `test/accession.test.ts` |
+| A failed push is reported, and an error after the write is marked as such | Covered by `engine/pipeline/create-note.test.ts`, `engine/pipeline/run-accession.test.ts` |
+| Only a class satisfying the contract is registered or created, and a `class` value is claimed once | Covered by `engine/registry`, `api/v1/index.test.ts` |
 
 Add a row for each behavior that is silent-and-wrong, destructive, fatal to the host, cumulative, or outside our control.
 
@@ -21,7 +27,7 @@ None.
 
 ## Layout
 
-Unit tests are co-located (`thing.ts`, `thing.test.ts`). Integration tests go directly in `test/`.
+Unit tests are co-located (`thing.ts`, `thing.test.ts`). Integration tests go directly in `apps/mechanician/test/`. The shared fakes are in `test/fakes.ts`; they build on the in-memory vault of `obsidian-test-mocks`.
 
 ## Permanent exclusions
 
@@ -33,7 +39,10 @@ Unit tests are co-located (`thing.ts`, `thing.test.ts`). Integration tests go di
 
 | Gap | Reason |
 | --- | --- |
-| | |
+| Obsidian's real metadata cache timing and `processFrontMatter` | The tests run against `obsidian-test-mocks`. Checked in a live vault. |
+| `BaseClass` creation and layout, the `BaseModal` field builders, `ImageModal` | Core tests were brought into line but not extended. |
+| The input suggest controls and `validateExpectedClass` | No tests yet. |
+| The `core-create-image` command | No tests yet. |
 
 ## Open implementation items
 

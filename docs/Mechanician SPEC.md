@@ -5,7 +5,7 @@ category:
 affiliations:
 git-repo-url: https://github.com/lvnacy-notes/mechanician
 created: 2026-11-25
-modified: 2026-12-24
+modified: 2026-12-25
 context:
   - "[[Apparatus Module Taxonomy]]"
   - "[[Apparatus Status Taxonomy]]"
@@ -27,9 +27,13 @@ Mechanician: the pact heterodox code builds against, an engine that registers an
 
 Where this document and [[Code Style Guide]] conflict, this document takes precedence.
 
+A line marked **[Settled]** records a decision that is not reopened. A revision keeps the line and its marker.
+
+`.codex` is retired when Mechanician ships. **[Settled]**
+
 Mechanician is the Apparatus operator within an Obsidian vault. It provides all the commands to scaffold Apparatus modules, instantiate notes pertaining to those modules, and registers and validates heterodox classes.
 
-- Mechanician exposes the shape of its classes as a Pact. Heterodox code, written in TypeScript and compiled by CodeScript Toolkit, builds on it by extending from an orthodox class.
+- Mechanician exposes the shape of its classes as a Pact. Heterodox code, written in TypeScript and compiled by CodeScript Toolkit, builds on it by extending from an orthodox class. **[Settled]**
 - The engine operates on orthodox and heterodox classes, all on the `BaseClass` chain. See [[#3. Engine]].
 - The analysis surface is frontmatter: `class`, `category`, `affiliations`, status properties, and relational fields. A note written through the engine carries them in the order its layout defines, so Dataview queries and any other service analyzing frontmatter apply to externally built classes unchanged.
 
@@ -98,7 +102,9 @@ tooling/
 - An orthodox class imports another orthodox class along its inheritance chain. A leaf may import its parents, including a parent in another module, but may not import a sibling or another chain. For example, Library's `person` imports from Core's `person` but cannot import from Core's `image`, nor Library's `place`.
 - The [[#4. Accession rulebook|rulebook]] is not a class. Every orthodox class may import it, whatever its chain or module.
 - The plugin's exported types live in `types.ts`, which imports the other layers by type only.
-- Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrels among these directories are `bestiary/core/controls/index.ts` and `engine/registry/index.ts`.
+- `typescript` stays at 5.9.3 until `typescript-eslint` supports TypeScript 7. Development runs `typecheck` and `typecheck:fast`, and CI runs `typecheck`. **[Settled]**
+- The root `prepare` script and the devcontainer's `postCreateCommand` build the Pact. Builds are not committed. **[Settled]**
+- Each directory directly below `apps/mechanician`, other than `api`, `settings`, and `test`, has a root barrel, `index.ts`, that exports its modules. Code outside the directory imports through that barrel. Code inside the directory imports the module directly, which avoids cycles and keeps orthodox classes to their inheritance chains. The only other barrels among these directories are `bestiary/core/controls/index.ts` and `engine/registry/index.ts`. **[Settled]**
 
 ### 1.3 Bestiary Organization
 
@@ -117,7 +123,7 @@ The Pact is the foundation upon which Mechanician bases its operations. All orth
 
 ### 2.1 Shape
 
-- The Pact is a set of declarations: every orthodox class the API serves, the static clauses (§2.2), the instance clauses (§2.3), and descriptors (§2.4), alongside the options and result types of §7.8.
+- The Pact is a set of declarations: every orthodox class the API serves, the static clauses (§2.2), the instance clauses (§2.3), and descriptors (§2.4), alongside the options and result types of §7.8. **[Settled]**
 - The compiled plugin ships no type declarations, so curators receive the Pact as a separate package. The engine validates a class's static clauses with handwritten guards at registration, as schema validation does (§7.7.1).
 
 ### 2.2 Static clauses
@@ -125,7 +131,7 @@ The Pact is the foundation upon which Mechanician bases its operations. All orth
 | Member | Kind | Purpose | Rationale |
 | --- | --- | --- | --- |
 | `classValue` | static | The `class` frontmatter value the class writes. | A class that extends an orthodox class keeps its parent's value, so queries keyed on `class` continue to apply. |
-| `categoryOptions()` | hook | Closed category vocabulary, or `null` for free text. A schema's category additions (§7.7.1) are added on top of this list. | — |
+| `categoryOptions()` | hook | Closed category vocabulary, or `null` for free text. A schema's category additions (§7.7.1) are added on top of this list. **[Settled]** | — |
 | `fieldLayout()` | hook | Ordered `FieldLayoutEntry` list, readable without running a constructor or a resolver (§7.7.4). | — |
 | `resolveFolder(app)` | hook | Resolves the folder a note is created in. | — |
 | `accessionRules()` | hook | Returns the class's `AccessionRule` list (§2.4). `BaseClass` returns an empty list; a class with rules overrides it. | The empty default lets the engine call it on every class, and a class with no relational fields declares nothing. |
@@ -170,18 +176,19 @@ interface AccessionRule {
 }
 ```
 
-- A class declares its rules and the engine performs them. Behavior of each member is specified in [[Accession Specification]] §2–§4.
+- A class declares its rules and the engine performs them. Behavior of each member is specified in [[Accession Specification]] §2–§4. **[Settled]**
 - A subclass extends a parent's rules by returning a modified copy of them from its own `accessionRules()`. `patchRule` (§4) changes one rule by its `id`.
-- `cardinality` is required on every rule. Without `onConflict`, a `'one'` field naming a different note is not overwritten: a strict rule fails and a lenient rule skips, and both raise a Notice. One `targetField` has one cardinality in a rule list.
-- A link in a `from` or `values.fields` field that names no note fails a strict rule. A lenient rule drops it from the created note and raises a Notice.
-- A modal fills every field a rule reads through `from` or `values.fields` with a note picker: `buildNoteLinkSetting` for one link, `buildNoteListSetting` for several, filtered by `class` where the class is fixed. A note must exist before another can pick it, so creation order determines what Accession can link. Typed text that was not picked is not completed or matched; the rules apply to it as entered.
-- A rule's `from` and `values.fields` name fields in the class's `fieldLayout()`, or the class is rejected. A failed push is reported and does not stop note creation.
-- `id` is required on every rule. A class's rule list holds each `id` once, and the engine rejects a list that repeats one. Errors name a rule by its `id`.
+- `cardinality` is required on every rule. Without `onConflict`, a `'one'` field naming a different note is not overwritten: a strict rule fails and a lenient rule skips, and both raise a Notice. One `targetField` has one cardinality in a rule list. **[Settled]**
+- A link in a `from` or `values.fields` field that names no note fails a strict rule. A lenient rule drops it from the created note and raises a Notice. **[Settled]**
+- A modal fills every field a rule reads through `from` or `values.fields` with a note picker: `buildNoteLinkSetting` for one link, `buildNoteListSetting` for several, filtered by `class` where the class is fixed. A note must exist before another can pick it, so creation order determines what Accession can link. Typed text that was not picked is not completed or matched; the rules apply to it as entered. **[Settled]**
+- A note picker lists each note by its path from the vault root. **[Settled]**
+- A rule's `from` and `values.fields` name fields in the class's `fieldLayout()`, or the class is rejected. A failed push is reported and does not stop note creation. **[Settled]**
+- `id` is required on every rule. A class's rule list holds each `id` once, and the engine rejects a list that repeats one. Errors name a rule by its `id`. **[Settled]**
 - `targetClass` is required on every rule. A rule that names no class pushes into any note it reaches.
 
 ### 2.5 Package availability
 
-CodeScript Toolkit loads packages from the `node_modules` of its configured scripts folder. A curator sets the scripts folder (for example `vaultRoot/customLogic/scripts`), adds a `package.json`, and installs the Pact.
+CodeScript Toolkit loads packages from the `node_modules` of its configured scripts folder. A curator sets the scripts folder (for example `vaultRoot/customLogic/scripts`), adds a `package.json`, and installs the Pact. **[Settled]**
 
 ```sh
 # npm
@@ -203,8 +210,9 @@ See [CodeScript Toolkit: NPM Modules](https://mnaoumov.dev/obsidian-codescript-t
 
 ### 3.1 Registry
 
-- Registration is the engine's admission step. Every orthodox class registers at load. A script registers each heterodox class it defines through the API.
-- The API registers and creates only classes that extend an orthodox class.
+- Registration is the engine's admission step. Every orthodox class registers at load. A script registers each heterodox class it defines through the API. **[Settled]**
+- The API registers and creates only classes that extend an orthodox class. **[Settled]**
+- The API layer makes that check, because `engine` cannot import `bestiary` (§1.2). **[Settled]**
 - Registration validates the class's static clauses (§2.2) with handwritten guards. A class that fails throws and does not register.
 - Registration claims a `class` value only for a class that declares its own `classValue`. A class that extends an orthodox class and keeps its parent's `class` value claims nothing and is still validated. A `class` value already claimed by another class throws.
 - Notes are found by frontmatter `class`, not by JavaScript class: an extender ships its own creation command—for example `pulpfiction-create-monograph`, which instantiates a `Pulp-Fiction-Monograph`—so subclass discovery is unnecessary in orthodox commands.
@@ -221,7 +229,7 @@ Existing `api.v1` namespaces for schema loading, layout, and resolvers are uncha
 
 ### 3.3 Accession entry points
 
-- Orthodox and heterodox classes: `BaseClass.create()` creates the note through the engine, which plans the class's rules before the file is written, applies them after it, and then calls `postCreate()`.
+- Orthodox and heterodox classes: `BaseClass.create()` creates the note through the engine, which plans the class's rules before the file is written, applies them after it, and then calls `postCreate()`. **[Settled]**
 - Any code: `runAccession()`, which plans and applies for a note that already exists.
 
 ### 3.4 Errors
@@ -234,8 +242,8 @@ Existing `api.v1` namespaces for schema loading, layout, and resolvers are uncha
 
 | Member | Kind | Purpose | Rationale |
 | --- | --- | --- | --- |
-| `buildFrontmatterBlock(fields)` | function | Renders the frontmatter block in key order, serializing each value with Obsidian's `stringifyYaml`. An empty value renders as a bare key. Throws on a list holding a list or mapping. | Obsidian's serializer quotes values as Obsidian reads them. |
-| `assertNoHash(key, value)` | function | Throws when a key or any string in a value holds `#`. Applied to every written field and every Accession value. | `#` does not belong in Obsidian frontmatter. |
+| `buildFrontmatterBlock(fields)` | function | Renders the frontmatter block in key order, serializing each value with Obsidian's `stringifyYaml`. An empty value renders as a bare key. Throws on a list holding a list or mapping. | Obsidian's serializer quotes values as Obsidian reads them. **[Settled]** |
+| `assertNoHash(key, value)` | function | Throws when a key or any string in a value holds `#`. Applied to every written field and every Accession value. | `#` does not belong in Obsidian frontmatter. **[Settled]** |
 
 ## 4. Accession rulebook
 
@@ -295,9 +303,9 @@ The ownership claim transfers an `Artifact` to a newly created owner.
 
 | Declared on | `from` | `targetField` | `targetClass` | `values` | `strict` | `cardinality` | `onConflict` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Person`, `Organization` | `possessions` | `possessor` | `artifact` | `self` | false | `one` | `releaseFrom: 'possessions'`, `recordIn: 'former-possessors'` |
+| `Person`, `Organization` | `possessions` | `possessor` | `artifact` | `self` | false | `one` | `releaseFrom: 'possessions'`, `recordIn: 'former-possessors'` **[Settled]** |
 
-`Artifact` carries `possessor` as a single link and `former-possessors` as a list. The `Person` and `Organization` modals collect `possessions`.
+`Artifact` carries `possessor` as a single link and `former-possessors` as a list. The `Person` and `Organization` modals collect `possessions`. **[Settled]**
 
 ### 5.4 Other modules
 
@@ -374,16 +382,18 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 - Library, Creative, and Publication are per-vault toggles. A vault may be story-only, stories plus libraries, or all three; one vault currently uses Publication.
 - A vault is a container of modules, not a module. A single vault may hold many stories, libraries, and publications.
 - Toggle state lives in the plugin's `data.json`, which is per-vault.
-- Each module exposes a `register(plugin)` function that calls `addCommand()` for its commands. The plugin's runtime calls each enabled module's `register`. `main.ts` is lifecycle only.
+- Each module exposes a `register(plugin)` function that calls `addCommand()` for its commands. The plugin's runtime calls each enabled module's `register`. `main.ts` is lifecycle only. **[Settled]**
 - All code is free of Node and Electron APIs.
 
 **Rationale for one plugin.** Library and Creative both extend `BaseClass`. Separate plugins would force either duplicate copies of Core (breaking `instanceof` and shared state) or runtime class lookup across plugins (load-order dependence, no static imports).
 
 **Ship order**
 
-1. The first release ships Core, including `Entity`, and Creative. `Entity` is built before Core is complete.
-2. The Library pass waits until `Entity` has been built. Library is then reviewed, fixed, and shipped in a later release.
+1. The first release ships Core, including `Entity`, and Creative. `Entity` is built before Core is complete. **[Settled]**
+2. The Library pass waits until `Entity` has been built. Library is then reviewed, fixed, and shipped in a later release. **[Settled]**
 4. Publication tooling has not been started.
+
+**Build order:** the base work, then Creative, then `Entity`. **[Settled]**
 
 `Entity` is added to this spec before Core is complete. The Library specification is drafted as a supplement that adds on to this one.
 
@@ -700,9 +710,10 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 
 - Even if no values are provided, the fields are still populated in the instantiated object.
 - Each class has an options interface that extends its parent class's options interface: `WorksOptions extends BaseOptions`, and `MonographOptions extends WorksOptions`. Nothing extends a leaf's interface.
-- `BaseModal<TResult>` is generic, and its constructor is `(app, { onSubmit, result })`. Builders constrain their key by value type: `buildTextSetting` accepts `KeysOfType<TResult, string>`, `buildListSetting` accepts `string[]` keys, `buildToggleSetting` accepts `boolean` keys.
+- `BaseModal<TResult>` is generic, and its constructor is `(app, { onSubmit, result })`. Builders constrain their key by value type: `buildTextSetting` accepts `KeysOfType<TResult, string>`, `buildListSetting` accepts `string[]` keys, `buildToggleSetting` accepts `boolean` keys. **[Settled]**
 - A command joins the two sides with `new Leaf(app, { ...result, folder })`, so a field a modal collects and a class ignores is a compile error.
-- Each modal tier exports a typed default-result factory in place of `Object.assign(this.result, {...})`.
+- Each modal tier exports a typed default-result factory in place of `Object.assign(this.result, {...})`. **[Settled]**
+- Functions and constructors avoid positional arguments and take an options object. A constructor of the shape `(app, options)` conforms. **[Settled]**
 - A builder writes `this.result[resultKey] = value` for a key it receives as a generic type. TypeScript cannot prove the value matches whichever key was passed, so each builder contains one type assertion at that write. The assertion is safe because the builder's key parameter is limited to keys whose value type matches (`KeysOfType`), which the compiler checks at every call site.
 - `this.constructor.classValue` needs a typed constructor reference. TypeScript has no `abstract static`, so the requirement that every leaf declares `classValue` is enforced where classes are registered, through a static-side type (`classValue`, `categoryOptions()`, `resolveFolder()`, constructor signature).
 - `BaseClass` and `Works` are `abstract`.
@@ -713,11 +724,11 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 
 The API is the extension point, and it is built to be robust. It exposes enough of the system that a script can extend a class and instantiate the result. For example, a script extends `Monograph` into a Pulp Fiction monograph class and creates notes with it. The API also serves querying and normal use: generated DataviewJS and the plugin's own commands.
 
-Mechanician does not load code from outside itself. Loading code from vault files would need `eval`-style loading, which the template's lint forbids (`no-eval`, `no-implied-eval`). CodeScript Toolkit loads and runs extension scripts, which register their classes through the API. The engine validates a class at registration and calls its members when it creates a note. The schema mechanism (§7.7) covers extra frontmatter properties and vocabulary.
+Mechanician does not load code from outside itself. Loading code from vault files would need `eval`-style loading, which the template's lint forbids (`no-eval`, `no-implied-eval`). CodeScript Toolkit loads and runs extension scripts, which register their classes through the API. The engine validates a class at registration and calls its members when it creates a note. The schema mechanism (§7.7) covers extra frontmatter properties and vocabulary. **[Settled]**
 
 **Versioning.** The API is versioned by namespace from the first release: `app.plugins.plugins['mechanician'].api.v1`. Within a version, changes are additive only. A breaking change ships as a new namespace, `api.v2`, while `api.v1` stays served, so nothing written against an older version breaks. Generated notes and extension scripts call `api.v1`. Every function a generated note calls, and every exported class and hook, is part of the pact of the version that serves it. A note created today stays in the vault, so a change that removes or alters a function a generated note calls is a breaking change and ships as a new version.
 
-**Namespaces.** Each version serves, typed with `obsidian-typings`:
+**Namespaces.** Each version serves, typed with `obsidian-typings`: **[Settled]**
 
 | Namespace | Contents |
 | --- | --- |
@@ -773,13 +784,14 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 - Success needs no Notice. A command opens the note it created.
 - No catch is silent. A catch reports through the boundary, or logs with `console.error` and degrades to a safe default.
 - `BaseClass.create()`, `validateExpectedClass`, and `appendToFrontmatterArray` only throw. None of them logs.
-- `BaseModal.buildSubmitButton()` awaits the submit callback, which throws rather than catching. The modal closes on success. On a failure before the note is written it stays open with the entered values. On a failure after the write, which the engine marks, it closes.
+- `BaseModal.buildSubmitButton()` awaits the submit callback, which throws rather than catching. The modal closes on success. On a failure before the note is written it stays open with the entered values. On a failure after the write, which the engine marks, it closes. **[Settled]**
 
 ## Appendix: Specification Change Log
 ---
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-25 | Added the **[Settled]** marker and applied it to settled decisions (§1). Recorded the retirement of `.codex` (§1), the TypeScript version, typechecks, and Pact build (§1.2), where the orthodox-class check is made (§3.1), the build order (§7.2), and the positional-argument rule (§7.8). Note pickers list notes by path (§2.4). |
 | 2026-12-24 | Removed the container argument from `categoryOptions()`. Settled the instance member list from the code. Replaced references to `getFrontmatterFields()` with the field layout. Added the `BaseClass` specification rewrite to §6.1. Added `findIdentityAffiliation()` to §2.2. Settled that custom modals extend `BaseModal`, with no separate modal package, and that field builders take an options object. Added `engine/registry/` to §1.2. Added the `engine` and `registry` namespaces to §7.9. This document takes precedence over the Code Style Guide (§1). The API registers and creates only classes extending an orthodox class (§3.1). Added `BaseModalResult` and the `BaseModal` constructor options (§7.8). Removed `appendToFrontmatterArray`, which is not ported (§7.11). |
 | 2026-12-23 | `Entity` ships with Core in the first release. Added the handling of links that name no note (§2.4). A modal stays open after a failure that wrote nothing (§7.11). Accession fields are filled by note pickers (§2.4). Rules naming unknown fields are rejected, and a failed push no longer stops note creation (§2.4). |
 | 2026-12-22 | Added `cardinality` to `AccessionRule` (§2.4) and to the rule tables (§5.2, §5.3). Added `onConflict` to `AccessionRule` (§2.4) and the ownership claim rule (§5.3). |

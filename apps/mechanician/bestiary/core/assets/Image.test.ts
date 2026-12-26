@@ -1,15 +1,17 @@
 /** @file Tests the layout and body of `Image`. */
-import type { App } from 'obsidian';
 import {
 	describe,
 	expect,
 	it
 } from 'vitest';
 import { Image } from './Image';
+import { buildApp } from '../../../test/fakes';
 
 describe('Image', () => {
 	it('places its keys before context', () => {
-		expect(Image.fieldLayout().map((entry) => entry.key)).toEqual([
+		const keys = Image.fieldLayout().map((entry) => entry.key);
+
+		expect(keys).toEqual([
 			'class',
 			'category',
 			'affiliations',
@@ -26,10 +28,12 @@ describe('Image', () => {
 	});
 
 	it('embeds the image only when it has a path', () => {
-		const app = {} as App;
+		const app = buildApp();
 		const withPath = new Image(app, { filename: 'a', imageVaultPath: 'img/a.png' });
+		const withoutPath = new Image(app, { filename: 'b' });
 
-		expect(withPath.getBody()).toBe('![[img/a.png]]');
-		expect(new Image(app, { filename: 'b' }).getBody()).toBe('');
+		const bodies = [withPath.getBody(), withoutPath.getBody()];
+
+		expect(bodies).toEqual(['![[img/a.png]]', '']);
 	});
 });

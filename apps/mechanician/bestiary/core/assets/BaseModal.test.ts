@@ -1,4 +1,4 @@
-/** 
+/**
  * @file Tests what the modal does with a submission that succeeds or fails.
  */
 import { App, ButtonComponent } from 'obsidian-test-mocks/obsidian';
@@ -33,7 +33,7 @@ async function submit(onSubmit: () => Promise<void>) {
 	return { close, setDisabled };
 }
 
-describe('the Create button', () => {
+describe('BaseModal.buildSubmitButton', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
@@ -49,7 +49,7 @@ describe('the Create button', () => {
 			close,
 			setDisabled
 		} = await submit(() => Promise.reject(new Error('no such note')));
-		
+
 		expect(close).not.toHaveBeenCalled();
 		expect(setDisabled).toHaveBeenLastCalledWith(false);
 	});

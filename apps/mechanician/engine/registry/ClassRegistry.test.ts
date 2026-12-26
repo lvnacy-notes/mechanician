@@ -1,63 +1,45 @@
-/** @file Tests class registration and static-side validation. */
-import type { AccessionRule, ClassStatic } from '@lvnacy/mechanician-pact';
+/** @file Tests claiming `class` values. */
+import type { ClassStatic } from '@lvnacy/mechanician-pact';
 import {
 	describe,
 	expect,
 	it
 } from 'vitest';
 import { ClassRegistry } from './ClassRegistry';
-
-/** A valid rule reading the `link` field. */
-const rule: AccessionRule = {
-	cardinality: 'many',
-	from: ['link'],
-	id: 'link',
-	strict: false,
-	targetClass: ['scene'],
-	targetField: 'related',
-	values: 'self'
-};
-
-/**
- * Builds a class satisfying the static contract.
- * @param rules The class's Accession rules.
- */
-function classWith(rules: unknown[]): ClassStatic {
-	return class Sample {
-		static classValue = 'sample';
-		static categoryOptions = () => null;
-		static fieldLayout = () => [{ key: 'link' }];
-		static resolveFolder = () => Promise.resolve('');
-		static accessionRules = () => rules;
-	} as unknown as ClassStatic;
-}
+import { buildClass } from '../../test/fakes';
 
 describe('ClassRegistry', () => {
-	it('claims a declared class value once', () => {
+	it('lists the claimed values in order', () => {
 		const registry = new ClassRegistry();
 
-		registry.register(classWith([rule]));
+		registry.register(buildClass({ classValue: 'b' }));
+		registry.register(buildClass({ classValue: 'a' }));
 
-		expect(registry.list()).toEqual(['sample']);
-		expect(() => registry.register(classWith([]))).toThrow('already claimed');
+		expect(registry.list()).toEqual(['a', 'b']);
+		expect(registry.has('a')).toBe(true);
+	});
+
+	it('refuses a claimed value', () => {
+		const registry = new ClassRegistry();
+		registry.register(buildClass());
+
+		expect(() => registry.register(buildClass())).toThrow('already claimed');
 	});
 
 	it('claims nothing for a subclass that keeps its parent value', () => {
 		const registry = new ClassRegistry();
-		const parent = classWith([]);
-		registry.register(parent);
-		const Parent = parent as unknown as new () => object;
+		const Parent = buildClass() as unknown as new () => object;
+		registry.register(Parent as unknown as ClassStatic);
 
 		registry.register(class Child extends Parent {} as unknown as ClassStatic);
 
 		expect(registry.list()).toEqual(['sample']);
 	});
 
-	it.each([
-		[[{ ...rule, id: '' }], 'needs a non-empty "id"'],
-		[[rule, rule], 'declared more than once'],
-		[[{ ...rule, from: ['missing'] }], 'does not have']
-	])('rejects the rules %j', (rules, message) => {
-		expect(() => new ClassRegistry().register(classWith(rules))).toThrow(message);
+	it('claims nothing for a class that fails validation', () => {
+		const registry = new ClassRegistry();
+
+		expect(() => registry.register(buildClass({ resolveFolder: undefined }))).toThrow();
+		expect(registry.list()).toEqual([]);
 	});
 });

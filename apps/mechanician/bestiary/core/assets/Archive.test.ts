@@ -1,13 +1,13 @@
 /** @file Tests the tags and body of `Archive`. */
-import type { App } from 'obsidian';
 import {
 	describe,
 	expect,
 	it
 } from 'vitest';
 import { Archive } from './Archive';
+import { buildApp } from '../../../test/fakes';
 
-const app = {} as App;
+const app = buildApp();
 
 describe('Archive', () => {
 	it('merges the module tag into tags without duplicates', () => {
@@ -17,14 +17,18 @@ describe('Archive', () => {
 			tags: ['story', 'draft']
 		});
 
-		expect(archive.fieldValue('tags')).toEqual(['story', 'draft']);
+		const tags = archive.fieldValue('tags');
+
+		expect(tags).toEqual(['story', 'draft']);
 	});
 
 	it('writes a body for an overview only', () => {
 		const overview = new Archive(app, { category: ['overview'], filename: 'a' });
 		const other = new Archive(app, { filename: 'b' });
 
-		expect(overview.getBody()).toContain('# changelog');
-		expect(other.getBody()).toBe('');
+		const bodies = [overview.getBody(), other.getBody()];
+
+		expect(bodies[0]).toContain('# changelog');
+		expect(bodies[1]).toBe('');
 	});
 });

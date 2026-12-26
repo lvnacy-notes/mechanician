@@ -79,12 +79,12 @@ export class NoteSuggest extends AbstractInputSuggest<TFile> {
 	}
 
 	/**
-	 * Renders the note basename in the suggestion list.
+	 * Renders the note's path from the vault root in the suggestion list.
 	 * @param file The suggested note.
 	 * @param el The suggestion element.
 	 */
 	renderSuggestion(file: TFile, el: HTMLElement): void {
-		el.setText(file.basename);
+		el.setText(file.path);
 	}
 
 	/**

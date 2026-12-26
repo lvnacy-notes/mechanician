@@ -4,13 +4,15 @@ category:
   - specification
 affiliations:
 created: 2026-08-22
-modified: 2026-12-21
+modified: 2026-12-25
 context:
   - "[[Mechanician SPEC]]"
   - "[[Library Accession Trigger Map]]"
 tags:
 ---
 Spec for Accession: the creation-time reverse-edge push the Mechanician engine performs from the rules a class declares.
+
+A line marked **[Settled]** records a decision that is not reopened. A revision keeps the line and its marker.
 
 ## Contents
 ---
@@ -45,11 +47,11 @@ interface AccessionRule {
 
 | Member | Purpose | Rationale |
 | --- | --- | --- |
-| `id` | Names the rule. Required, and unique within a class's rule list. | Errors, and a subclass changing a parent's rule, identify it by name. |
+| `id` | Names the rule. Required, and unique within a class's rule list. | Errors, and a subclass changing a parent's rule, identify it by name. **[Settled]** |
 | `from` | Fields on the creating note whose links identify the target notes. | — |
 | `through` | Optional field read off each note that `from` reaches. The links it holds, resolved relative to that note, become the targets in place of it. | One hop reaches a note the creating note does not link to. |
 | `targetField` | Field on each target that receives the push. | — |
-| `cardinality` | Required. `'many'` appends to a list field. `'one'` writes a single link to a text field. A rule list declaring one `targetField` both ways is rejected. | Obsidian gives a property name one type across the vault, and an empty key does not say which. |
+| `cardinality` | Required. `'many'` appends to a list field. `'one'` writes a single link to a text field. A rule list declaring one `targetField` both ways is rejected. | Obsidian gives a property name one type across the vault, and an empty key does not say which. **[Settled]** |
 | `targetClass` | The `class` values a target may have. Required and non-empty. | A rule without it would push into any note it reaches. |
 | `values` | What is pushed. `'self'` is a link to the creating note. `{ fields }` is the notes linked from those fields of the creating note. | — |
 | `strict` | When `true`, a planning failure or a cardinality conflict is an error. When `false`, the failed link or target is skipped and reported. | — |
@@ -87,7 +89,7 @@ For each rule, in list order:
 - With `through`, the field is read from each intermediate note's cached frontmatter. The intermediate note's `class` is not checked.
 - Targets are deduplicated by path. Each target's cached `class` must be in `targetClass`.
 - Links in `values.fields` are resolved whether or not a target remains. Linked values are deduplicated, and their `class` is not checked.
-- A link in a `from` or `values.fields` field that names no note is removed from the created note's own frontmatter by a lenient rule, and reported in the skip Notice.
+- A link in a `from` or `values.fields` field that names no note is removed from the created note's own frontmatter by a lenient rule, and reported in the skip Notice. **[Settled]**
 - Every value is a bare `[[basename]]`. A value holding `#` throws, whatever `strict` says.
 - A `'one'` rule that finds more than one value is a planning failure.
 - For a `'one'` rule without `onConflict`, a target whose field names a different note is a planning failure. For any `'one'` rule, so is a target whose field holds something other than text, and so is a second value for the same field of the same target within one pass.
@@ -97,14 +99,14 @@ For each rule, in list order:
 
 - Each push is made through Obsidian's `processFrontMatter`.
 - `'many'`: a missing or empty field becomes a list. A field holding anything other than a list fails that push.
-- `'one'`: a missing or empty field receives the link as text. A field holding a list fails that push. Without `onConflict`, a field that names a different note by the time of the push is not overwritten: a strict rule records a failed push, and a lenient rule records a skip.
+- `'one'`: a missing or empty field receives the link as text. A field holding a list fails that push. Without `onConflict`, a field that names a different note by the time of the push is not overwritten: a strict rule records a failed push, and a lenient rule records a skip. **[Settled]**
 - A push is unchanged when the list already names the same note. Entries are compared by basename, with alias, heading, block reference, and folder path removed. Existing entries are not rewritten.
 
 **Rationale for comparing basenames.** A hand-written link with an alias or path names the same note as the bare link. Notes sharing a basename compare as the same note.
 
 ### 3.4 Transfer
 
-A `'one'` rule with `onConflict`, meeting a field that names a different note:
+A `'one'` rule with `onConflict`, meeting a field that names a different note: **[Settled]**
 
 1. Appends the previous value to `recordIn`, when declared, unless it is already the last entry. It is recorded as a bare `[[basename]]`. A previous value that names no note is not recorded.
 2. Writes the new link to the target field, in the same frontmatter write as step 1.
@@ -130,28 +132,32 @@ Plans and applies a rule list for a note object, without writing that note or ca
 | Cardinality conflict found at the push | Recorded as a failed push. | Recorded as a skip. |
 | Push fails for another reason | Recorded; the pass continues. | Recorded; the pass continues. |
 
-- A failed push does not stop creation. The pass continues, one Notice names what landed and what failed, `postCreate()` runs, and the command receives the note. The curator fills in what is missing.
+- A failed push does not stop creation. The pass continues, one Notice names what landed and what failed, `postCreate()` runs, and the command receives the note. The curator fills in what is missing. **[Settled]**
 - `runAccession()` throws an `AccessionError` after a pass with a failed push.
 - A successful pass reports what it pushed, transferred, left unchanged, and skipped.
 - The engine throws and does not log. A modal submission is reported once by the modal, which stays open when nothing was written. Any other failure is reported once by the command's error boundary.
-- A lenient skip raises one Notice for the pass.
+- A lenient skip raises one Notice for the pass. **[Settled]**
 
 ## 5. Scope Boundaries
 ---
 
 - Accession covers only fields on a target note that are populated through this pass. A field collected through that note's own modal or curator input alone is outside it.
 - A note resolving links it already holds, without writing to another note, is not Accession.
+- Note pickers list each note by its path from the vault root, so the curator can tell duplicate names apart. **[Settled]**
+- Rule strictness is tightened during battle testing, not before. **[Settled]**
 
 ## 6. Open Items
 ---
 
 - Audit and replay of Accession are planned.
+- Accession commands are a possible future addition. **[Settled]**
 
 ## Appendix: Specification Change Log
 ---
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-25 | Added the **[Settled]** marker. Recorded duplicate names and rule strictness (§5) and Accession commands (§6). |
 | 2026-12-23 | A lenient rule drops links that name no note from the created note. A transfer does not record them. A failed push no longer stops creation. Rules naming unknown fields are rejected. New notes are readable before Obsidian caches them. |
 | 2026-12-22 | Added `cardinality` and single-link behavior. The skip Notice precedes `postCreate()` and is shown when a push fails. Added `onConflict` and transfer behavior (§3.4). |
 | 2026-12-21 | Rewritten to describe Accession as performed by the Mechanician engine from declared rules: rule members, pass order, planning, applying, and failure behavior. |
