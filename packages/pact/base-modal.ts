@@ -4,6 +4,7 @@
  */
 import type { App, Modal } from 'obsidian';
 import type { BaseOptions } from './options';
+import type { SchemaBlock } from './schema';
 
 /** The constructor of `BaseModal`. */
 export type BaseModalConstructor = new <TResult extends BaseModalResult = BaseModalResult>(
@@ -96,6 +97,9 @@ export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalRe
 		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
+	/** Renders the fields a schema block adds, into `result.schemaFields`. */
+	buildSchemaFields(containerEl: HTMLElement, field: SchemaFieldsOptions): void;
+
 	/**
 	 * Renders the Create button.
 	 * Clicking it awaits `onSubmit`,
@@ -148,7 +152,7 @@ export interface BaseModalOptions<TResult extends BaseModalResult> {
 export type BaseModalResult = ModalResult<BaseOptions>;
 
 /** The result of a modal that collects the options of a class. */
-export type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder'>>;
+export type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder' | 'schema'>>;
 
 /** The options of the Category field. */
 export interface CategoryFieldOptions {
@@ -213,6 +217,13 @@ export interface NoteSuggestOptions {
 	placeholder?: string;
 	/** Computes the restriction folder from `folderPath`. */
 	resolveFolderPath?: (app: App, folderPath: string | undefined) => string | undefined;
+}
+
+/** The options of the schema fields. */
+export interface SchemaFieldsOptions {
+	/** The names of the class layout, which the schema does not add. */
+	base: string[];
+	schema: SchemaBlock | undefined;
 }
 
 /** The options of a text input. */

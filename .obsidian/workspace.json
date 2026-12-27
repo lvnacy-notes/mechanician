@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/Code Style Guide.md",
+                "file": "docs/Mechanician Handoff.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Code Style Guide"
+              "title": "Mechanician Handoff"
             }
           },
           {
@@ -204,17 +204,20 @@
   },
   "active": "af751a928c30155c",
   "lastOpenFiles": [
-    "apps/mechanician/api/v1/index.test.ts",
-    "apps/mechanician/engine/resolution/resolve-note-file.test.ts",
-    "apps/mechanician/engine/registry/guards.test.ts",
-    "apps/mechanician/engine/errors/note-created.test.ts",
-    "apps/mechanician/engine/errors/report.test.ts",
-    "apps/mechanician/engine/pipeline/report-skips.test.ts",
-    "apps/mechanician/engine/pipeline/class-static.test.ts",
-    "apps/mechanician/engine/pipeline/run-accession.test.ts",
-    "apps/mechanician/engine/frontmatter/note-identity.test.ts",
-    "apps/mechanician/engine/frontmatter/read-frontmatter.test.ts",
-    "apps/mechanician/engine/frontmatter/merge-link.test.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/story-tag.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/story-stages.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/stage-order.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/scene-templates.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/repair-frontmatter.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/read-stages.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/plan-story.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/plan-stage.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/plan-rename.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/plan-note.ts",
+    "mechanician-creative-changes/apps/mechanician/bestiary/creative/utils/plan-manuscript.ts",
+    "mechanician-creative-changes/docs/TESTING.md",
+    "mechanician-creative-changes/docs/Mechanician SPEC.md",
+    "docs/Code Style Guide.md",
     "docs/Mechanician SPEC.md",
     "mechanician-barrels/docs/Mechanician SPEC.md",
     "apps-mechanician-changes/docs/Mechanician Spec Worksheet.md",
@@ -237,9 +240,6 @@
     "docs/codex/Manuscript.js Specification.md",
     "docs/codex/Archive.js Specification.md",
     "docs/codex/Image.js Specification.md",
-    "docs/codex/BaseClass.js Specification.md",
-    "docs/codex/Entity.js Schema.md",
-    "docs/codex/Entity.js Specification.md",
     "tabcandy/industrial-city.jpg"
   ]
 }

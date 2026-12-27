@@ -19,6 +19,8 @@ import type {
 	ListFieldOptions,
 	ListSuggestFieldOptions,
 	NoteFieldOptions,
+	SchemaFieldDefinition,
+	SchemaFieldsOptions,
 	TextFieldOptions,
 	TextSuggestFieldOptions,
 	ToggleFieldOptions
@@ -491,6 +493,30 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	}
 
 	/**
+	 * Renders the fields a schema block adds, storing each in
+	 * `result.schemaFields`. Throws when a field name is a result key.
+	 * @param containerEl The element the fields render into.
+	 * @param field The schema block and the class layout's names.
+	 */
+	buildSchemaFields(containerEl: HTMLElement, field: SchemaFieldsOptions): void {
+		const { base, schema } = field;
+		for (const entry of schema?.fields ?? []) {
+			if (typeof entry === 'string') {
+				continue;
+			}
+			for (const [name, definition] of Object.entries(entry)) {
+				if (!base.includes(name)) {
+					this.buildSchemaField(
+						containerEl,
+						name,
+						definition
+					);
+				}
+			}
+		}
+	}
+
+	/**
 	 * Renders the Create button. Clicking it awaits `onSubmit` with the result
 	 * and closes the modal when that succeeds. A failure is reported once; the
 	 * modal stays open unless the note was already written.
@@ -604,6 +630,94 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	}
 
 	/**
+	 * Renders one added field. The builders write through an accessor on the
+	 * result, which is not copied when the result is spread.
+	 * @param containerEl The element the field renders into.
+	 * @param name The frontmatter key.
+	 * @param definition The field definition.
+	 */
+	private buildSchemaField(
+		containerEl: HTMLElement,
+		name: string,
+		definition: SchemaFieldDefinition
+	): void {
+		if (name in this.result) {
+			throw new Error(`The schema field "${ name }" is a reserved name.`);
+		}
+		const { schemaFields } = this.result;
+		Object.defineProperty(
+			this.result,
+			name,
+			{
+				configurable: true,
+				get: () => schemaFields[name],
+				set: (value: string | string[] | boolean) => {
+					schemaFields[name] = value;
+				}
+			}
+		);
+
+		const {
+			control,
+			expectedClass,
+			label,
+			options = []
+		} = definition;
+		const text = name as KeysOfType<TResult, string>;
+		const list = name as KeysOfType<TResult, string[]>;
+
+		switch (control) {
+			case 'dropdown':
+				this.buildDropdownSetting(containerEl, {
+					label,
+					options,
+					resultKey: text
+				});
+				break;
+			case 'list':
+				this.buildListSetting(containerEl, { label, resultKey: list });
+				break;
+			case 'list-suggest':
+				this.buildListSuggestSetting(containerEl, {
+					frontmatterKey: name,
+					label,
+					resultKey: list
+				});
+				break;
+			case 'multi-select':
+				this.buildMultiSelectSetting(containerEl, {
+					label,
+					options,
+					resultKey: list
+				});
+				break;
+			case 'note-link':
+				this.buildNoteLinkSetting(containerEl, {
+					expectedClass,
+					label,
+					resultKey: text
+				});
+				break;
+			case 'note-list':
+				this.buildNoteListSetting(containerEl, {
+					expectedClass,
+					label,
+					resultKey: list
+				});
+				break;
+			case 'text':
+				this.buildTextSetting(containerEl, { label, resultKey: text });
+				break;
+			case 'toggle':
+				this.buildToggleSetting(containerEl, {
+					label,
+					resultKey: name as KeysOfType<TResult, boolean>
+				});
+				break;
+		}
+	}
+
+	/**
 	 * Returns the list stored under a result key, creating an empty one when
 	 * there is none. Changes to the returned list change the result.
 	 * @param resultKey The key in `this.result`.
@@ -662,6 +776,7 @@ export function baseModalResult(): BaseModalResult {
 		category: [],
 		context: [],
 		filename: '',
+		schemaFields: {},
 		tags: []
 	};
 }

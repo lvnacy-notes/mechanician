@@ -5,7 +5,8 @@ import type {
 	AccessionRule,
 	ClassInstance
 } from '@lvnacy/mechanician-pact';
-import { layoutKeysOf, staticSideOf } from './class-static';
+import { staticSideOf } from './class-static';
+import { composeFields } from './compose-fields';
 import { notePath } from './note-path';
 import { reportSkips, reportTransfers } from './report-skips';
 import { AccessionError } from '../accession/AccessionError';
@@ -28,7 +29,7 @@ export async function runAccession(
 	rules: AccessionRule[]
 ): Promise<AccessionResult> {
 	const owner = source.constructor.name;
-	const keys = layoutKeysOf(staticSideOf(source), owner);
+	const keys = Object.keys(composeFields(source, staticSideOf(source)));
 	const path = notePath(source);
 
 	const checked = assertAccessionRules(rules, owner);

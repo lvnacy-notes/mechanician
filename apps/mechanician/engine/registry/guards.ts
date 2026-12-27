@@ -7,7 +7,7 @@ import {
 	assertRuleFields,
 	isStringList
 } from '../accession/validate-rule';
-import { layoutKeysOf, member } from '../pipeline/class-static';
+import { layoutNamesOf, member } from '../pipeline/class-static';
 import type { CreatableClass } from '../../types';
 
 /**
@@ -47,7 +47,7 @@ export function assertClassStatic(value: unknown): asserts value is ClassStatic 
 		throw new Error(`${ owner }: needs a static fieldLayout().`);
 	}
 
-	const keys = layoutKeysOf(value as unknown as CreatableClass, owner);
+	const keys = layoutNamesOf(value as unknown as CreatableClass, owner);
 
 	if (typeof member(value, 'resolveFolder') !== 'function') {
 		throw new Error(`${ owner }: needs a static resolveFolder().`);

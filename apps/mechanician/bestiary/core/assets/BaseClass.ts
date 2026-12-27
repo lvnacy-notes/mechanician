@@ -5,7 +5,8 @@ import type {
 	BaseClassInstance,
 	BaseOptions,
 	FieldLayoutEntry,
-	FrontmatterValue
+	FrontmatterValue,
+	SchemaBlock
 } from '@lvnacy/mechanician-pact';
 import {
 	createNote,
@@ -29,6 +30,8 @@ export abstract class BaseClass implements BaseClassInstance {
 	readonly affiliations: string[];
 	readonly context: string[];
 	readonly tags: string[];
+	readonly schema: SchemaBlock | undefined;
+	readonly schemaFields: Record<string, FrontmatterValue>;
 
 	/**
 	 * Stores the app and the note's options. Throws
@@ -51,6 +54,8 @@ export abstract class BaseClass implements BaseClassInstance {
 		this.affiliations = options.affiliations ?? [];
 		this.context = options.context ?? [];
 		this.tags = options.tags ?? [];
+		this.schema = options.schema;
+		this.schemaFields = options.schemaFields ?? {};
 	}
 
 	/**

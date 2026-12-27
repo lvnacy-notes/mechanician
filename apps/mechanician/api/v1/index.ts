@@ -9,7 +9,16 @@ import {
 	FolderSuggest,
 	Image,
 	ImageModal,
+	getStagePipeline,
+	getStoryStages,
+	Manuscript,
+	ManuscriptModal,
 	matchesExpectedClass,
+	Scene,
+	SceneModal,
+	Story,
+	StoryArchive,
+	StoryModal,
 	NoteSuggest,
 	validateExpectedClass,
 	ValueSuggest
@@ -17,7 +26,10 @@ import {
 import {
 	buildFrontmatterBlock,
 	createNote,
+	loadSchema,
+	mergeOrder,
 	reportError,
+	resolveContainer,
 	resolveNoteFile,
 	runAccession,
 	type ClassRegistry
@@ -48,6 +60,20 @@ export function buildApiV1(
 	);
 
 	return {
+		containers: { resolveContainer },
+		creative: {
+			Manuscript,
+			ManuscriptModal,
+			Scene,
+			SceneModal,
+			Story,
+			StoryArchive,
+			StoryModal,
+			getStagePipeline,
+			getStoryStages
+		},
+		layout: { mergeOrder },
+		schema: { loadSchema },
 		core: {
 			Archive,
 			BaseClass,

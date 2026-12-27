@@ -7,6 +7,10 @@ import type {
 	CreateResult,
 	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
+import { staticSideOf } from './class-static';
+import { composeFields } from './compose-fields';
+import { notePath } from './note-path';
+import { reportSkips, reportTransfers } from './report-skips';
 import { AccessionError } from '../accession/AccessionError';
 import { applyAccession } from '../accession/apply';
 import { planAccession, withoutDropped } from '../accession/plan';
@@ -15,9 +19,6 @@ import { markNoteCreated } from '../errors/note-created';
 import { reportError } from '../errors/report';
 import { buildFrontmatterBlock } from '../frontmatter/build-frontmatter-block';
 import { rememberFrontmatter } from '../frontmatter/read-frontmatter';
-import { layoutKeysOf, staticSideOf } from './class-static';
-import { notePath } from './note-path';
-import { reportSkips, reportTransfers } from './report-skips';
 
 /**
  * Creates a note. Plans the class's Accession rules, writes the note without
@@ -34,13 +35,14 @@ export async function createNote(
 ): Promise<CreateResult> {
 	const owner = instance.constructor.name;
 	const cls = staticSideOf(instance);
-	const keys = layoutKeysOf(cls, owner);
 	const path = notePath(instance);
 
 	if (app.vault.getAbstractFileByPath(path)) {
 		throw new Error(`A file already exists at ${ path }`);
 	}
 
+	const composed = composeFields(instance, cls);
+	const keys = Object.keys(composed);
 	const rules = assertAccessionRules(cls.accessionRules?.() ?? [], owner);
 	assertRuleFields(
 		rules,
@@ -59,7 +61,7 @@ export async function createNote(
 	for (const key of keys) {
 		fields[key] = withoutDropped(
 			key,
-			instance.fieldValue(key),
+			composed[key],
 			plan.dropped
 		);
 	}

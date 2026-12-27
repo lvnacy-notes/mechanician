@@ -1,6 +1,23 @@
 /** @file The types of the API the plugin serves. */
-import type { App, TFile } from 'obsidian';
+import type {
+	App,
+	TFile,
+	TFolder
+} from 'obsidian';
 import type { AccessionResult, AccessionRule } from './accession';
+import type { Container } from './containers';
+import type {
+	CreativeConstructor,
+	CreativeModalConstructor,
+	ManuscriptModalResult,
+	ManuscriptOptions,
+	SceneModalResult,
+	SceneOptions,
+	StoryModalResult,
+	StoryOptions
+} from './creative';
+import type { ArchiveOptions } from './options';
+import type { SchemaBlock } from './schema';
 import type { BaseClassConstructor, BaseClassInstance } from './base-class';
 import type { BaseModalConstructor } from './base-modal';
 import type { ClassInstance, ClassStatic } from './class';
@@ -14,6 +31,11 @@ import type {
 	ValueSuggestConstructor
 } from './core';
 import type { FrontmatterValue } from './frontmatter';
+
+export interface ContainersApi {
+	/** Returns the nearest container at or above a folder. */
+	resolveContainer(app: App, folder: TFolder | null): Container | 'conflict' | null;
+}
 
 /** The classes and functions the plugin serves at `api.v1.core`. */
 export interface CoreApi {
@@ -48,12 +70,32 @@ export interface CreateResult {
 	accession: AccessionResult;
 }
 
+export interface CreativeApi {
+	Manuscript: CreativeConstructor<ManuscriptOptions>;
+	ManuscriptModal: CreativeModalConstructor<ManuscriptModalResult>;
+	Scene: CreativeConstructor<SceneOptions>;
+	SceneModal: CreativeModalConstructor<SceneModalResult>;
+	Story: CreativeConstructor<StoryOptions>;
+	StoryArchive: CreativeConstructor<ArchiveOptions>;
+	StoryModal: CreativeModalConstructor<StoryModalResult>;
+	getStagePipeline(lengthForm: string): string[];
+	getStoryStages(frontmatter: Record<string, unknown>): string[];
+}
+
 /** The engine functions served on the plugin API. */
 export interface EngineApi {
 	/** Creates a note from an instance of a class extending `BaseClass`. */
 	createNote(instance: BaseClassInstance): Promise<CreateResult>;
 	/** Plans and applies a rule list for a note that already exists. */
 	runAccession(source: ClassInstance, rules: AccessionRule[]): Promise<AccessionResult>;
+}
+
+export interface LayoutApi {
+	/** Orders a schema's names against a base order. */
+	mergeOrder(orders: {
+		base: string[];
+		preferred: string[];
+	}): string[];
 }
 
 /** The API the plugin serves, by version. */
@@ -63,9 +105,28 @@ export interface MechanicianApi {
 
 /** The surface served at `api.v1` on the plugin. */
 export interface MechanicianApiV1 {
+	containers: ContainersApi;
 	core: CoreApi;
+	creative: CreativeApi;
 	engine: EngineApi;
+	layout: LayoutApi;
 	registry: RegistryApi;
+	schema: SchemaApi;
+}
+
+export interface SchemaApi {
+	/** Loads and merges a container's schema, keyed by class value. */
+	loadSchema(request: SchemaRequest): Promise<Record<string, SchemaBlock>>;
+}
+
+/** What loading a schema takes. */
+export interface SchemaRequest {
+	app: App;
+	/** The container folder, or `null` for the vault schema alone. */
+	folder: TFolder | null;
+	/** The classes the container's module ships. */
+	classes: string[];
+	vaultSchemaPath?: string;
 }
 
 /** The registry functions served on the plugin API. */

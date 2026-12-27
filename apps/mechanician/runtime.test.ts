@@ -7,12 +7,12 @@ import {
 } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import { startRuntime } from './runtime';
-import { DEFAULT_SETTINGS } from './settings/normalizeSettings';
-import type { RuntimeHost } from './types';
+import { DEFAULT_SETTINGS, type RuntimeHost } from './types';
 
 function buildHost(persisted: unknown): RuntimeHost {
 	return {
 		addCommand: vi.fn(),
+		addSettingTab: vi.fn(),
 		app: App.createConfigured__().asOriginalType__(),
 		loadData: vi.fn().mockResolvedValue(persisted),
 		saveData: vi.fn().mockResolvedValue(undefined)
@@ -29,12 +29,15 @@ describe('startRuntime', () => {
 	});
 
 	it('saves the settings when stopped', async () => {
-		const host = buildHost({ enabled: false });
+		const host = buildHost({ vaultSchemaPath: 'V.md' });
 		const runtime = await startRuntime(host);
 
 		await runtime.stop();
 
-		expect(host.saveData).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, enabled: false });
+		expect(host.saveData).toHaveBeenCalledWith({
+			...DEFAULT_SETTINGS,
+			vaultSchemaPath: 'V.md'
+		});
 	});
 
 	it('claims the orthodox classes and adds the Core command', async () => {
@@ -42,7 +45,13 @@ describe('startRuntime', () => {
 
 		const { api } = await startRuntime(host);
 
-		expect(api.v1.registry.list()).toEqual(['archive', 'image']);
+		expect(api.v1.registry.list()).toEqual([
+			'archive',
+			'image',
+			'manuscript',
+			'scene',
+			'story'
+		]);
 		expect(host.addCommand)
 			.toHaveBeenCalledWith(expect.objectContaining({ id: 'core-create-image' }));
 	});

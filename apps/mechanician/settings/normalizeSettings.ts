@@ -1,19 +1,25 @@
-import type { PluginSettings } from '../types';
-
-export const DEFAULT_SETTINGS: PluginSettings = { enabled: true, greeting: 'Hello' };
+/** @file The default settings and the normalizing of persisted ones. */
+import { isRecord } from '../engine';
+import { DEFAULT_SETTINGS, type PluginSettings } from '../types';
 
 /**
  * Returns a complete PluginSettings object from persisted data of unknown
  * shape. Missing, malformed or unknown fields fall back to the defaults.
+ * @param raw The persisted data.
+ * @returns The settings.
  */
 export function normalizeSettings(raw: unknown): PluginSettings {
-	if (typeof raw !== 'object' || raw === null) {
-		return { ...DEFAULT_SETTINGS };
-	}
+	const data = isRecord(raw) ? raw : {};
+	const modules = isRecord(data.modules) ? data.modules : {};
+	const { sceneTemplateEngine, vaultSchemaPath } = data;
 
-	const data = raw as Record<string, unknown>;
-	const enabled = typeof data.enabled === 'boolean' ? data.enabled : DEFAULT_SETTINGS.enabled;
-	const greeting = typeof data.greeting === 'string' ? data.greeting : DEFAULT_SETTINGS.greeting;
-
-	return { enabled, greeting };
+	return {
+		modules: {
+			creative: typeof modules.creative === 'boolean'
+				? modules.creative
+				: DEFAULT_SETTINGS.modules.creative
+		},
+		sceneTemplateEngine: sceneTemplateEngine === 'core' ? 'core' : 'templater',
+		vaultSchemaPath: typeof vaultSchemaPath === 'string' ? vaultSchemaPath : ''
+	};
 }

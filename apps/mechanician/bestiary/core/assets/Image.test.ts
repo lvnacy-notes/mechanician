@@ -9,7 +9,7 @@ import { buildApp } from '../../../test/fakes';
 
 describe('Image', () => {
 	it('places its keys before context', () => {
-		const keys = Image.fieldLayout().map((entry) => entry.key);
+		const keys = Image.fieldLayout().map((entry) => 'key' in entry ? entry.key : entry.slot);
 
 		expect(keys).toEqual([
 			'class',

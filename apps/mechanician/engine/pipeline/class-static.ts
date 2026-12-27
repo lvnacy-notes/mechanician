@@ -24,13 +24,13 @@ function isCreatableClass(value: unknown): value is CreatableClass {
 }
 
 /**
- * Returns the keys of a class's layout, in order.
- * Throws when an entry has no key or a key repeats.
+ * Returns the names of a class's layout, in order. A slot is named `<slot>`.
+ * Throws when an entry is malformed or a name repeats.
  * @param cls The class.
  * @param owner The class name used in error messages.
- * @returns The keys.
+ * @returns The names.
  */
-export function layoutKeysOf(
+export function layoutNamesOf(
 	cls: CreatableClass,
 	owner: string
 ): string[] {
@@ -40,21 +40,26 @@ export function layoutKeysOf(
 	}
 
 	const entries: unknown[] = layout;
-	const keys: string[] = [];
+	const names: string[] = [];
 	for (const entry of entries) {
-		const key: unknown = typeof entry === 'object' && entry !== null ? member(
-			entry,
-			'key'
-		) : undefined;
-		if (typeof key !== 'string' || key === '') {
-			throw new Error(`${ owner }: every fieldLayout() entry must be { key: string }.`);
+		const record = typeof entry === 'object' && entry !== null ? entry : {};
+		const key = member(record, 'key');
+		const slot = member(record, 'slot');
+		let name = '';
+		if (typeof key === 'string') {
+			name = key;
+		} else if (typeof slot === 'string') {
+			name = `<${ slot }>`;
 		}
-		if (keys.includes(key)) {
-			throw new Error(`${ owner }: fieldLayout() lists "${ key }" more than once.`);
+		if (name === '') {
+			throw new Error(`${ owner }: every fieldLayout() entry must be { key } or { slot }.`);
 		}
-		keys.push(key);
+		if (names.includes(name)) {
+			throw new Error(`${ owner }: fieldLayout() lists "${ name }" more than once.`);
+		}
+		names.push(name);
 	}
-	return keys;
+	return names;
 }
 
 /**

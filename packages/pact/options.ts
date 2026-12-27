@@ -1,4 +1,6 @@
 /** @file The constructor options every class accepts. */
+import type { FrontmatterValue } from './frontmatter';
+import type { SchemaBlock } from './schema';
 
 /** The options an Archive note accepts. */
 export interface ArchiveOptions extends BaseOptions {
@@ -14,6 +16,10 @@ export interface BaseOptions {
 	affiliations?: string[];
 	context?: string[];
 	tags?: string[];
+	/** The resolved schema block of the class. */
+	schema?: SchemaBlock;
+	/** The values of the fields the schema adds. */
+	schemaFields?: Record<string, FrontmatterValue>;
 }
 
 /** The options an Image note accepts. */

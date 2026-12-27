@@ -397,7 +397,7 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 
 `Entity` is added to this spec before Core is complete. The Library specification is drafted as a supplement that adds on to this one.
 
-**First-release commands:** `core-create-image`, `creative-create-story`, `creative-create-scene`, and `creative-create-scene-templates` (§7.10.1).
+**First-release commands:** `core-create-image`, `creative-create-story`, `creative-create-scene`, `creative-create-manuscript`, and `creative-create-scene-templates` (§7.10.1).
 
 **Settings.** One settings tab with a toggle per shipped module, plus the settings named in §7.7.6 and §7.10.1. Core has no toggle. Only Creative appears in the first release. A module's commands are visible only while its toggle is on, enforced in each command's `checkCallback`.
 
@@ -416,8 +416,8 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 ### 7.4 Containers
 
 - A **container** is a folder whose root holds a note with `class: library`, `class: story`, or `class: publication`.
-- All module operations are scoped to their container, except the commands that scaffold the container itself.
-- Containers nest without limit and across all module types. The container type stays correct at each level: library commands run only inside a library, story commands only inside a story, and no scene is creatable inside a library's `works` folder. A library nested in a story exposes library commands inside the library, while the story's own folder structure continues to default to story commands.
+- Module operations are scoped to their container, except the commands that scaffold the container itself and `creative-create-scene`.
+- Containers nest without limit and across all module types. The container type stays correct at each level: library commands run only inside a library and story commands only inside a story. A library nested in a story exposes library commands inside the library, while the story's own folder structure continues to default to story commands.
 - One folder never holds two container notes. If one does, the operation is cancelled: an error is thrown and surfaced as an Obsidian `Notice`.
 - Scaffolding needs only a folder containing a blank note. It is anchored on an active note (for example the README of a git-submodule folder), so a module stays portable as a self-contained folder.
 
@@ -425,13 +425,26 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 
 | Command kind | Visible when | Examples |
 | --- | --- | --- |
-| Operational | The active file is inside a container of the matching type. | `library-create-article`, `creative-create-scene`, `creative-create-scene-templates` |
-| Scaffold | The active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
-| Container-free | Always. | `core-create-image` |
+| Operational | The active file is inside a container of the matching type. | `library-create-article`, `creative-create-manuscript`, `creative-create-scene-templates` |
+| Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
+| Container-free | Always. | `core-create-image`, `creative-create-scene` |
 
+- `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else.
 - Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` is hidden and `library-create-library` is still visible. Inside a library nested in a story nested in a library, `creative-create-story` is visible, because the nearest container is a library.
 - A folder that already holds a container note shows no scaffold command of any type, so the plugin cannot create a second container note in a folder.
 - The check runs again when the command executes, because the folder may have changed since the palette was drawn.
+
+#### Stories are rebuildable
+
+`creative-create-story`, `creative-create-manuscript`, and `creative-create-scene-templates` are safe to run again. **[Settled]**
+
+- They add missing folders, notes, and frontmatter keys. A filled value is never replaced, and no stage is removed.
+- Generated dashboard sections sit between `%% mechanician:<section> %%` markers. A rebuild replaces them and appends the missing ones. Text outside markers is kept.
+- Changes to an existing story are listed for confirmation first.
+- `creative-create-story` fills the stages of the story's category. `creative-create-manuscript` adds a stage before `final`, or repairs a named one.
+- Naming a new stage `final` renames the old one to the next numbered edit, with its scenes.
+- A story holds at most seven stages, `final` included, and numbered edits stop at `5th-edit`.
+- A serial cannot be converted to or from another category. Serial is tied to the Publication module (`column` category `serial`), which the Publication specification has to account for.
 
 #### Gate resolver
 
@@ -738,7 +751,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 | `containers` | The gate resolver |
 | `schema` | Schema loading and merging (§7.7.1, §7.7.6) |
 | `layout` | The field layout types and ordering (§7.7.4) |
-| `creative` | `Story`, `Scene`, `Manuscript`, `StoryArchive`, their modals, and `getStagePipeline`, the only function any generated note calls. `getStageIndex` and `getPriorStage` stay internal. |
+| `creative` | `Story`, `Scene`, `Manuscript`, `StoryArchive`, their modals, `getStagePipeline`, and `getStoryStages`. `getStoryStages` is the only function any generated note calls. `getStageIndex` and `getPriorStage` stay internal. |
 | `library` | Added when Library ships |
 
 **Subclass pact.** The hooks an extending script relies on are part of the pact:
@@ -750,7 +763,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 - A subclass keeps its parent's `classValue`, so schema blocks and Dataview queries that key off `class` continue to apply. A monograph is a monograph in any library, and the library tag provides the differentiation.
 - A script that instantiates a class loads the schema first, through `api.v1.schema`, and passes the resolved schema in the options, as the plugin's own commands do.
 
-Generated `Story` and `StoryArchive` bodies call `api.v1.creative.getStagePipeline`. This covers three `Story` dashboard blocks and `StoryArchive`'s `sceneIntegrityScript` and `snapshotExistenceScript`. The stage list stays in the plugin, so a pipeline change reaches every note.
+Generated `Story` and `StoryArchive` bodies call `api.v1.creative.getStoryStages`, which reads a story's stages from its manuscript links. This covers three `Story` dashboard blocks and `StoryArchive`'s `sceneIntegrityScript` and `snapshotExistenceScript`. A stage added by `creative-create-manuscript` reaches every query. The command also rebuilds the marked stage-dependent regions of the story dashboard.
 
 ### 7.10 Commands
 
@@ -791,6 +804,8 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-26 | Made the story commands rebuildable (§7.4): repair, stage limits, renaming `final`, and no serial conversion. |
+| 2026-12-26 | Made `creative-create-scene` container-free. Added `creative-create-manuscript`. Generated notes read stages through `getStoryStages`, and lineage tables follow the story's stages. |
 | 2026-12-25 | Added the **[Settled]** marker and applied it to settled decisions (§1). Recorded the retirement of `.codex` (§1), the TypeScript version, typechecks, and Pact build (§1.2), where the orthodox-class check is made (§3.1), the build order (§7.2), and the positional-argument rule (§7.8). Note pickers list notes by path (§2.4). |
 | 2026-12-24 | Removed the container argument from `categoryOptions()`. Settled the instance member list from the code. Replaced references to `getFrontmatterFields()` with the field layout. Added the `BaseClass` specification rewrite to §6.1. Added `findIdentityAffiliation()` to §2.2. Settled that custom modals extend `BaseModal`, with no separate modal package, and that field builders take an options object. Added `engine/registry/` to §1.2. Added the `engine` and `registry` namespaces to §7.9. This document takes precedence over the Code Style Guide (§1). The API registers and creates only classes extending an orthodox class (§3.1). Added `BaseModalResult` and the `BaseModal` constructor options (§7.8). Removed `appendToFrontmatterArray`, which is not ported (§7.11). |
 | 2026-12-23 | `Entity` ships with Core in the first release. Added the handling of links that name no note (§2.4). A modal stays open after a failure that wrote nothing (§7.11). Accession fields are filled by note pickers (§2.4). Rules naming unknown fields are rejected, and a failed push no longer stops note creation (§2.4). |

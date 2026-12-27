@@ -58,7 +58,7 @@ export class Image extends BaseClass implements ImageInstance {
 	 */
 	static override fieldLayout(): FieldLayoutEntry[] {
 		const base = super.fieldLayout();
-		const at = base.findIndex((entry) => entry.key === 'context');
+		const at = base.findIndex((entry) => 'key' in entry && entry.key === 'context');
 		const own = [
 			'source',
 			'attribution',

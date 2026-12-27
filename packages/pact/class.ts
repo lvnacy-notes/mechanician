@@ -6,11 +6,14 @@ import type { App, TFile } from 'obsidian';
 import type { AccessionRule } from './accession';
 import type { FrontmatterValue } from './frontmatter';
 import type { FieldLayoutEntry } from './layout';
+import type { SchemaBlock } from './schema';
 
 /** What the engine reads from a note object. */
 export interface ClassInstance {
 	readonly filename: string;
 	readonly folder: string;
+	readonly schema?: SchemaBlock;
+	readonly schemaFields?: Record<string, FrontmatterValue>;
 	/** Returns the value written for a layout key. */
 	fieldValue(key: string): FrontmatterValue | undefined;
 	/** Returns the markdown body below the frontmatter. */

@@ -4,11 +4,11 @@ import {
 	expect,
 	it
 } from 'vitest';
-import { layoutKeysOf, staticSideOf } from './class-static';
+import { layoutNamesOf, staticSideOf } from './class-static';
 import { buildNote } from '../../test/fakes';
 import type { CreatableClass } from '../../types';
 
-describe('layoutKeysOf', () => {
+describe('layoutNamesOf', () => {
 	it.each([
 		[
 			'a layout that is not a list',
@@ -18,7 +18,7 @@ describe('layoutKeysOf', () => {
 		[
 			'an entry without a key',
 			[{}],
-			'must be { key: string }'
+			'must be { key } or { slot }'
 		],
 		[
 			'a repeated key',
@@ -32,7 +32,7 @@ describe('layoutKeysOf', () => {
 	) => {
 		const cls = { fieldLayout: () => layout } as unknown as CreatableClass;
 
-		expect(() => layoutKeysOf(cls, 'Scene')).toThrow(message);
+		expect(() => layoutNamesOf(cls, 'Scene')).toThrow(message);
 	});
 });
 
