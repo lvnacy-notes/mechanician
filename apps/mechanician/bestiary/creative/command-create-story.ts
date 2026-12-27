@@ -10,6 +10,7 @@ import { ChangesModal } from './assets/ChangesModal';
 import { StoryModal } from './assets/StoryModal';
 import { applyChanges } from './utils/apply-changes';
 import { loadCreativeSchema } from './utils/creative-schema';
+import { describeStory } from './utils/describe-story';
 import { planStory } from './utils/plan-story';
 import {
 	isOperationalVisible,
@@ -115,6 +116,15 @@ async function start(
 	if (frontmatter.class && frontmatter.class !== 'story') {
 		throw new Error(`${ storyNote?.path } is not a story note.`);
 	}
+	/**
+	 * Throws for a title that makes no tag, before anything is asked or
+	 * written.
+	 */ 
+	describeStory({
+		folder,
+		basename: storyNote?.basename ?? folder.name,
+		frontmatter
+	});
 	const schema = await loadCreativeSchema({
 		app,
 		folder,
