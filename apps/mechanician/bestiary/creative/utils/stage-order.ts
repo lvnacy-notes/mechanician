@@ -8,6 +8,16 @@ const MAX_STAGES = 7;
 const MAX_EDIT = 5;
 
 /**
+ * Throws for a numbered edit past the highest one.
+ * @param stage The stage.
+ */
+export function assertEditLimit(stage: string): void {
+	if (editNumber(stage) > MAX_EDIT) {
+		throw new Error(`A story stops at edit ${ MAX_EDIT }. Rewrite it or burn it.`);
+	}
+}
+
+/**
  * Returns the name the current `final` stage takes when a new one is added.
  * Throws past the highest numbered edit.
  * @param stages The existing stages.

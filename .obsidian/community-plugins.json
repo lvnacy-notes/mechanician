@@ -1,6 +1,5 @@
 [
   "folder-notes",
-  "mechanician",
   "git-graph",
   "automatic-table-of-contents",
   "dataview",
@@ -8,5 +7,6 @@
   "obsidian-style-settings",
   "fix-require-modules",
   "note-definitions",
-  "tabcandy"
+  "tabcandy",
+  "mechanician"
 ]

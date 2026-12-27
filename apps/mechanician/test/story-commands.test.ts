@@ -169,6 +169,12 @@ describe('planStage', () => {
 		await expect(add('final')).rejects.toThrow('burn it');
 	});
 
+	it('refuses a sixth edit named directly', async () => {
+		const { add } = await create();
+
+		await expect(add('6th-edit')).rejects.toThrow('burn it');
+	});
+
 	it('changes nothing when repairing a sound stage', async () => {
 		const { add } = await create();
 

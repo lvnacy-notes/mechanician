@@ -10,7 +10,11 @@ import { planManuscript } from './plan-manuscript';
 import { planNote } from './plan-note';
 import { planRename } from './plan-rename';
 import { readStages } from './read-stages';
-import { nextEditName, orderStages } from './stage-order';
+import {
+	assertEditLimit,
+	nextEditName,
+	orderStages
+} from './stage-order';
 import { toStoryTag } from './story-tag';
 import { Story } from '../assets/Story';
 import {
@@ -81,6 +85,7 @@ export async function planStage(request: {
 	const renamed = stage === 'final' && existing.includes('final') ? nextEditName(existing) : null;
 	const kept = existing.map((name) => name === 'final' && renamed ? renamed : name);
 	assertStageName(stage, kept);
+	assertEditLimit(stage);
 	const stages = orderStages({
 		lengthForm: category[0] ?? '',
 		pipeline: [],
