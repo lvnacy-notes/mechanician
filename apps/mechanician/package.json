@@ -1,6 +1,6 @@
 {
 	"name": "mechanician",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Builds and runs the LVNACY Apparatus.",
 	"main": "dist/main.js",
 	"type": "module",

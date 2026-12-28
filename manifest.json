@@ -1,7 +1,7 @@
 {
 	"id": "mechanician",
 	"name": "Mechanician",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"minAppVersion": "1.13.0",
 	"description": "Builds and runs the LVNACY Apparatus.",
 	"author": "LVNACY",

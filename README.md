@@ -42,7 +42,6 @@ Mechanician needs Obsidian 1.13.0 or later. It doesn't require any other plugin 
 | Automatic Table Of Contents | Tables of contents |
 | Longform | Manuscript projects |
 | Custom File Explorer sorting | The file order of stories and manuscripts |
-| Novel Word Count, or similar (optional) | Word counts |
 
 ### Templating
 
