@@ -281,27 +281,6 @@ for (let stage of stages) {
 }
 \`\`\`
 
-## word count
-
-> [!info] Word count requires the [Novel Word Count](https://github.com/isaaclyman/novel-word-count-obsidian) plugin or equivalent. Alternatively, track manually using the field below in each scene's frontmatter: \`word-count: [n]\`
-
-**Word Count by Stage:**
-\`\`\`dataviewjs
-const allScenes = dv.pages("#${ storyTag }").where(p => \`\${ p.class }\`.includes("scene"));
-const { getStoryStages } = app.plugins.plugins['mechanician'].api.v1.creative;
-const stages = getStoryStages(dv.current().file.frontmatter);
-
-for (let stage of stages) {
-	const scenes = allScenes.where(p => \`\${ p.stage }\`.includes(stage));
-	if (scenes.length === 0) continue;
-	const total = scenes
-		.map(p => p["word-count"] ?? 0)
-		.array()
-		.reduce((a, b) => a + b, 0);
-	dv.paragraph(\`**\${ stage }**: \${total.toLocaleString()} words across \${scenes.length} scene(s)\`);
-}
-\`\`\`
-
 ## scene status by stage
 
 **All Scenes Across Stages:**
