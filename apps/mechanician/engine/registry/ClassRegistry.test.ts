@@ -42,4 +42,29 @@ describe('ClassRegistry', () => {
 		expect(() => registry.register(buildClass({ resolveFolder: undefined }))).toThrow();
 		expect(registry.list()).toEqual([]);
 	});
+
+	it.each([
+		['refuses', [{ key: 'other' }]],
+		['passes', [{ key: 'class' }, { key: 'extra' }]]
+	])('%s a child layout against its orthodox parent', (outcome, layout) => {
+		const registry = new ClassRegistry();
+		const Parent = buildClass({ fieldLayout: () => [{ key: 'class' }] });
+		registry.addOrthodox(Parent);
+		const Base = Parent as unknown as new () => object;
+		class Child extends Base {
+			static fieldLayout(): { key: string }[] {
+				return layout;
+			}
+		}
+
+		const check = (): void => registry.assertOrthodoxLayout(
+			Child as unknown as ClassStatic & { name: string }
+		);
+
+		if (outcome === 'refuses') {
+			expect(check).toThrow('missing "class"');
+		} else {
+			expect(check).not.toThrow();
+		}
+	});
 });

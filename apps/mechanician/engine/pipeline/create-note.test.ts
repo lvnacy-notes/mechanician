@@ -8,6 +8,7 @@ import {
 } from 'vitest';
 import { createNote } from './create-note';
 import { wasNoteCreated } from '../errors/note-created';
+import { ClassRegistry } from '../registry/ClassRegistry';
 import {
 	buildApp,
 	buildNote,
@@ -28,7 +29,11 @@ describe('createNote', () => {
 		const app = buildApp();
 		await app.vault.createFolder('A');
 
-		const { file } = await createNote(app, buildNote({ body: 'Text', folder: 'A' }));
+		const { file } = await createNote(
+			app,
+			buildNote({ body: 'Text', folder: 'A' }),
+			new ClassRegistry()
+		);
 
 		expect(file.path).toBe('A/New.md');
 		expect(await app.vault.read(file)).toBe('---\nclass: scene\n---\n\nText');
@@ -37,7 +42,11 @@ describe('createNote', () => {
 	it('leaves an existing note untouched', async () => {
 		const app = buildApp({ New: { class: 'original' } });
 
-		const creation = createNote(app, buildNote());
+		const creation = createNote(
+			app,
+			buildNote(),
+			new ClassRegistry()
+		);
 
 		await expect(creation).rejects.toThrow('already exists');
 		expect((await readNote(app, 'New')).class).toBe('original');
@@ -62,7 +71,11 @@ describe('createNote', () => {
 		const app = buildApp();
 		const note = buildNote({ fields, rules: [rule] });
 
-		const error: unknown = await createNote(app, note).catch((thrown: unknown) => thrown);
+		const error: unknown = await createNote(
+			app,
+			note,
+			new ClassRegistry()
+		).catch((thrown: unknown) => thrown);
 
 		expect(String(error)).toContain(message);
 		expect(wasNoteCreated(error)).toBe(false);
@@ -73,7 +86,11 @@ describe('createNote', () => {
 		const app = buildApp();
 		watchNotices();
 
-		await createNote(app, buildNote({ fields, rules: [buildRule()] }));
+		await createNote(
+			app,
+			buildNote({ fields, rules: [buildRule()] }),
+			new ClassRegistry()
+		);
 
 		expect((await readNote(app, 'New')).link).toBeFalsy();
 	});
@@ -84,11 +101,15 @@ describe('createNote', () => {
 		const notices = watchNotices();
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-		const { accession } = await createNote(app, buildNote({
-			fields,
-			postCreate,
-			rules: [buildRule()]
-		}));
+		const { accession } = await createNote(
+			app,
+			buildNote({
+				fields,
+				postCreate,
+				rules: [buildRule()]
+			}),
+			new ClassRegistry()
+		);
 
 		expect(accession.failed).toHaveLength(1);
 		expect(notices()[0]).toContain('failed push');
@@ -99,7 +120,11 @@ describe('createNote', () => {
 		const app = buildApp();
 		const note = buildNote({ postCreate: () => Promise.reject(new Error('hook')) });
 
-		const error: unknown = await createNote(app, note).catch((thrown: unknown) => thrown);
+		const error: unknown = await createNote(
+			app,
+			note,
+			new ClassRegistry()
+		).catch((thrown: unknown) => thrown);
 
 		expect(wasNoteCreated(error)).toBe(true);
 	});

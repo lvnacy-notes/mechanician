@@ -7,6 +7,7 @@ import type { Plugin } from 'obsidian';
 import { buildApiV1 } from './api/v1';
 import {
 	Archive,
+	BaseClass,
 	Image,
 	Manuscript,
 	registerCore,
@@ -29,12 +30,20 @@ import type { Runtime, RuntimeHost } from './types';
 export async function startRuntime(host: RuntimeHost): Promise<Runtime> {
 	const settings = normalizeSettings(await host.loadData());
 	const registry = new ClassRegistry();
-	registry.register(Archive);
-	registry.register(Image);
-	registry.register(Manuscript);
-	registry.register(Scene);
-	registry.register(Story);
-	registry.register(StoryArchive);
+	registry.addOrthodox(BaseClass);
+	const orthodox = [
+		Archive,
+		Image,
+		Manuscript,
+		Scene,
+		Story,
+		StoryArchive
+	];
+	for (const cls of orthodox) {
+		registry.register(cls);
+		registry.addOrthodox(cls);
+	}
+	BaseClass.registry = registry;
 	registerCore(host);
 	registerCreative(host, settings);
 	host.addSettingTab(new SettingsTab(host.app, {

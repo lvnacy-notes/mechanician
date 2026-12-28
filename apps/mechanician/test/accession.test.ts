@@ -13,7 +13,7 @@ import {
 	readNote,
 	watchNotices
 } from './fakes';
-import { createNote } from '../engine';
+import { ClassRegistry, createNote } from '../engine';
 
 /** A rule by which a new owner claims the items in its `possessions`. */
 const claim = buildRule({
@@ -47,9 +47,21 @@ describe('Accession across creations', () => {
 		watchNotices();
 		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-		await createNote(app, ringBearer('Smeagol'));
-		await createNote(app, ringBearer('Bilbo'));
-		await createNote(app, ringBearer('Frodo'));
+		await createNote(
+			app,
+			ringBearer('Smeagol'),
+			new ClassRegistry()
+		);
+		await createNote(
+			app,
+			ringBearer('Bilbo'),
+			new ClassRegistry()
+		);
+		await createNote(
+			app,
+			ringBearer('Frodo'),
+			new ClassRegistry()
+		);
 
 		expect(await readNote(app, 'Ring')).toEqual({
 			'class': 'artifact',
@@ -70,12 +82,20 @@ describe('Accession across creations', () => {
 			targetField: 'items'
 		});
 
-		await createNote(app, buildNote({ fields: { class: 'person' }, filename: 'Ada' }));
-		await createNote(app, buildNote({
-			fields: { class: 'artifact', owner: '[[Ada]]' },
-			filename: 'Ring',
-			rules: [rule]
-		}));
+		await createNote(
+			app,
+			buildNote({ fields: { class: 'person' }, filename: 'Ada' }),
+			new ClassRegistry()
+		);
+		await createNote(
+			app,
+			buildNote({
+				fields: { class: 'artifact', owner: '[[Ada]]' },
+				filename: 'Ring',
+				rules: [rule]
+			}),
+			new ClassRegistry()
+		);
 
 		expect((await readNote(app, 'Ada')).items).toEqual(['[[Ring]]']);
 	});

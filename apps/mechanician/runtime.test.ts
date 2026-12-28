@@ -56,4 +56,18 @@ describe('startRuntime', () => {
 			.toHaveBeenCalledWith(expect.objectContaining({ id: 'core-create-image' }));
 	});
 
+	it('refuses to create a class that drops a key of its orthodox parent', async () => {
+		const host = buildHost({});
+		const { api } = await startRuntime(host);
+		class Child extends api.v1.core.Image {
+			static override fieldLayout(): { key: string }[] {
+				return [{ key: 'class' }];
+			}
+		}
+
+		const creation = new Child(host.app, { filename: 'New' }).create();
+
+		await expect(creation).rejects.toThrow('from Image');
+		expect(host.app.vault.getAbstractFileByPath('New.md')).toBeNull();
+	});
 });

@@ -44,6 +44,9 @@ export const SERIAL_STATUS_VALUES = [
 /** The part of a class's static side the engine reads. */
 export type CreatableClass = Pick<ClassStatic, 'classValue' | 'fieldLayout' | 'accessionRules'>;
 
+/** A class shipping with Mechanician, as the registry holds it. */
+export type OrthodoxClass = Pick<ClassStatic, 'fieldLayout'> & { readonly name: string };
+
 /** The slice of the plugin that the runtime needs from Obsidian. */
 export type RuntimeHost = Pick<Plugin, 'addCommand' | 'addSettingTab' | 'app' | 'loadData' | 'saveData'>;
 

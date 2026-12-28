@@ -9,6 +9,7 @@ import type {
 	SchemaBlock
 } from '@lvnacy/mechanician-pact';
 import {
+	ClassRegistry,
 	createNote,
 	notePath,
 	readFrontmatter,
@@ -22,6 +23,8 @@ import {
 export abstract class BaseClass implements BaseClassInstance {
 	/** Value written to the `class` frontmatter field. Set by each subclass. */
 	static classValue = '';
+	/** The registry notes are created against. Set by the runtime. */
+	static registry = new ClassRegistry();
 
 	readonly app: App;
 	readonly folder: string;
@@ -81,7 +84,11 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * @returns The created note.
 	 */
 	async create(): Promise<TFile> {
-		const { file } = await createNote(this.app, this);
+		const { file } = await createNote(
+			this.app,
+			this,
+			BaseClass.registry
+		);
 		return file;
 	}
 

@@ -51,7 +51,11 @@ export function buildApiV1(
 		if (!(instance instanceof BaseClass)) {
 			return Promise.reject(new Error('Only an instance of a class extending BaseClass can be created.'));
 		}
-		return createNote(app, instance);
+		return createNote(
+			app,
+			instance,
+			registry
+		);
 	};
 	const run: MechanicianApiV1['engine']['runAccession'] = (source, rules) => runAccession(
 		app,
