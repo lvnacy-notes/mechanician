@@ -3,6 +3,7 @@
 	"version": "0.1.0",
 	"description": "The TypeScript pact for building on Mechanician: the types a developer's scripts need, and no runtime.",
 	"type": "module",
+	"private": true,
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts"

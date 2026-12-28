@@ -16,16 +16,16 @@
     "typecheck:fast": "tsgo -p tooling/tsconfig.json --noEmit --skipLibCheck"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "LVNACY",
+  "license": "GPL-3.0-only",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.31.0",
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.31.0",
   "type": "module",
   "devDependencies": {
     "@eslint/js": "^9.30.1",

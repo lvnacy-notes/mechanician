@@ -1,9 +1,0 @@
-{
-	"name": "stress-scripts",
-	"private": true,
-	"type": "module",
-	"devDependencies": {
-		"@lvnacy/mechanician-pact": "workspace:*",
-		"obsidian": "^1.13.1"
-	}
-}

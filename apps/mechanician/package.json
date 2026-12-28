@@ -18,7 +18,7 @@
 		"plugin"
 	],
 	"author": "LVNACY",
-	"license": "MIT",
+	"license": "GPL-3.0-only",
 	"dependencies": {
 		"@lvnacy/mechanician-pact": "workspace:*"
 	},
