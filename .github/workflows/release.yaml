@@ -20,11 +20,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # The default ref is the commit the release tag points at.
 
-      - name: Verify the root manifest files match the app's
-        run: |
-          cmp manifest.json apps/mechanician/manifest.json
-          cmp versions.json apps/mechanician/versions.json
-
       - name: Setup pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         # The version comes from package.json's `packageManager` field.
@@ -40,7 +35,7 @@ jobs:
 
       - name: Verify manifest.json version matches the release tag
         run: |
-          MANIFEST_VERSION=$(node -p "require('./apps/mechanician/manifest.json').version")
+          MANIFEST_VERSION=$(node -p "require('./manifest.json').version")
           TAG_NAME="${{ github.event.release.tag_name }}"
           if [ "$MANIFEST_VERSION" != "$TAG_NAME" ]; then
             echo "::error::manifest.json version ($MANIFEST_VERSION) does not match the release tag ($TAG_NAME)."

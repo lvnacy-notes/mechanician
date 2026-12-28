@@ -53,7 +53,7 @@ const context = await esbuild.context({
 	minifySyntax: true,
 	plugins: [
 		copyStaticFiles({
-			src: './manifest.json',
+			src: '../../manifest.json',
 			dest: path.join(outdir, 'manifest.json'),
 		}),
 	],
