@@ -136,7 +136,8 @@ async function start(
 			folder,
 			storyNote,
 			result,
-			schema
+			schema,
+			templateFolder: settings.sceneTemplateFolder
 		});
 		finish(app, {
 			changes,

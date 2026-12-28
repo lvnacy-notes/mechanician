@@ -183,6 +183,39 @@ describe('planStage', () => {
 });
 
 describe('createSceneTemplates', () => {
+	it('writes to the template folder and repoints the manuscripts', async () => {
+		const { app, storyNote } = await create();
+		const request = {
+			app,
+			engine: 'templater' as const,
+			schema: undefined,
+			storyNote
+		};
+		await createSceneTemplates(request);
+		await app.vault.createFolder('Templates');
+
+		await createSceneTemplates({ ...request, templateFolder: 'Templates' });
+
+		const manuscript = readFrontmatter(app, fileOf(app, 'Tale/final/final'));
+		expect(fileOf(app, 'Templates/TL-scene-editorial')).toBeDefined();
+		expect(manuscript.longform).toMatchObject({
+			sceneTemplate: 'Templates/TL-scene-editorial.md'
+		});
+	});
+
+	it('refuses Core templates without a folder', async () => {
+		const { app, storyNote } = await create();
+
+		const created = createSceneTemplates({
+			app,
+			engine: 'core',
+			schema: undefined,
+			storyNote
+		});
+
+		await expect(created).rejects.toThrow('needs a scene template folder');
+	});
+
 	it('writes three templates for a serial, once', async () => {
 		const { app, storyNote } = await create('serial');
 		const request = {

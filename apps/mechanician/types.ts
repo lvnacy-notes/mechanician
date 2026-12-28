@@ -19,6 +19,7 @@ export const CREATIVE_CLASSES = [
 export const DEFAULT_SETTINGS: PluginSettings = {
 	modules: { creative: true },
 	sceneTemplateEngine: 'templater',
+	sceneTemplateFolder: '',
 	vaultSchemaPath: ''
 };
 
@@ -86,6 +87,8 @@ export interface PlannedPush {
 export interface PluginSettings {
 	modules: { creative: boolean };
 	sceneTemplateEngine: SceneTemplateEngine;
+	/** Where scene templates are written: a folder, `/`, or `''`. */
+	sceneTemplateFolder: string;
 	/** The vault path of the vault-level schema note, or `''`. */
 	vaultSchemaPath: string;
 }
@@ -112,5 +115,7 @@ export interface StoryContext {
 	affiliations: string[];
 	root: string;
 	tag: string;
+	/** The folder scene templates live in. */
+	templateRoot: string;
 	title: string;
 }

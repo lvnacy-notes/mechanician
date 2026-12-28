@@ -6,11 +6,30 @@ import type { App, Modal } from 'obsidian';
 import type { BaseOptions } from './options';
 import type { SchemaBlock } from './schema';
 
+/******************************************************************************
+ * Types
+ *****************************************************************************/
+
 /** The constructor of `BaseModal`. */
 export type BaseModalConstructor = new <TResult extends BaseModalResult = BaseModalResult>(
 	app: App,
 	options: BaseModalOptions<TResult>
 ) => BaseModalInstance<TResult>;
+
+/** The values every modal collects. */
+export type BaseModalResult = ModalResult<BaseOptions>;
+
+/** The keys of `T` whose values are of type `V`. */
+export type KeysOfType<T, V> = {
+	[K in keyof T]-?: T[K] extends V ? K : never;
+}[keyof T] & string;
+
+/** The result of a modal that collects the options of a class. */
+export type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder' | 'schema'>>;
+
+/******************************************************************************
+ * Interfaces
+ *****************************************************************************/
 
 /** The members of a `BaseModal` instance. */
 export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalResult>
@@ -135,11 +154,6 @@ export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalRe
 	onOpen(): void;
 }
 
-/** The keys of `T` whose values are of type `V`. */
-export type KeysOfType<T, V> = {
-	[K in keyof T]-?: T[K] extends V ? K : never;
-}[keyof T] & string;
-
 /** What the `BaseModal` constructor takes beside the app. */
 export interface BaseModalOptions<TResult extends BaseModalResult> {
 	/** Called with the result object when the Create button is clicked. */
@@ -147,12 +161,6 @@ export interface BaseModalOptions<TResult extends BaseModalResult> {
 	/** The result object, holding a default for every key. */
 	result: TResult;
 }
-
-/** The values every modal collects. */
-export type BaseModalResult = ModalResult<BaseOptions>;
-
-/** The result of a modal that collects the options of a class. */
-export type ModalResult<TOptions extends BaseOptions> = Required<Omit<TOptions, 'folder' | 'schema'>>;
 
 /** The options of the Category field. */
 export interface CategoryFieldOptions {

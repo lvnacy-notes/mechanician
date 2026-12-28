@@ -429,7 +429,7 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 | Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
 | Container-free | Always. | `core-create-image`, `creative-create-scene` |
 
-- `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else.
+- `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else. Inside a manuscript folder, the form starts with that manuscript's stage, status, and tags.
 - Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` is hidden and `library-create-library` is still visible. Inside a library nested in a story nested in a library, `creative-create-story` is visible, because the nearest container is a library.
 - A folder that already holds a container note shows no scaffold command of any type, so the plugin cannot create a second container note in a folder.
 - The check runs again when the command executes, because the folder may have changed since the palette was drawn.
@@ -779,10 +779,11 @@ Schema fields reach the Longform scene templates. The story scaffold does not cr
 - The command is `creative-create-scene-templates`, an operational command visible inside a story container.
 - The placeholder for the created date follows a template-engine setting: Templater (`<% tp.date.now() %>`, the default) or the core Templates plugin (`{{date:YYYY-MM-DD}}`).
 - The command performs the `titleAbbv` check.
-- Output location and naming are as `Story.buildSceneTemplates()` produces them: the story folder's root, as `<titleAbbv>-<suffix>.md`.
+- A scene-template-folder setting chooses where templates are written, as `<titleAbbv>-<suffix>.md`. With none set, they go to the story folder's root. Core templates requires a folder, since that plugin reads one location. It is optional for Templater.
+- A template already there without the story's tag makes the command throw.
 - Each template holds frontmatter from the scene's effective layout with blank values, `tags` holding the story tag, and the created-date placeholder, followed by the scene body.
-- When a template is generated, the command writes its path into the Longform `sceneTemplate` of the matching stage's manuscript. Until a template is generated, `sceneTemplate` stays blank.
-- Collisions throw. To regenerate a template, the curator deletes the existing one.
+- When a template is generated, the command writes its path into the Longform `sceneTemplate` of the matching stage's manuscript, replacing only a blank value or an earlier generated path. Until a template is generated, `sceneTemplate` stays blank.
+- Existing templates are not overwritten. To regenerate a template, the curator deletes the existing one.
 
 ### 7.11 Error reporting
 
@@ -804,6 +805,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-27 | Added the scene-template-folder setting and setting descriptions (§7.10.1). |
 | 2026-12-26 | Made the story commands rebuildable (§7.4): repair, stage limits, renaming `final`, and no serial conversion. |
 | 2026-12-26 | Made `creative-create-scene` container-free. Added `creative-create-manuscript`. Generated notes read stages through `getStoryStages`, and lineage tables follow the story's stages. |
 | 2026-12-25 | Added the **[Settled]** marker and applied it to settled decisions (§1). Recorded the retirement of `.codex` (§1), the TypeScript version, typechecks, and Pact build (§1.2), where the orthodox-class check is made (§3.1), the build order (§7.2), and the positional-argument rule (§7.8). Note pickers list notes by path (§2.4). |

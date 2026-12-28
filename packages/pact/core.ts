@@ -12,28 +12,15 @@ import type {
 } from './base-modal';
 import type { ArchiveOptions, ImageOptions } from './options';
 
-/** One DataviewJS check of an Archive overview. */
-export interface ArchiveCheck {
-	/** The check's heading. */
-	label: string;
-	/** The DataviewJS source, without a fence. */
-	script: string;
-}
+/******************************************************************************
+ * Types
+ *****************************************************************************/
 
 /** The constructor and static members of `Archive`. */
 export type ArchiveConstructor = (new (
 	app: App,
 	options: ArchiveOptions
 ) => ArchiveInstance) & BaseClassStatic;
-
-/** The members of an `Archive` instance. */
-export interface ArchiveInstance extends BaseClassInstance {
-	readonly moduleTag: string;
-	integrityChecks(): ArchiveCheck[];
-	integritySectionTitle(): string;
-	snapshotChecks(): ArchiveCheck[];
-	snapshotSectionTitle(): string | null;
-}
 
 /** The constructor of `FileSuggest`. */
 export type FileSuggestConstructor = new (
@@ -53,16 +40,6 @@ export type ImageConstructor = (new (
 	options: ImageOptions
 ) => ImageInstance) & BaseClassStatic;
 
-/** The members of an `Image` instance. */
-export interface ImageInstance extends BaseClassInstance {
-	readonly altText: string;
-	readonly attribution: string;
-	readonly caption: string;
-	readonly imageVaultPath: string;
-	readonly license: string;
-	readonly source: string;
-}
-
 /** The constructor of `ImageModal`. */
 export type ImageModalConstructor = new (
 	app: App,
@@ -79,12 +56,6 @@ export type NoteSuggestConstructor = new (
 	options?: NoteSuggestOptions
 ) => SuggestInstance<TFile>;
 
-/** The members of an input suggest control. */
-export interface SuggestInstance<T> extends AbstractInputSuggest<T> {
-	/** Called with the selection. The caller assigns it. */
-	onSelectCb: (value: T) => void;
-}
-
 /** The constructor of `ValueSuggest`. */
 export type ValueSuggestConstructor = new (
 	app: App,
@@ -92,6 +63,43 @@ export type ValueSuggestConstructor = new (
 	frontmatterKey: string,
 	options?: ValueSuggestOptions
 ) => SuggestInstance<string>;
+
+/******************************************************************************
+ * Interfaces
+ *****************************************************************************/
+
+/** One DataviewJS check of an Archive overview. */
+export interface ArchiveCheck {
+	/** The check's heading. */
+	label: string;
+	/** The DataviewJS source, without a fence. */
+	script: string;
+}
+
+/** The members of an `Archive` instance. */
+export interface ArchiveInstance extends BaseClassInstance {
+	readonly moduleTag: string;
+	integrityChecks(): ArchiveCheck[];
+	integritySectionTitle(): string;
+	snapshotChecks(): ArchiveCheck[];
+	snapshotSectionTitle(): string | null;
+}
+
+/** The members of an `Image` instance. */
+export interface ImageInstance extends BaseClassInstance {
+	readonly altText: string;
+	readonly attribution: string;
+	readonly caption: string;
+	readonly imageVaultPath: string;
+	readonly license: string;
+	readonly source: string;
+}
+
+/** The members of an input suggest control. */
+export interface SuggestInstance<T> extends AbstractInputSuggest<T> {
+	/** Called with the selection. The caller assigns it. */
+	onSelectCb: (value: T) => void;
+}
 
 /** The options a value suggest control accepts. */
 export interface ValueSuggestOptions {

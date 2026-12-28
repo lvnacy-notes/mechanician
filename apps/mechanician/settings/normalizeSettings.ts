@@ -11,7 +11,11 @@ import { DEFAULT_SETTINGS, type PluginSettings } from '../types';
 export function normalizeSettings(raw: unknown): PluginSettings {
 	const data = isRecord(raw) ? raw : {};
 	const modules = isRecord(data.modules) ? data.modules : {};
-	const { sceneTemplateEngine, vaultSchemaPath } = data;
+	const {
+		sceneTemplateEngine,
+		sceneTemplateFolder,
+		vaultSchemaPath
+	} = data;
 
 	return {
 		modules: {
@@ -20,6 +24,7 @@ export function normalizeSettings(raw: unknown): PluginSettings {
 				: DEFAULT_SETTINGS.modules.creative
 		},
 		sceneTemplateEngine: sceneTemplateEngine === 'core' ? 'core' : 'templater',
+		sceneTemplateFolder: typeof sceneTemplateFolder === 'string' ? sceneTemplateFolder : '',
 		vaultSchemaPath: typeof vaultSchemaPath === 'string' ? vaultSchemaPath : ''
 	};
 }

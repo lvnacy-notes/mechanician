@@ -1,6 +1,7 @@
 /** @file Gathers what the stage notes take from their story. */
 import type { TFolder } from 'obsidian';
 import { toStoryTag } from './story-tag';
+import { templateRoot } from './template-path';
 import { toLinkList } from '../../../engine';
 import type { StoryContext } from '../../../types';
 
@@ -13,11 +14,13 @@ export function describeStory(request: {
 	folder: TFolder;
 	basename: string;
 	frontmatter: Record<string, unknown>;
+	templateFolder?: string;
 }): StoryContext {
 	const {
 		basename,
 		folder,
-		frontmatter
+		frontmatter,
+		templateFolder = ''
 	} = request;
 	const title = typeof frontmatter.title === 'string' && frontmatter.title
 		? frontmatter.title
@@ -29,6 +32,7 @@ export function describeStory(request: {
 		affiliations: toLinkList(frontmatter.affiliations),
 		root: folder.path,
 		tag: toStoryTag(title),
+		templateRoot: templateRoot(templateFolder, folder.path),
 		title
 	};
 }

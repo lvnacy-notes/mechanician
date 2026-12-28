@@ -1,6 +1,10 @@
 /** @file The modal that collects the fields of a new scene. */
 import type { App } from 'obsidian';
-import type { SceneModalResult, SchemaBlock } from '@lvnacy/mechanician-pact';
+import type {
+	SceneDefaults,
+	SceneModalResult,
+	SchemaBlock
+} from '@lvnacy/mechanician-pact';
 import { Scene } from './Scene';
 import { BaseModal, baseModalResult } from '../../core/assets/BaseModal';
 import { layoutNamesOf } from '../../../engine';
@@ -29,25 +33,29 @@ export class SceneModal extends BaseModal<SceneModalResult> {
 	/**
 	 * Stores the submit callback and the schema block.
 	 * @param app The Obsidian app.
-	 * @param options The submit callback, the schema block, and the stages of
-	 * the enclosing story.
+	 * @param options The submit callback, the schema block, the stages of the
+	 * enclosing story, and the starting values.
 	 */
 	constructor(app: App, options: {
 		onSubmit: (result: SceneModalResult) => void | Promise<void>;
 		schema?: SchemaBlock;
 		stages?: string[];
+		defaults?: SceneDefaults;
 	}) {
 		super(app, {
 			onSubmit: options.onSubmit,
 			result: {
 				...baseModalResult(),
 				chapter: '',
-				editorialStatus: '',
-				stage: ''
+				editorialStatus: options.defaults?.editorialStatus ?? '',
+				stage: options.defaults?.stage ?? '',
+				tags: [...options.defaults?.tags ?? []]
 			}
 		});
 		this.schema = options.schema;
-		this.stages = options.stages?.length ? options.stages : STAGE_OPTIONS;
+		const stages = options.stages?.length ? options.stages : STAGE_OPTIONS;
+		const { stage } = this.result;
+		this.stages = stage && !stages.includes(stage) ? [...stages, stage] : stages;
 	}
 
 	/** Renders the new-scene form. */
@@ -74,9 +82,11 @@ export class SceneModal extends BaseModal<SceneModalResult> {
 			options: this.stages,
 			resultKey: 'stage'
 		});
+		this.buildStatusSetting(statusEl, this.result.stage);
 		this.buildTextSetting(contentEl, { label: 'Chapter', resultKey: 'chapter' });
 		this.buildContextSetting(contentEl);
 		this.buildListSuggestSetting(contentEl, {
+			defaultValue: this.result.tags.join(', '),
 			frontmatterKey: 'tags',
 			label: 'Tags',
 			resultKey: 'tags'

@@ -35,6 +35,7 @@ export async function planStory(request: {
 	folder: TFolder;
 	storyNote: TFile | null;
 	result: StoryModalResult | null;
+	templateFolder?: string;
 	schema: Record<string, SchemaBlock>;
 }): Promise<Change[]> {
 	const {
@@ -42,7 +43,8 @@ export async function planStory(request: {
 		folder,
 		result,
 		schema,
-		storyNote
+		storyNote,
+		templateFolder
 	} = request;
 	const frontmatter = storyNote ? readFrontmatter(app, storyNote) : {};
 	const recorded = toLinkList(frontmatter.category).filter(Boolean);
@@ -51,7 +53,8 @@ export async function planStory(request: {
 	const described = describeStory({
 		folder,
 		basename,
-		frontmatter
+		frontmatter,
+		templateFolder
 	});
 	const context = {
 		...described,

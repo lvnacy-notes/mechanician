@@ -5,6 +5,10 @@ import type { BaseModalInstance, ModalResult } from './base-modal';
 import type { BaseOptions } from './options';
 import type { SchemaBlock } from './schema';
 
+/******************************************************************************
+ * Types
+ *****************************************************************************/
+
 /** A Creative class. */
 export type CreativeConstructor<TOptions extends BaseOptions> = (new (
 	app: App,
@@ -18,12 +22,17 @@ export type CreativeModalConstructor<TResult extends ModalResult<BaseOptions>> =
 		onSubmit: (result: TResult) => void | Promise<void>;
 		schema?: SchemaBlock;
 		stages?: string[];
+		defaults?: SceneDefaults;
 	}
 ) => BaseModalInstance<TResult>;
 
 export type SceneModalResult = ModalResult<SceneOptions>;
 
 export type StoryModalResult = ModalResult<StoryOptions>;
+
+/******************************************************************************
+ * Interfaces
+ *****************************************************************************/
 
 /** The Longform project configuration of a manuscript. */
 export interface LongformConfig {
@@ -46,6 +55,13 @@ export interface ManuscriptOptions extends BaseOptions, Partial<LongformConfig> 
 	priorStage?: string | null;
 	stage?: string;
 	storyTag?: string;
+}
+
+/** The values a new scene's form starts with. */
+export interface SceneDefaults {
+	editorialStatus: string;
+	stage: string;
+	tags: string[];
 }
 
 export interface SceneOptions extends BaseOptions {

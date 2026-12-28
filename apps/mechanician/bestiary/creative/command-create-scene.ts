@@ -3,6 +3,7 @@ import type { App, Command } from 'obsidian';
 import { Scene } from './assets/Scene';
 import { SceneModal } from './assets/SceneModal';
 import { loadCreativeSchema } from './utils/creative-schema';
+import { manuscriptDefaults } from './utils/manuscript-defaults';
 import { getStoryStages } from './utils/story-stages';
 import {
 	markNoteCreated,
@@ -58,6 +59,7 @@ async function openSceneModal(
 	});
 
 	new SceneModal(app, {
+		defaults: manuscriptDefaults(app, app.workspace.getActiveFile()?.parent ?? null),
 		schema,
 		stages: storyNote ? getStoryStages(readFrontmatter(app, storyNote)) : [],
 		onSubmit: async (result) => {

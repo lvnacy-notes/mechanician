@@ -49,6 +49,7 @@ async function generate(
 	await createSceneTemplates({
 		app,
 		engine: settings.sceneTemplateEngine,
+		templateFolder: settings.sceneTemplateFolder,
 		schema,
 		storyNote
 	});

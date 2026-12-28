@@ -63,7 +63,8 @@ async function openManuscriptModal(
 				app,
 				storyNote,
 				result,
-				schema
+				schema,
+				templateFolder: settings.sceneTemplateFolder
 			});
 			if (changes.length === 0) {
 				new Notice('Nothing to repair.');

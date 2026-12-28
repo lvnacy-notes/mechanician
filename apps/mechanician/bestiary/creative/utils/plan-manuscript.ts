@@ -3,6 +3,7 @@ import { TFile, type App } from 'obsidian';
 import type { FrontmatterValue, SchemaBlock } from '@lvnacy/mechanician-pact';
 import { planNote } from './plan-note';
 import { sceneTemplateSuffixForStage } from './scene-template-helpers';
+import { templatePath } from './template-path';
 import { Manuscript } from '../assets/Manuscript';
 import { composeFields } from '../../../engine';
 import type { Change, StoryContext } from '../../../types';
@@ -32,7 +33,10 @@ export async function planManuscript(request: {
 		story
 	} = request;
 	const folder = `${ story.root }/${ stage }`;
-	const template = `${ story.root }/${ story.abbreviation }-${ sceneTemplateSuffixForStage(stage) }.md`;
+	const template = templatePath(
+		story.templateRoot,
+		`${ story.abbreviation }-${ sceneTemplateSuffixForStage(stage) }.md`
+	);
 	const manuscript = new Manuscript(app, {
 		affiliations: story.affiliations,
 		category: ['draft'],

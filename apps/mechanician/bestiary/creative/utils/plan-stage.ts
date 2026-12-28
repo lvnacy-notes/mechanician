@@ -35,13 +35,15 @@ export async function planStage(request: {
 	app: App;
 	storyNote: TFile;
 	result: ManuscriptModalResult;
+	templateFolder?: string;
 	schema: SchemaBlock | undefined;
 }): Promise<Change[]> {
 	const {
 		app,
 		result,
 		schema,
-		storyNote
+		storyNote,
+		templateFolder
 	} = request;
 	const folder: TFolder | null = storyNote.parent;
 	if (!folder) {
@@ -56,7 +58,8 @@ export async function planStage(request: {
 	const story = describeStory({
 		folder,
 		basename: storyNote.basename,
-		frontmatter
+		frontmatter,
+		templateFolder
 	});
 	const { stage } = result;
 	const category = toLinkList(frontmatter.category);
