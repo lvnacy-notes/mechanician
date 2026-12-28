@@ -3,6 +3,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import obs from 'eslint-plugin-obsidianmd';
+import breakLists from './break-lists.js';
 
 export default defineConfig([
 	...obs.configs.recommended,
@@ -10,10 +11,10 @@ export default defineConfig([
 		ignores: [
 			'.coverage/report/**',
 			'.obsidian/**',
-			'dist/**',
+			'**/dist/**',
 			'node_modules/**',
-			'*.map',
-			'main.js',
+			'**/*.map',
+			'**/main.js',
 		],
 	},
 	{
@@ -112,10 +113,9 @@ export default defineConfig([
 					'variables': true,
 				},
 			],
-
+			'@stylistic/comma-dangle': ['error', 'never'],
 			'@stylistic/indent': ['error', 'tab'],
 			'@stylistic/no-mixed-spaces-and-tabs': 'error',
-			'@stylistic/object-curly-spacing': ['error', 'always'],
 			'@stylistic/quotes': [
 				'error',
 				'single',
@@ -131,7 +131,7 @@ export default defineConfig([
 				'warn',
 				{
 					brands: [
-						'My Plugin',
+						'Mechanician',
 					],
 				},
 			],
@@ -150,9 +150,18 @@ export default defineConfig([
 		languageOptions: {
 			parserOptions: {
 				project: './tsconfig.json',
+				tsconfigRootDir: import.meta.dirname,
 			},
 		},
+		plugins: {
+			local: {
+				rules: {
+					'break-lists': breakLists
+				}
+			}
+		},
 		rules: {
+			'local/break-lists': 'error',
 			'@typescript-eslint/prefer-nullish-coalescing': 'error',
 			'@typescript-eslint/prefer-optional-chain': 'error',
 			'@typescript-eslint/no-unnecessary-type-assertion': 'error',
@@ -160,18 +169,25 @@ export default defineConfig([
 				'error',
 				{
 					singleLine: {
-						spacing: 'never',
 						maxItems: 2
 					},
 					multiLine: {
-						minItems: 3
+						minItems: 2
 					},
 					overrides: {
-						'{}': {
-							singleLine: {
-								spacing: 'always'
-							}
-						},
+						// Node types covered by local/break-lists.
+						ArrayExpression: 'off',
+						ArrayPattern: 'off',
+						ArrowFunctionExpression: 'off',
+						CallExpression: 'off',
+						FunctionDeclaration: 'off',
+						FunctionExpression: 'off',
+						ImportDeclaration: 'off',
+						NewExpression: 'off',
+						ObjectExpression: 'off',
+						ObjectPattern: 'off',
+						TSDeclareFunction: 'off',
+						TSFunctionType: 'off',
 						'TSInterfaceBody': {
 							multiLine: {
 								minItems: 0
@@ -179,17 +195,24 @@ export default defineConfig([
 						}
 					}
 				}
-			]
+			],
+			'@stylistic/max-len': ['error', {
+				'code': 100,
+				'comments': 80,
+				'ignoreStrings': true,
+				'ignoreTemplateLiterals': true,
+				'ignoreRegExpLiterals': true
+			}]
 		},
 	},
 	{
 		// Node-only tooling: build, version and CI scripts never run inside
 		// Obsidian's plugin process.
 		files: [
-			'esbuild.config.js',
-			'version-bump.js',
-			'vitest.config.js',
-			'eslint.config.js',
+			'**/esbuild.config.js',
+			'**/version-bump.js',
+			'**/vitest.config.js',
+			'**/eslint.config.js',
 			'.coverage/check-coverage-ratchet.js',
 		],
 		rules: {

@@ -1,5 +1,3 @@
-# Plugin Code Style Guide
-
 Rules for code in plugins built from this template. `eslint` covers what Obsidian requires of plugins; this guide covers the rest.
 
 ## Layout
@@ -49,8 +47,11 @@ Every function has JSDoc with a one-sentence description, `@param` for each para
 ## One class per file
 
 Hard rule: each file contains exactly one class. No exceptions.
+_Enforced by the linter_ 
 
 ## Ordering within a file
+
+In general, modules are organized as follows, from top to bottom: _@file_ banner, imports, private declared constants and variables, private types, private interfaces, class, functions. In detail:
 
 **Class files:**
 
@@ -66,7 +67,7 @@ Hard rule: each file contains exactly one class. No exceptions.
 3. `buildInvokeCommand`, at the top of the functions.
 4. Supporting functions below it, alphabetized.
 
-Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`.
+Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`. Per the [[Mechanician SPEC]], commands are registered through each module's `register.ts`, wired up via `runtime.ts`.
 
 **Plain utility modules** (no class, not a command file):
 
@@ -80,23 +81,31 @@ If a module grows large enough to warrant organization but not large enough to s
 
 ## Import order
 
-Blank line between groups.
-
 1. `obsidian`
-2. External modules, by importance: `react`, then `vitest`, then the rest.
-3. Same-directory modules, alphabetized.
-4. Other-directory modules, alphabetized.
-5. Settings.
-6. Utilities.
-7. Types.
+2. `@lvnacy/mechanician-pact`
+3. External modules, by importance: `react`, then `vitest`, then the rest.
+4. Same-directory modules, alphabetized.
+5. Other-directory modules, alphabetized.
+6. Settings.
+7. Utilities.
+8. Types.
 
 ## Types and interfaces
 
-If a type or interface is exported, it lives in `types.ts`. If `types.ts` becomes unwieldy, it becomes `types/` with members organized into modules by purpose and re-exported from a barrel, `index.ts`.
+If a type or interface is exported, it lives in `types.ts`. If `types.ts` becomes unwieldy, it becomes `types/` with members organized into modules by purpose and re-exported from a barrel, `index.ts`. No exceptions.
 
 ## List-breaking
 
 Any list of more than two items is broken up, one item per line. This applies to function signatures, function calls, arrays, objects, imports, exports, and any other enumerated list.
+
+_Enforced by the linter, with one caveat: leniency. The linter will allow two-item lists to share a line, or be broken up. This is by design:_
+
+1. Lists in imports are always broken up.
+2. Lines of code exceeding 100 characters where a list of two exists, the list is broken up.
+
+## Parameters
+
+Avoid positional arguments wherever possible. Pass an options object.
 
 ## Formatting
 

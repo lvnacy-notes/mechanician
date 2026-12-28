@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"inlineSourceMap": false,
+		"inlineSources": false,
+		"outDir": "../packages/pact/dist",
+		"rootDir": "../packages/pact"
+	},
+	"include": ["../packages/pact/**/*.ts"],
+	"exclude": ["../**/node_modules", "../**/dist"]
+}

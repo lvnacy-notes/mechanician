@@ -4,19 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "abc9a13924bc0742",
+        "id": "2f995e7d2c962cf4",
         "type": "tabs",
         "children": [
           {
-            "id": "8f35308890fa122f",
+            "id": "7cde082b0875afe7",
             "type": "leaf",
             "state": {
-              "type": "code-space-view",
+              "type": "markdown",
               "state": {
-                "file": "esbuild.config.js"
+                "file": "README.md",
+                "mode": "source",
+                "source": false
               },
               "icon": "lucide-file",
-              "title": "esbuild.config.js"
+              "title": "README"
             }
           }
         ],
@@ -63,6 +65,18 @@
               },
               "icon": "lucide-search",
               "title": "Search"
+            }
+          },
+          {
+            "id": "9500f3799ae3e92b",
+            "type": "leaf",
+            "state": {
+              "type": "VIEW_TYPE_LONGFORM_EXPLORER",
+              "state": {
+                "draftsSortDirection": "asc"
+              },
+              "icon": "lucide-ghost",
+              "title": "VIEW_TYPE_LONGFORM_EXPLORER"
             }
           }
         ]
@@ -180,14 +194,51 @@
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
-      "daily-notes:Open today's daily note": false,
-      "templates:Insert template": false,
       "command-palette:Open command palette": false,
       "bases:Create new base": false,
       "git-graph:Open Git graph": false,
-      "code-space:Open code space dashboard": false
+      "code-space:Open code space dashboard": false,
+      "templates:Insert template": false
     }
   },
-  "active": "8f35308890fa122f",
-  "lastOpenFiles": []
+  "active": "7cde082b0875afe7",
+  "lastOpenFiles": [
+    "apps/mechanician/dist/manifest.json",
+    "apps/mechanician/dist/main.js",
+    "apps/mechanician/dist/styles.css",
+    "temp.yaml",
+    "temp.js",
+    "versions.json",
+    "manifest.json",
+    "local-docs/Mechanician Prep.md",
+    "blah test/blah test.md",
+    "blah test/final/final.md",
+    "blah test/final",
+    "blah test/Untitled.md",
+    "blah test/blah-test-schema.md",
+    "blah test/ARCHIVE/ARCHIVE.md",
+    "blah test/ARCHIVE/CHANGELOG",
+    "blah test/ARCHIVE/DRAFTS",
+    "blah test/ARCHIVE",
+    "blah test/3rd-edit/3rd-edit.md",
+    "blah test/2nd-edit/2nd-edit.md",
+    "blah test/1st-edit/1st-edit.md",
+    "blah test/shitty-first-draft/shitty-first-draft.md",
+    "local-docs/temp.md",
+    "local-docs/Mechanician Handoff.md",
+    "local-docs/Stress Test Worksheet.md",
+    "local-docs/Mechanician Spec Worksheet.md",
+    "local-docs/Mechanician Spec Review.md",
+    "local-docs/Extending Mechanician.md",
+    "local-docs/codex/Works.js Specification.md",
+    "local-docs/codex/StoryArchive.js Specification.md",
+    "local-docs/codex/Story.js Specification.md",
+    "local-docs/codex/Scene.js Specification.md",
+    "local-docs/codex/Periodical.js Specification.md",
+    "local-docs/codex/Manuscript.js Specification.md",
+    "local-docs/codex/Library.js Specification.md",
+    "local-docs/codex/Library Accession Trigger Map.md",
+    "local-docs/codex/Image.js Specification.md",
+    "tabcandy/industrial-city.jpg"
+  ]
 }
