@@ -5,7 +5,7 @@ import {
 	it,
 	vi
 } from 'vitest';
-import { buildInvokeCommand } from '../bestiary/creative/command-create-scene';
+import { buildInvokeCommand } from '../bestiary/creative/create-scene';
 import { SceneModal } from '../bestiary/creative/assets/SceneModal';
 import { normalizeSettings } from '../settings/normalizeSettings';
 import { buildApp, fileOf } from './fakes';

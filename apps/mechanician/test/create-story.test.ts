@@ -6,7 +6,7 @@ import {
 	vi
 } from 'vitest';
 import { buildApp, fileOf } from './fakes';
-import { buildInvokeCommand } from '../bestiary/creative/command-create-story';
+import { buildInvokeCommand } from '../bestiary/creative/create-story';
 import { StoryModal } from '../bestiary/creative/assets/StoryModal';
 import { normalizeSettings } from '../settings/normalizeSettings';
 

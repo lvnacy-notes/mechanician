@@ -1,6 +1,6 @@
 /** @file Registers Core's commands with the plugin. */
 import type { Plugin } from 'obsidian';
-import { buildInvokeCommand } from './command-create-image';
+import { buildInvokeCommand } from './create-image';
 
 /**
  * Adds Core's commands to the plugin.
