@@ -124,7 +124,7 @@ module/							# core, creative, library, etc
 ├── assets/						# all object and modal classes
 ├── auxiliary/					# controls/ utils/ whatever;
 # helper modules are organized into their own directories as needed
-├── command-some-command.ts		# all command modules live at the root of the module directory
+├── create-some-class.ts		# all command modules live at the root of the module directory
 └── register.ts					# module command registration
 ```
 
@@ -136,12 +136,12 @@ The plugin is built from the curator's plugin template:
 - `tsc --noEmit` runs before every production build.
 - ESLint and Vitest (against `obsidian-test-mocks`) are configured.
 - The code meets the conditions for acceptance into the community plugin hub.
-- The template's `package.json`, `tsconfig.json`, `eslint.config.js`, `esbuild.config.js`, and `vitest.config.js` (the shared configs in `tooling/`) are used as-is, apart from the edits stated in §1.8 and §1.6.
+- The template's `package.json`, `tsconfig.json`, `eslint.config.js`, `esbuild.config.js`, and `vitest.config.js` (the shared configs in `tooling/`) are used as-is.
 
 ### 1.6 Strictness
 
 - Compiler strictness is a **floor**: the template's configuration is the minimum, and the code is held to more where that is reasonable to manage.
-- The strictness configuration (`tsconfig.json` and `eslint.config.js`) is not edited; the overlay extends it.
+- The strictness configuration (`tsconfig.json` and `eslint.config.js`) is not edited.
 
 ### 1.7 Dependencies
 
@@ -243,6 +243,7 @@ interface AccessionRule {
 - An orthodox rule's `id` is `<from>[.<through>]:<targetField>`, using the first field in `from`: `part-of:membership`, `collections.periodical:authors`. A patch that adds to `from` keeps the `id`.
 - `id` is required on every rule. A class's rule list holds each `id` once, and the engine rejects a list that repeats one. Errors name a rule by its `id`. **[Settled]**
 - `targetClass` is required on every rule. A rule that names no class pushes into any note it reaches.
+- The engine does not check `targetField` against the target's class. The rulebook's tests enforce this.
 
 ### 2.5 Package availability
 
@@ -317,6 +318,7 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 - Registration validates the class's static clauses (§2.2) with handwritten guards. A class that fails throws and does not register.
 - Registration claims a `class` value only for a class that declares its own `classValue`. A class that extends an orthodox class and keeps its parent's `class` value claims nothing and is still validated. A `class` value already claimed by another class throws.
 - Notes are found by frontmatter `class`, not by JavaScript class: an extender ships its own creation command—for example `pulpfiction-create-monograph`, which instantiates a `Pulp-Fiction-Monograph`—so subclass discovery is unnecessary in orthodox commands.
+- A heterodox class belongs to the module of its nearest orthodox parent; one extending `BaseClass` alone belongs to none. Its `class` value need not appear in [[Apparatus Module Taxonomy]], which governs orthodox classes.
 - At creation, the engine checks that the class' `fieldLayout()` contains every key of its orthodox parent's layout before the engine plans rules. The runtime supplies the registry with every orthodox class, and the parent is the nearest one on the class' prototype chain.
 
 ### 3.2 Functions
@@ -345,34 +347,28 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 
 ## 4. Accession rulebook
 
-The rulebook is an orthodox layer (§1.3) that holds named `AccessionRule` definitions. A class gets rules by inheriting a parent's through `super.accessionRules()`, by picking rules from the rulebook, or by both. Rules are data. The rulebook holds no execution code, and the engine alone plans and applies them (§3), so every class's pass keeps the plan-before-write order.
+The rulebook is an orthodox layer (§1.3) that owns every orthodox `AccessionRule` definition. No class defines its own. A class gets rules by picking them from the rulebook, by inheriting a parent's picks through `super.accessionRules()`, or by both. Rules are data. The rulebook holds no execution code, and the engine alone plans and applies them (§3), so every class's pass keeps the plan-before-write order.
 
 - Every orthodox class may import the rulebook, whatever its inheritance chain or module (§1.3).
 - The API serves the rulebook, so an extending class draws from it as an orthodox class does.
 - A rule list may mix inherited and picked rules.
+- The rulebook holds the Library rules (§4.1) and the Entity rules (§4.2). Their tables name the class that picks each rule. Every id is unique across the rulebook.
+- No member removes an inherited rule.
 
 | Member | Kind | Purpose                                                                                                                                                      | Rationale |
 | --- | --- | --- | --- |
 | `pickRules(ids)` | function | Returns the rulebook's rules named by `ids`. Throws when an id is not in the rulebook.                                                                       | A leaf takes the rules that apply to it and no others. |
-| `patchRule(rules, { id, patch })` | function | Returns a new list in which the rule named `id` takes the fields `patch(rule)` returns. The rule keeps its `id`. Throws when no rule in `rules` has that id. | `patch` is a function of the existing rule so a subclass can add to a parent's list without restating it. `Interview` appends `interviewer` and `interviewee` to the `from` of the two `Works` rules that read author fields (§5.2). |
+| `patchRule(rules, { id, patch })` | function | Returns a new list in which the rule named `id` takes the fields `patch(rule)` returns. The rule keeps its `id`. Throws when no rule in `rules` has that id. | `patch` is a function of the existing rule so a subclass can add to a parent's list without restating it. `Interview` appends `interviewer` and `interviewee` to the `from` of the two `Works` rules that read author fields (§4.1). |
 
-**Rationale for picking.** Inheritance gives every subclass every rule of its parent. `Works` fits that, because every Library leaf takes every `Works` rule. The Entity rules (§5.3) do not: `part-of` to `membership` applies to all three `Constituent` leaves, `founder` to `founded` applies to two of them, and each remaining rule belongs to one leaf. A leaf picks the rules it needs.
+**Rationale for picking.** Inheritance gives every subclass every rule of its parent. `Works` picks its rules once, because every Library leaf takes all of them. The Entity rules (§4.2) do not: `part-of` to `membership` applies to all three `Constituent` leaves, `founder` to `founded` applies to two of them, and each remaining rule belongs to one leaf. A leaf picks the rules it needs.
 
 **Rationale for a shared layer.** Core, Creative, and Library classes sit on different inheritance chains and need the same rule definitions. A rulebook inside one chain could be imported only by that chain (§1.3), and each module would restate the Entity rules.
 
-## 5. Bestiary
-
-### 5.1 Orthodox classes
-
-- An orthodox class is any class that ships inside Mechanician: the shared bases (`BaseClass`, `BaseModal`), intermediates such as `Works`, and leaves such as `Scene` and `Monograph`. External code built on the pact is not part of the bestiary.
-- Orthodox classes implement the pact and extend `BaseClass`. The class vocabulary by module is in [[Apparatus Module Taxonomy]]; the classes the API serves are in §8.
-- `BaseClass` returns an empty rule list by default. Its `create()` runs the engine's pass (§3.3). An override of `postCreate()` has no part in the pushes.
-
-### 5.2 Library rules
+### 4.1 Library rules
 
 All rules are strict and have `cardinality: 'many'`. The last column maps each rule to [[Library Accession Trigger Map]] §3.
 
-| Declared on | `from` | `through` | `targetField` | `targetClass` | `values` | Map row |
+| Picked by | `from` | `through` | `targetField` | `targetClass` | `values` | Map row |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Collection` | `periodical` | — | `collections` | `periodical` | `self` | 1 |
 | `Works` | `authors`, `editors`, `translators` | — | `works` | `author` | `self` | 2 |
@@ -383,11 +379,11 @@ All rules are strict and have `cardinality: 'many'`. The last column maps each r
 
 - `Interview` extends the `from` list of the two `Works` rules that read author fields (map rows 2 and 3) with `interviewer` and `interviewee`.
 
-### 5.3 Entity rules
+### 4.2 Entity rules
 
-Declared with `Entity`, in Core. Rules have `cardinality: 'many'` except the ownership claim below. Strictness follows [[Entity.js Specification]] §5. The last column maps each rule to that section's rows.
+Built with `Entity`, in Core. Rules have `cardinality: 'many'` except the ownership claim below. Strictness follows [[Entity.js Specification]] §5. The last column maps each rule to that section's rows.
 
-| Declared on | `from` | `targetField` | `targetClass` | `values` | `strict` | Entity row |
+| Picked by | `from` | `targetField` | `targetClass` | `values` | `strict` | Entity row |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Person`, `Organization`, `Belief-System` | `part-of` | `membership` | `organization`, `belief-system` | `self` | true | 1 |
 | `Person` | `allies` | `allies` | `person` | `self` | false | 2 |
@@ -399,15 +395,23 @@ Declared with `Entity`, in Core. Rules have `cardinality: 'many'` except the own
 
 The ownership claim transfers an `Artifact` to a newly created owner.
 
-| Declared on | `from` | `targetField` | `targetClass` | `values` | `strict` | `cardinality` | `onConflict` |
+| Picked by | `from` | `targetField` | `targetClass` | `values` | `strict` | `cardinality` | `onConflict` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `Person`, `Organization` | `possessions` | `possessor` | `artifact` | `self` | false | `one` | `releaseFrom: 'possessions'`, `recordIn: 'former-possessors'` **[Settled]** |
 
 `Artifact` carries `possessor` as a single link and `former-possessors` as a list. The `Person` and `Organization` modals collect `possessions`. **[Settled]**
 
-### 5.4 Other modules
+### 4.3 Other modules
 
 This document specifies no Accession rules for Creative or Publication.
+
+## 5. Bestiary
+
+### 5.1 Orthodox classes
+
+- An orthodox class is any class that ships inside Mechanician: the shared bases (`BaseClass`, `BaseModal`), intermediates such as `Works`, and leaves such as `Scene` and `Monograph`. External code built on the pact is not part of the bestiary.
+- Orthodox classes implement the pact and extend `BaseClass`. The class vocabulary by module is in [[Apparatus Module Taxonomy]]; the classes the API serves are in §8.
+- `BaseClass` returns an empty rule list by default. Its `create()` runs the engine's pass (§3.3). An override of `postCreate()` has no part in the pushes.
 
 ## 6. Modules
 
@@ -432,9 +436,9 @@ This document specifies no Accession rules for Creative or Publication.
 
 ### 6.3 Commands by release
 
-**First-release commands:** `command-create-image`, `command-create-story`, `command-create-scene`, `command-create-manuscript`, and `command-create-scene-templates` (§9.1).
+**First-release commands:** `core-create-image`, `creative-create-story`, `creative-create-scene`, `creative-create-manuscript`, and `creative-create-scene-templates` (§9.1).
 
-**Second-release commands:** `command-create-person`, `command-create-organization`, `command-create-belief-system`, `command-create-place`, `command-create-artifact`, `command-create-event`, and `command-create-timeline` (§9.1).
+**Second-release commands:** `core-create-person`, `core-create-organization`, `core-create-belief-system`, `core-create-place`, `core-create-artifact`, `core-create-event`, and `core-create-timeline` (§9).
 
 ### 6.4 Settings
 
@@ -452,9 +456,9 @@ One settings tab with a toggle per module, plus the settings named in §7.6 and 
 
 | Command kind | Visible when | Examples |
 | --- | --- | --- |
-| Operational | The active file is inside a container of the matching type. | `command-create-article`, `command-create-manuscript`, `command-create-scene-templates` |
-| Scaffold | For `command-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `command-create-library`, `command-create-story` |
-| Container-free | Always. | `command-create-image`, `command-create-person`, `command-create-scene` |
+| Operational | The active file is inside a container of the matching type. | `library-create-article`, `creative-create-manuscript`, `creative-create-scene-templates` |
+| Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
+| Container-free | Always. | `core-create-image`, `core-create-person`, `creative-create-scene` |
 
 - `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else. Inside a manuscript folder, the form starts with that manuscript's stage, status, and tags.
 - Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` is hidden and `library-create-library` is still visible. Inside a library nested in a story nested in a library, `creative-create-story` is visible, because the nearest container is a library.
@@ -576,6 +580,8 @@ interface SchemaBlock {
 | `note-list` | `buildNoteListSetting` | `string[]` | `expectedClass` optional |
 | `toggle` | `buildToggleSetting` | `boolean` | none |
 
+`ControlName` is this closed list, written in the Pact. A builder becomes a schema control only by being added to it.
+
 ### 7.2 Schema note template
 
 The scaffolded `*-schema.md` carries instructions outside its blocks covering:
@@ -638,11 +644,12 @@ A container schema note is created with its container, so it cannot be edited be
 
 A vault-level schema adds fields to notes across the whole vault, including the notes a scaffold writes. It provides blocks for every module.
 
-- **Bundle and location.** The vault-level schema note ships in the `Apparatus Docs/` bundle (§6.5). When the plugin is enabled, the bundle is copied into `ARCHIVE/` at the vault root. The curator can name the note and place it anywhere, and tells the plugin where it is through a file-suggest setting.
+- **Location.** The plugin writes the vault-level schema note to the vault root when it is enabled. The curator can rename or move the note, and tells the plugin where it is through a file-suggest setting.
 - **What it reaches.** It can provide properties for any class of any module. For the classes a scaffold writes (for Creative, `story`, `manuscript`, and the archive note), and for a note created outside a container, it is the only schema that can reach them. For a class created afterward inside a container (`scene`), both schemas can define blocks, and the merge rules below apply.
 - **Scaffold copies.** A container scaffold copies the vault-level schema's properties for its module's classes into the new container schema note.
-- **No overwrite.** The vault-level schema note is copied only when absent and is never overwritten.
-- **`vault-schema-update.md`.** The plugin writes this note into `Apparatus Docs/` when a plugin update changes any class's layout. It holds the current layouts in schema-block form, so the curator can compare them with the vault-level schema and apply changes by hand.
+- **No overwrite.** The vault-level schema note is written only when absent and is never overwritten.
+- **`vault-schema-update.md`.** The plugin writes this note beside the vault-level schema note when a plugin update changes any class's layout. It holds the current layouts in schema-block form, so the curator can compare them with the vault-level schema and apply changes by hand.
+- **Moving the notes.** The two notes move together. The description under the setting says so.
 
 **Merge.** The vault-level and container schemas merge whenever a schema loads, so a property added to the vault-level schema after a scaffold still reaches existing containers.
 
@@ -668,6 +675,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 | `core` | `BaseClass`, `BaseModal`, `Archive`, `Image`, `ImageModal`, the controls, the frontmatter helpers, the resolvers, and `reportError` |
 | `engine` | `createNote` and `runAccession` |
 | `registry` | `register`, `has`, and `list` |
+| `rulebook` | `pickRules`, `patchRule`, and the rulebook's rules |
 | `containers` | The gate resolver |
 | `schema` | Schema loading and merging (§7.1, §7.6) |
 | `layout` | The field layout types and ordering (§7.4) |
@@ -679,7 +687,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 - `static classValue`, `static categoryOptions()`, `static fieldLayout()`, and `static resolveFolder()`.
 - A per-key value hook, `fieldValue(key)`, which the engine calls for each key in the layout (§7.4). A subclass overrides `fieldLayout()` to add keys and `fieldValue(key)` to supply their values, calling `super` for the rest.
 - `getBody()` and the section hooks beneath it, and `postCreate()`.
-- A custom modal extends `BaseModal` and calls its builders. There is no separate modal package: the Pact declares `BaseModalInstance`. Each field builder takes the container element and one options object, so an option can be added without breaking a custom modal.
+- A custom modal extends `BaseModal`, calls its builders, and ends with `buildSubmitButton`, which gives it the awaited submit (§10). Its field order is its author's; written frontmatter follows `fieldLayout()`. There is no separate modal package: the Pact declares `BaseModalInstance`. Each field builder takes the container element and one options object, so an option can be added without breaking a custom modal.
 - A subclass keeps its parent's `classValue`, so schema blocks and Dataview queries that key off `class` continue to apply. A monograph is a monograph in any library, and the library tag provides the differentiation.
 - A script that instantiates a class loads the schema first, through `api.v1.schema`, and passes the resolved schema in the options, as the plugin's own commands do.
 
@@ -687,9 +695,9 @@ Generated `Story` and `StoryArchive` bodies call `api.v1.creative.getStoryStages
 
 ## 9. Commands
 
-- Command ids follow the `command-create-<class>` naming convention.
+- Command ids follow `<module>-create-<class>`. Each command lives in `create-<class>.ts` at the root of its module's directory.
 - Each command is a thin entrypoint: gate, open modal, resolve folder, instantiate, `create()`, open the file.
-- Visibility logic lives in each command's `checkCallback`, using the gate resolver in §6.6.
+- Visibility logic lives in each command's `checkCallback`, using the gate resolver in §6.5.
 - Any module's `register(plugin)` can add commands from the module's own folder; no central command directory exists.
 
 ### 9.1 Scene template command
@@ -712,6 +720,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 | Member | Kind | Purpose | Rationale |
 | --- | --- | --- | --- |
 | `reportError(context, error)` | function | Called by each error boundary. Calls `console.error('Mechanician: <context>', error)` and shows one `Notice` prefixed `Mechanician:`. | The prefix and the exactly-once rule live in one place. |
+| `reportNotice(message, detail?)` | function | Shows one `Notice` prefixed `Mechanician:` for a non-fatal condition, and calls `console.warn` when `detail` is given. | — |
 
 - Errors thrown by class, modal, control, and helper code carry messages written for the user, because the Notice shows them.
 - Non-fatal conditions (a schema conflict, §7.6) show a Notice, with `console.warn` when the detail helps.
@@ -725,7 +734,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
-| 2026-12-28 | Reorganized the document by subject and renumbered its sections; earlier entries use the previous numbers. Removed open items, porting notes, and progress notes. Made options objects a preference over positional arguments (§2.7), and changed the signatures of `findIdentityAffiliation` (§2.2) and `patchRule` (§4). Started the API compatibility rules at the Library release (§8). Defined the category field (§2.2) and the orthodox rule id convention (§2.4). Added the Core `Entity` commands (§6.3, §6.6) and made the vault-level schema cover every module (§7.6). Added `createNote` (§3.2) and `schema` and `schemaFields` (§2.3). |
+| 2026-12-28 | Reorganized the document by subject and renumbered its sections; earlier entries use the previous numbers. Removed open items, porting notes, and progress notes. Made options objects a preference over positional arguments (§2.7), and changed the signatures of `findIdentityAffiliation` (§2.2) and `patchRule` (§4). Gave the rulebook ownership of every Accession rule and moved the rule tables into it (§4). Added `reportNotice` (§10), the `rulebook` namespace (§8), heterodox class modules (§3.1), custom modal and `ControlName` rules (§7.1, §8), and the unchecked `targetField` (§2.4). Started the API compatibility rules at the Library release (§8). Defined the category field (§2.2) and the orthodox rule id convention (§2.4). Added the Core `Entity` commands (§6.3, §6.6) and made the vault-level schema cover every module (§7.6). Added `createNote` (§3.2) and `schema` and `schemaFields` (§2.3). Placed the vault-level schema note at the vault root with `vault-schema-update.md` beside it (§7.6), separated command ids from command filenames (§1.4, §9), and fixed stale section references. |
 | 2026-12-27 | Added the scene-template-folder setting and setting descriptions (§7.10.1). |
 | 2026-12-26 | Made the story commands rebuildable (§7.4): repair, stage limits, renaming `final`, and no serial conversion. |
 | 2026-12-26 | Made `creative-create-scene` container-free. Added `creative-create-manuscript`. Generated notes read stages through `getStoryStages`, and lineage tables follow the story's stages. |
