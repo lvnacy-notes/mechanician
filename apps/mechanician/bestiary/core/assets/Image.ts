@@ -1,6 +1,7 @@
 /** @file Apparatus-level metadata wrapper around an image file. */
 import type { App } from 'obsidian';
 import type {
+	CategoryGroup,
 	FieldLayoutEntry,
 	FrontmatterValue,
 	ImageInstance,
@@ -36,20 +37,22 @@ export class Image extends BaseClass implements ImageInstance {
 	}
 
 	/**
-	 * Returns the class's category strings.
-	 * @returns The category strings.
+	 * Returns the class's category vocabulary.
+	 * @returns One group of stackable values.
 	 */
-	static override categoryOptions(): string[] {
-		return [
-			'artwork',
-			'cover',
-			'diagram',
-			'illustration',
-			'map',
-			'photograph',
-			'portrait',
-			'screenshot'
-		];
+	static override categoryOptions(): CategoryGroup[] {
+		return [{
+			values: [
+				'artwork',
+				'cover',
+				'diagram',
+				'illustration',
+				'map',
+				'photograph',
+				'portrait',
+				'screenshot'
+			]
+		}];
 	}
 
 	/**

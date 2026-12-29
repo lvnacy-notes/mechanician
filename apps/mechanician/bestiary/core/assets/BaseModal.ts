@@ -3,6 +3,7 @@
  * object.
  */
 import {
+	ExtraButtonComponent,
 	Modal,
 	Notice,
 	Setting,
@@ -13,6 +14,7 @@ import type {
 	BaseModalOptions,
 	BaseModalResult,
 	CategoryFieldOptions,
+	CategoryGroup,
 	ChoiceFieldOptions,
 	DropdownFieldOptions,
 	KeysOfType,
@@ -26,9 +28,13 @@ import type {
 	ToggleFieldOptions
 } from '@lvnacy/mechanician-pact';
 import {
+	addCategoryValues,
+	CategorySuggest,
 	FileSuggest,
 	FolderSuggest,
 	NoteSuggest,
+	offeredCategoryValues,
+	removeCategoryValue,
 	ValueSuggest
 } from '../controls';
 import { reportError, wasNoteCreated } from '../../../engine';
@@ -56,27 +62,36 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	}
 
 	/**
-	 * Renders the Category field from the class's category vocabulary, falling
-	 * back to a comma-separated list with value suggestions when it declares
-	 * none.
+	 * Renders the Category field. A closed vocabulary renders one selector that
+	 * offers listed values only; a class that declares none renders a
+	 * comma-separated list with value suggestions; an empty vocabulary
+	 * renders
+	 * nothing.
 	 * @param containerEl The element the field renders into.
-	 * @param field The class that declares the vocabulary.
+	 * @param field The class that declares the vocabulary, the values added to
+	 * it, and the class filter of an open vocabulary's suggestions.
 	 */
 	buildCategorySetting(containerEl: HTMLElement, field: CategoryFieldOptions): void {
-		const { objectClass } = field;
-		const options = objectClass.categoryOptions();
-		if (options && options.length > 0) {
-			this.buildMultiSelectSetting(containerEl, {
-				label: 'Category',
-				options,
-				resultKey: this.sharedKey('category')
-			});
-		} else {
+		const {
+			objectClass,
+			additions = [],
+			expectedClass
+		} = field;
+		const groups = objectClass.categoryOptions();
+
+		if (groups === null) {
 			this.buildListSuggestSetting(containerEl, {
+				expectedClass,
 				frontmatterKey: 'category',
 				label: 'Category',
 				resultKey: this.sharedKey('category')
 			});
+			return;
+		}
+
+		const vocabulary = addCategoryValues(groups, additions);
+		if (vocabulary.length > 0) {
+			this.buildCategorySelector(containerEl, vocabulary);
 		}
 	}
 
@@ -223,7 +238,8 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	/**
 	 * Renders a comma-separated input that stores trimmed, non-empty entries.
 	 * @param containerEl The element the field renders into.
-	 * @param field The label, result key, placeholder, comma-separated initial
+	 * @param field The label, result key, placeholder, comma-separated
+	 * initial
 	 * value, and valid entries. Other entries are stored, with a Notice.
 	 */
 	buildListSetting(
@@ -275,6 +291,7 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	): void {
 		const {
 			label,
+			expectedClass,
 			defaultValue = '',
 			frontmatterKey,
 			placeholder = '',
@@ -298,12 +315,13 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 						store(parseList(value));
 					});
 
-				const suggest = new ValueSuggest(
-					this.app,
-					text.inputEl,
+				const suggest = new ValueSuggest({
+					app: this.app,
+					inputEl: text.inputEl,
 					frontmatterKey,
-					{ mode: 'list' }
-				);
+					expectedClass,
+					mode: 'list'
+				});
 				suggest.onSelectCb = (fullValue) => {
 					store(parseList(fullValue));
 				};
@@ -591,12 +609,12 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 					store(value);
 				});
 
-				const suggest = new ValueSuggest(
-					this.app,
-					text.inputEl,
+				const suggest = new ValueSuggest({
+					app: this.app,
+					inputEl: text.inputEl,
 					frontmatterKey,
-					{ mode: 'single' }
-				);
+					mode: 'single'
+				});
 				suggest.onSelectCb = (value) => {
 					store(value);
 				};
@@ -733,6 +751,56 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 		const created: string[] = [];
 		this.result[resultKey] = created as TResult[KeysOfType<TResult, string[]>];
 		return created;
+	}
+
+	/**
+	 * Renders a search input over a closed vocabulary, followed by one
+	 * removable
+	 * row for each chosen value.
+	 * @param containerEl The element the field renders into.
+	 * @param vocabulary The category groups.
+	 */
+	private buildCategorySelector(containerEl: HTMLElement, vocabulary: CategoryGroup[]): void {
+		const resultKey = this.sharedKey('category');
+		const store = (value: string[]): void => {
+			this.result[resultKey] = value as TResult[KeysOfType<TResult, string[]>];
+		};
+		const setting = new Setting(containerEl).setName('Category');
+		const chosenEl = containerEl.createDiv({ cls: 'mechanician-chips' });
+		const renderChosen = (): void => {
+			chosenEl.empty();
+			for (const value of this.listAt(resultKey)) {
+				const chipEl = chosenEl.createDiv({ cls: 'mechanician-chip' });
+				chipEl.createSpan({ text: value });
+				new ExtraButtonComponent(chipEl)
+					.setIcon('x')
+					.setTooltip(`Remove ${ value }`)
+					.onClick(() => {
+						store(removeCategoryValue(
+							vocabulary,
+							this.listAt(resultKey),
+							value
+						));
+						renderChosen();
+					});
+			}
+		};
+
+		setting
+			.addText((text) => {
+				text.setPlaceholder('Search values');
+
+				const suggest = new CategorySuggest(
+					this.app,
+					text.inputEl,
+					() => offeredCategoryValues(vocabulary, this.listAt(resultKey))
+				);
+				suggest.onSelectCb = (value) => {
+					store([...this.listAt(resultKey), value]);
+					renderChosen();
+				};
+			});
+		renderChosen();
 	}
 
 	/**

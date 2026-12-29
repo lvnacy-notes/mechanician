@@ -3,6 +3,7 @@
  * that collects an object's creation inputs.
  */
 import type { App, Modal } from 'obsidian';
+import type { CategoryGroup } from './category';
 import type { BaseOptions } from './options';
 import type { SchemaBlock } from './schema';
 
@@ -165,7 +166,11 @@ export interface BaseModalOptions<TResult extends BaseModalResult> {
 /** The options of the Category field. */
 export interface CategoryFieldOptions {
 	/** The class that declares the vocabulary. */
-	objectClass: { categoryOptions(): string[] | null };
+	objectClass: { categoryOptions(): CategoryGroup[] | null };
+	/** Values added to the class's closed vocabulary. */
+	additions?: string[];
+	/** Values of `class` whose notes an open vocabulary draws from. */
+	expectedClass?: string[];
 }
 
 /** The options of a field that offers fixed values. */
@@ -200,6 +205,8 @@ export interface ListFieldOptions<TKey extends string = string> extends TextFiel
 /** The options of a comma-separated field with suggestions. */
 export interface ListSuggestFieldOptions<TKey extends string = string>
 	extends TextSuggestFieldOptions<TKey> {
+	/** Values of `class` whose notes the suggestions come from. */
+	expectedClass?: string[];
 	/** The comma-separated initial value. */
 	defaultValue?: string;
 }

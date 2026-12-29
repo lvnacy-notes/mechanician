@@ -1,7 +1,12 @@
 /**
  * @file Tests what the modal does with a submission that succeeds or fails.
  */
-import { App, ButtonComponent } from 'obsidian-test-mocks/obsidian';
+import {
+	AbstractInputSuggest,
+	App,
+	ButtonComponent,
+	ExtraButtonComponent
+} from 'obsidian-test-mocks/obsidian';
 import {
 	afterEach,
 	describe,
@@ -10,6 +15,7 @@ import {
 	vi
 } from 'vitest';
 import { BaseModal, baseModalResult } from './BaseModal';
+import { CategorySuggest } from '../controls';
 import { markNoteCreated } from '../../../engine';
 
 /**
@@ -58,5 +64,48 @@ describe('BaseModal.buildSubmitButton', () => {
 		const { close } = await submit(() => Promise.reject(markNoteCreated(new Error('push failed'))));
 
 		expect(close).toHaveBeenCalledOnce();
+	});
+});
+
+describe('BaseModal.buildCategorySetting', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('adds chosen values and removes dependents with their parent', () => {
+		const result = baseModalResult();
+		const modal = new BaseModal(
+			App.createConfigured__().asOriginalType__(),
+			{ onSubmit: () => Promise.resolve(), result }
+		);
+		const created = vi.spyOn(AbstractInputSuggest.prototype, 'constructor2__');
+		const onClick = vi.spyOn(ExtraButtonComponent.prototype, 'onClick');
+
+		modal.buildCategorySetting(modal.contentEl, {
+			objectClass: {
+				categoryOptions: () => [
+					{ pickOne: true, values: ['religious'] },
+					{ requires: 'religious', values: ['cult'] }
+				]
+			}
+		});
+		const suggest = created.mock.contexts[0] as CategorySuggest;
+		suggest.selectSuggestion('religious');
+		suggest.selectSuggestion('cult');
+		expect(result.category).toEqual(['religious', 'cult']);
+
+		onClick.mock.calls[onClick.mock.calls.length - 2]?.[0]();
+		expect(result.category).toEqual([]);
+	});
+
+	it('renders nothing for an empty vocabulary', () => {
+		const modal = new BaseModal(
+			App.createConfigured__().asOriginalType__(),
+			{ onSubmit: () => Promise.resolve(), result: baseModalResult() }
+		);
+
+		modal.buildCategorySetting(modal.contentEl, { objectClass: { categoryOptions: () => [] } });
+
+		expect(modal.contentEl.querySelector('input')).toBeNull();
 	});
 });

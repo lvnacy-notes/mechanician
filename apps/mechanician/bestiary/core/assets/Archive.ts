@@ -1,5 +1,6 @@
 /** @file The base class of a module's archive notes. */
 import type { App } from 'obsidian';
+import type { CategoryGroup } from '@lvnacy/mechanician-pact';
 import type {
 	ArchiveCheck,
 	ArchiveInstance,
@@ -29,16 +30,18 @@ export class Archive extends BaseClass implements ArchiveInstance {
 	}
 
 	/**
-	 * Returns the class's category strings.
-	 * @returns The category strings.
+	 * Returns the class's category vocabulary.
+	 * @returns One group of stackable values.
 	 */
-	static override categoryOptions(): string[] {
-		return [
-			'specification',
-			'overview',
-			'documentation',
-			'changelog'
-		];
+	static override categoryOptions(): CategoryGroup[] {
+		return [{
+			values: [
+				'specification',
+				'overview',
+				'documentation',
+				'changelog'
+			]
+		}];
 	}
 
 	/**

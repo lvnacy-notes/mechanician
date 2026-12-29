@@ -64,9 +64,9 @@ export class SceneModal extends BaseModal<SceneModalResult> {
 		contentEl.createEl('h2', { text: 'New scene' });
 
 		this.buildTextSetting(contentEl, { label: 'Filename', resultKey: 'filename' });
-		const added = this.schema?.category ?? [];
 		this.buildCategorySetting(contentEl, {
-			objectClass: { categoryOptions: () => Scene.categoryOptions()?.concat(added) ?? null }
+			additions: this.schema?.category,
+			objectClass: Scene
 		});
 		this.buildListSuggestSetting(contentEl, {
 			frontmatterKey: 'affiliations',

@@ -3,6 +3,7 @@ export type * from './accession';
 export type * from './api';
 export type * from './base-class';
 export type * from './base-modal';
+export type * from './category';
 export type * from './class';
 export type * from './containers';
 export type * from './core';

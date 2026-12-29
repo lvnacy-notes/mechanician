@@ -7,6 +7,7 @@ export * from './core/assets/BaseClass';
 export * from './core/assets/BaseModal';
 export * from './core/assets/Image';
 export * from './core/assets/ImageModal';
+export * from './core/controls/CategorySuggest';
 export * from './core/controls/FileSuggest';
 export * from './core/controls/FolderSuggest';
 export * from './core/controls/NoteSuggest';

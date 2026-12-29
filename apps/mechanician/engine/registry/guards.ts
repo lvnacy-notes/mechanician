@@ -13,8 +13,9 @@ import type { CreatableClass } from '../../types';
 /**
  * Throws a descriptive error unless the value satisfies the static side of the
  * class contract: a non-empty `classValue`, a `categoryOptions()` returning
- * `null` or a list of strings, a valid `fieldLayout()`, a `resolveFolder()`,
- * and, when present, an `accessionRules()` returning valid rules.
+ * `null` or a list of category groups, a valid `fieldLayout()`, a
+ * `resolveFolder()`, and, when present, an `accessionRules()`
+ * returning valid rules.
  * @param value The value.
  */
 export function assertClassStatic(value: unknown): asserts value is ClassStatic {
@@ -39,8 +40,8 @@ export function assertClassStatic(value: unknown): asserts value is ClassStatic 
 		value,
 		[]
 	);
-	if (categories !== null && !isStringList(categories)) {
-		throw new Error(`${ owner }: categoryOptions() must return null or a list of strings.`);
+	if (categories !== null && !(Array.isArray(categories) && categories.every(isCategoryGroup))) {
+		throw new Error(`${ owner }: categoryOptions() must return null or a list of groups.`);
 	}
 
 	if (typeof member(value, 'fieldLayout') !== 'function') {
@@ -71,4 +72,24 @@ export function assertClassStatic(value: unknown): asserts value is ClassStatic 
 		keys,
 		owner
 	);
+}
+
+/**
+ * Tells whether a value is a well-formed category group.
+ * @param value The value.
+ * @returns Whether it is a group.
+ */
+function isCategoryGroup(value: unknown): boolean {
+	if (typeof value !== 'object' || value === null) {
+		return false;
+	}
+	const {
+		values,
+		pickOne,
+		requires
+	} = value as Record<string, unknown>;
+
+	return isStringList(values)
+		&& (pickOne === undefined || typeof pickOne === 'boolean')
+		&& (requires === undefined || typeof requires === 'string');
 }

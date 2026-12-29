@@ -22,6 +22,13 @@ export type ArchiveConstructor = (new (
 	options: ArchiveOptions
 ) => ArchiveInstance) & BaseClassStatic;
 
+/** The constructor of `CategorySuggest`. */
+export type CategorySuggestConstructor = new (
+	app: App,
+	inputEl: HTMLInputElement,
+	offered: () => string[]
+) => SuggestInstance<string>;
+
 /** The constructor of `FileSuggest`. */
 export type FileSuggestConstructor = new (
 	app: App,
@@ -57,12 +64,8 @@ export type NoteSuggestConstructor = new (
 ) => SuggestInstance<TFile>;
 
 /** The constructor of `ValueSuggest`. */
-export type ValueSuggestConstructor = new (
-	app: App,
-	inputEl: HTMLInputElement,
-	frontmatterKey: string,
-	options?: ValueSuggestOptions
-) => SuggestInstance<string>;
+export type ValueSuggestConstructor =
+	new (options: ValueSuggestOptions) => SuggestInstance<string>;
 
 /******************************************************************************
  * Interfaces
@@ -103,8 +106,11 @@ export interface SuggestInstance<T> extends AbstractInputSuggest<T> {
 
 /** The options a value suggest control accepts. */
 export interface ValueSuggestOptions {
+	app: App;
 	/** Accepted frontmatter `class` values. */
 	expectedClass?: string[];
+	frontmatterKey: string;
+	inputEl: HTMLInputElement;
 	/**
 	 * `single` completes the whole field;
 	 * `list` completes the fragment after the last comma.

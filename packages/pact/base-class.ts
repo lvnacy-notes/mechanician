@@ -4,6 +4,7 @@
  */
 import type { App, TFile } from 'obsidian';
 import type { AccessionRule } from './accession';
+import type { CategoryGroup } from './category';
 import type { ClassInstance } from './class';
 import type { FrontmatterValue } from './frontmatter';
 import type { FieldLayoutEntry } from './layout';
@@ -48,19 +49,20 @@ export interface BaseClassStatic {
 	classValue: string;
 	/** Returns the class's Accession rules. */
 	accessionRules(): AccessionRule[];
-	/** Returns the class's category strings, or `null`. */
-	categoryOptions(): string[] | null;
+	/** Returns the class's category groups, or `null`. */
+	categoryOptions(): CategoryGroup[] | null;
 	/** Returns the frontmatter order. */
 	fieldLayout(): FieldLayoutEntry[];
 	/**
 	 * Returns the first of a note's `affiliations` that starts with one of the
 	 * prefixes, or `undefined`.
 	 */
-	findIdentityAffiliation(
-		app: App,
-		file: TFile,
-		prefixes: string[]
-	): string | undefined;
+	findIdentityAffiliation(app: App, options: AffiliationsPrefix): string | undefined;
 	/** Returns the destination folder path. */
 	resolveFolder(app: App): Promise<string>;
+}
+
+export interface AffiliationsPrefix {
+	file: TFile;
+	prefixes: string[];
 }

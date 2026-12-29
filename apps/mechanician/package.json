@@ -10,8 +10,7 @@
 	"scripts": {
 		"dev": "node ../../tooling/esbuild.config.js",
 		"build": "node ../../tooling/esbuild.config.js production",
-		"lint": "eslint --config ../../tooling/eslint.config.js .",
-		"version": "node version-bump.js && git add manifest.json versions.json ../../manifest.json ../../versions.json"
+		"lint": "eslint --config ../../tooling/eslint.config.js ."
 	},
 	"keywords": [
 		"obsidian",

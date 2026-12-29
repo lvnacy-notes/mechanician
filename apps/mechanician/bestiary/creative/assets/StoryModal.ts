@@ -6,15 +6,6 @@ import { BaseModal, baseModalResult } from '../../core/assets/BaseModal';
 import { layoutNamesOf } from '../../../engine';
 import { EDITORIAL_STATUS_VALUES } from '../../../types';
 
-/** The length/form values of a story. */
-const STORY_CATEGORY_OPTIONS = [
-	'short-story',
-	'novelette',
-	'novella',
-	'novel',
-	'serial'
-];
-
 /** The selectable story statuses. */
 const STORY_STATUS_OPTIONS = [
 	'backlog',
@@ -48,10 +39,9 @@ export class StoryModal extends BaseModal<StoryModalResult> {
 		contentEl.createEl('h2', { text: 'New story' });
 
 		this.buildTextSetting(contentEl, { label: 'Title abbreviation', resultKey: 'titleAbbv' });
-		this.buildDropdownArraySetting(contentEl, {
-			label: 'Category (length/form)',
-			options: STORY_CATEGORY_OPTIONS,
-			resultKey: 'category'
+		this.buildCategorySetting(contentEl, {
+			additions: this.schema?.category,
+			objectClass: Story
 		});
 		this.buildListSuggestSetting(contentEl, {
 			frontmatterKey: 'affiliations',

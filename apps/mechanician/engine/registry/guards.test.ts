@@ -10,7 +10,7 @@ import { buildClass, buildRule } from '../../test/fakes';
 describe('assertClassStatic', () => {
 	it.each([
 		['the whole contract', {}],
-		['a category list', { categoryOptions: () => ['a'] }],
+		['a category list', { categoryOptions: () => [{ values: ['a'] }] }],
 		['no accessionRules', { accessionRules: undefined }]
 	])('accepts a class with %s', (_case, statics) => {
 		const cls = buildClass(statics);

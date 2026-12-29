@@ -45,8 +45,7 @@ describe('BaseClass.findIdentityAffiliation', () => {
 
 		const result = BaseClass.findIdentityAffiliation(
 			app,
-			fileOf(app, 'Old'),
-			['world.']
+			{ file: fileOf(app, 'Old'), prefixes: ['world.'] }
 		);
 
 		expect(result).toBe(expected);
@@ -58,11 +57,7 @@ describe('BaseClass.findIdentityAffiliation', () => {
 		vi.spyOn(app.metadataCache, 'getFileCache').mockReturnValue(null);
 		rememberFrontmatter(file, { affiliations: ['world.new'] });
 
-		const result = BaseClass.findIdentityAffiliation(
-			app,
-			file,
-			['world.']
-		);
+		const result = BaseClass.findIdentityAffiliation(app, { file, prefixes: ['world.'] });
 
 		expect(result).toBe('world.new');
 	});

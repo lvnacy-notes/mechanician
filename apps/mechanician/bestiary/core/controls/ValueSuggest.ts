@@ -1,7 +1,7 @@
 /**
  * @file Suggests values already used for a frontmatter key across the vault.
  */
-import { AbstractInputSuggest, type App } from 'obsidian';
+import { AbstractInputSuggest } from 'obsidian';
 import type { ValueSuggestOptions } from '@lvnacy/mechanician-pact';
 import { matchesExpectedClass, validateExpectedClass } from './validate-expected-class';
 import { readFrontmatter } from '../../../engine';
@@ -28,17 +28,15 @@ export class ValueSuggest extends AbstractInputSuggest<string> {
 	/**
 	 * Stores the key, mode, and optional class filter. Throws when
 	 * `expectedClass` is defined but is not an array of strings.
-	 * @param app The Obsidian app.
-	 * @param inputEl The input the suggestions attach to.
-	 * @param frontmatterKey The frontmatter key scanned across the vault.
-	 * @param options The mode and class filter.
+	 * @param options The app, input, key, mode, and class filter.
 	 */
-	constructor(
-		app: App,
-		inputEl: HTMLInputElement,
-		frontmatterKey: string,
-		{ mode = 'single', expectedClass }: ValueSuggestOptions = {}
-	) {
+	constructor({
+		app,
+		inputEl,
+		frontmatterKey,
+		mode = 'single',
+		expectedClass
+	}: ValueSuggestOptions) {
 		super(app, inputEl);
 		validateExpectedClass(expectedClass, 'ValueSuggest');
 		this.expectedClass = expectedClass;

@@ -23,6 +23,7 @@ import type { BaseModalConstructor } from './base-modal';
 import type { ClassInstance, ClassStatic } from './class';
 import type {
 	ArchiveConstructor,
+	CategorySuggestConstructor,
 	FileSuggestConstructor,
 	FolderSuggestConstructor,
 	ImageConstructor,
@@ -42,6 +43,7 @@ export interface CoreApi {
 	Archive: ArchiveConstructor;
 	BaseClass: BaseClassConstructor;
 	BaseModal: BaseModalConstructor;
+	CategorySuggest: CategorySuggestConstructor;
 	FileSuggest: FileSuggestConstructor;
 	FolderSuggest: FolderSuggestConstructor;
 	Image: ImageConstructor;

@@ -1,6 +1,7 @@
 /** @file The note of a story project. */
 import type { App } from 'obsidian';
 import type {
+	CategoryGroup,
 	FieldLayoutEntry,
 	FrontmatterValue,
 	StoryOptions
@@ -66,6 +67,23 @@ export class Story extends BaseClass {
 		this.vaultMembership = options.vaultMembership ?? [];
 		const [first = ''] = this.pipeline;
 		this.stage = options.stage === '' ? first : options.stage ?? first;
+	}
+
+	/**
+	 * Returns the story's length and form vocabulary.
+	 * @returns One pick-one group.
+	 */
+	static override categoryOptions(): CategoryGroup[] {
+		return [{
+			pickOne: true,
+			values: [
+				'short-story',
+				'novelette',
+				'novella',
+				'novel',
+				'serial'
+			]
+		}];
 	}
 
 	/**

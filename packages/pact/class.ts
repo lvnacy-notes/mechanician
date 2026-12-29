@@ -4,6 +4,7 @@
  */
 import type { App, TFile } from 'obsidian';
 import type { AccessionRule } from './accession';
+import type { CategoryGroup } from './category';
 import type { FrontmatterValue } from './frontmatter';
 import type { FieldLayoutEntry } from './layout';
 import type { SchemaBlock } from './schema';
@@ -28,10 +29,10 @@ export interface ClassStatic {
 	new (app: App, options: never): ClassInstance;
 	readonly classValue: string;
 	/**
-	 * Returns the closed category vocabulary,
+	 * Returns the closed category vocabulary as groups,
 	 * or `null` when there is none.
 	 */
-	categoryOptions(): string[] | null;
+	categoryOptions(): CategoryGroup[] | null;
 	/** Returns the frontmatter order without constructing an instance. */
 	fieldLayout(): FieldLayoutEntry[];
 	/** Resolves the folder a note is created in. */

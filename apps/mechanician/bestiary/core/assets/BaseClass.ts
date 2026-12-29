@@ -2,8 +2,10 @@
 import type { App, TFile } from 'obsidian';
 import type {
 	AccessionRule,
+	AffiliationsPrefix,
 	BaseClassInstance,
 	BaseOptions,
+	CategoryGroup,
 	FieldLayoutEntry,
 	FrontmatterValue,
 	SchemaBlock
@@ -75,7 +77,7 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * or `null` when it has no fixed vocabulary.
 	 * @returns The category strings, or `null`.
 	 */
-	static categoryOptions(): string[] | null {
+	static categoryOptions(): CategoryGroup[] | null {
 		return null;
 	}
 
@@ -141,14 +143,12 @@ export abstract class BaseClass implements BaseClassInstance {
 	 * Returns the first of a note's `affiliations` that starts with one of the
 	 * prefixes, so a referencing note can copy the value exactly.
 	 * @param app The Obsidian app.
-	 * @param file The note to read.
-	 * @param prefixes The accepted prefixes.
+	 * @param options The note to read and accepted prefixes.
 	 * @returns The affiliation, or `undefined` when none matches.
 	 */
 	static findIdentityAffiliation(
 		app: App,
-		file: TFile,
-		prefixes: string[]
+		{ file, prefixes }: AffiliationsPrefix
 	): string | undefined {
 		const { affiliations } = readFrontmatter(app, file);
 		return toLinkList(affiliations)
