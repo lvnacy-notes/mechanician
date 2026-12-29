@@ -31,10 +31,17 @@ import {
 	mergeOrder,
 	reportError,
 	resolveContainer,
+	assertLinkResolves,
 	resolveNoteFile,
 	runAccession,
 	type ClassRegistry
 } from '../../engine';
+import {
+	carry,
+	claim,
+	link,
+	patchRule
+} from '../../rulebook';
 
 /**
  * Builds the v1 API, binding the engine functions to the app and the registry
@@ -93,6 +100,7 @@ export function buildApiV1(
 			buildFrontmatterBlock,
 			matchesExpectedClass,
 			reportError,
+			assertLinkResolves,
 			resolveNoteFile,
 			validateExpectedClass
 		},
@@ -104,6 +112,12 @@ export function buildApiV1(
 			},
 			has: (classValue) => registry.has(classValue),
 			list: () => registry.list()
+		},
+		rulebook: {
+			carry,
+			claim,
+			link,
+			patchRule
 		}
 	};
 }

@@ -14,15 +14,17 @@ import {
 	watchNotices
 } from './fakes';
 import { ClassRegistry, createNote } from '../engine';
+import { claim } from '../rulebook';
 
-/** A rule by which a new owner claims the items in its `possessions`. */
-const claim = buildRule({
-	cardinality: 'one',
+/** A claim by which a new owner takes the items in its `possessions`. */
+const ownership = {
 	from: ['possessions'],
-	onConflict: { releaseFrom: 'possessions', recordIn: 'former-possessors' },
-	targetClass: ['artifact'],
-	targetField: 'possessor'
-});
+	into: 'possessor',
+	recordIn: 'former-possessors',
+	releaseFrom: 'possessions',
+	strict: false,
+	targetClass: ['artifact']
+};
 
 /**
  * Builds a person who holds the Ring.
@@ -33,7 +35,7 @@ function ringBearer(filename: string) {
 	return buildNote({
 		fields: { class: 'person', possessions: ['[[Ring]]'] },
 		filename,
-		rules: [claim]
+		rules: [claim(ownership)]
 	});
 }
 

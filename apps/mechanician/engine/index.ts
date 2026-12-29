@@ -33,6 +33,7 @@ export * from './registry/ClassRegistry';
 export * from './registry/guards';
 
 // Resolution
+export * from './resolution/assert-link-resolves';
 export * from './resolution/resolve-note-file';
 
 // Schema

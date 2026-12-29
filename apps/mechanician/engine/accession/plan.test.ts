@@ -164,9 +164,27 @@ describe('planAccession', () => {
 		expect(result.skipped[0]?.reason).toContain('holds one link');
 	});
 
+	it('refuses several values even when the rule reaches no target', () => {
+		const app = buildApp({ A: {}, B: {} });
+		const rule = {
+			...single,
+			strict: true,
+			values: { fields: ['authors'] }
+		};
+
+		const planning = () => plan(
+			app,
+			[rule],
+			{ authors: ['[[A]]', '[[B]]'] }
+		);
+
+		expect(planning).toThrow('holds one link');
+	});
+
 	it.each([
 		['another note', '[[Other]]'],
-		['a value that is not text', 7]
+		['a value that is not text', 7],
+		['a list', []]
 	])('refuses a single-link field holding %s', (_case, successor) => {
 		const app = buildApp({ Old: { class: 'scene', successor } });
 
@@ -178,8 +196,7 @@ describe('planAccession', () => {
 
 	it.each([
 		['is empty', ''],
-		['already names the note', '[[New|alias]]'],
-		['holds a list, which the push rejects', []]
+		['already names the note', '[[New|alias]]']
 	])('plans a single link when the field %s', (_case, successor) => {
 		const app = buildApp({ Old: { class: 'scene', successor } });
 

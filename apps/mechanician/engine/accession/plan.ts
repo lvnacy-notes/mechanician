@@ -146,19 +146,19 @@ function planRule(context: RuleContext): PlannedPush[] {
 	const { rule } = context;
 	const targets = checkTargetClass(context, uniqueFiles(reachTargets(context)));
 	const linked = rule.values === 'self' ? null : resolveValues(context, rule.values.fields);
+	if (rule.cardinality === 'one' && linked !== null && linked.length > 1) {
+		fail(
+			context,
+			`"${ rule.targetField }" holds one link, but the rule found ${ linked.length }.`
+		);
+		return [];
+	}
 	if (targets.length === 0) {
 		return [];
 	}
 
 	const values = linked ?? selfValue(context);
 	const [first] = values;
-	if (rule.cardinality === 'one' && values.length > 1) {
-		fail(
-			context,
-			`"${ rule.targetField }" holds one link, but the rule found ${ values.length }.`
-		);
-		return [];
-	}
 	const open = rule.cardinality === 'one' && first !== undefined
 		? targets.filter((target) => claimSingle(
 			context,
@@ -179,10 +179,10 @@ function planRule(context: RuleContext): PlannedPush[] {
 }
 
 /**
- * Reserves a `'one'` field for a value. Fails when an earlier rule of
- * this pass claimed the field for a different note, or, in a rule without
- * `onConflict`, when the field names one. A list in the field is left for
- * the push to reject.
+ * Reserves a `'one'` field for a value. Fails when the field holds something
+ * other than text, when an earlier rule of this pass claimed the field for a
+ * different note, or, in a rule without `onConflict`, when the field names
+ * one.
  * @param context The rule being planned.
  * @param target The target note.
  * @param value The link to be written.
@@ -203,7 +203,7 @@ function claimSingle(
 	const identity = noteIdentity(value);
 
 	const taken = claimed.get(key)
-		?? (current === undefined || current === null || current === '' || Array.isArray(current)
+		?? (current === undefined || current === null || current === ''
 			? identity
 			: typeof current !== 'string' ? null
 				: rule.onConflict ? identity : noteIdentity(current));

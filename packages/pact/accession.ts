@@ -101,6 +101,14 @@ export interface AccessionRule {
 	strict: boolean;
 }
 
+/** The change to make to one rule of a list. */
+export interface AccessionRulePatch {
+	/** Names the rule to change. */
+	id: string;
+	/** Returns the fields that replace those of the rule. */
+	patch: (rule: AccessionRule) => Partial<Omit<AccessionRule, 'id'>>;
+}
+
 /** A push a lenient rule skipped. */
 export interface AccessionSkip {
 	ruleId: string;
@@ -117,8 +125,50 @@ export interface AccessionTransfer {
 	value: string;
 }
 
+/** What a rule that copies a field onto its targets is built from. */
+export interface CarryRuleOptions {
+	/** Fields on the creating note that name the targets. */
+	from: string[];
+	/** The field copied, from the creating note to each target. */
+	field: string;
+	/** The `class` values a target may have. */
+	targetClass: string[];
+	/** Whether a planning failure is an error. */
+	strict: boolean;
+	/** A field followed off each note `from` reaches. */
+	through?: string;
+}
+
+/** What a rule that takes over a single-link field is built from. */
+export interface ClaimRuleOptions {
+	/** Fields on the creating note that name the targets. */
+	from: string[];
+	/** The single-link field on each target. */
+	into: string;
+	/** The `class` values a target may have. */
+	targetClass: string[];
+	/** Whether a planning failure is an error. */
+	strict: boolean;
+	/** The list on the previous holder the target is removed from. */
+	releaseFrom: string;
+	/** A list on the target that records previous holders. */
+	recordIn?: string;
+}
+
 /** A push that did not land, with the reason it failed. */
 export interface FailedPush {
 	push: AccessionPush;
 	reason: string;
+}
+
+/** What a rule that links its targets to the creating note is built from. */
+export interface LinkRuleOptions {
+	/** Fields on the creating note that name the targets. */
+	from: string[];
+	/** The list field on each target. */
+	into: string;
+	/** The `class` values a target may have. */
+	targetClass: string[];
+	/** Whether a planning failure is an error. */
+	strict: boolean;
 }

@@ -17,6 +17,7 @@ import type {
 	CategoryGroup,
 	ChoiceFieldOptions,
 	DropdownFieldOptions,
+	FieldOptions,
 	KeysOfType,
 	ListFieldOptions,
 	ListSuggestFieldOptions,
@@ -104,6 +105,34 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 		label: 'Context',
 		resultKey: this.sharedKey('context')
 	}); }
+
+	/**
+	 * Renders a native date picker that stores the chosen day as `YYYY-MM-DD`,
+	 * or an empty string when no complete date with a four-digit year is
+	 * entered.
+	 * @param containerEl The element the field renders into.
+	 * @param field The label and result key.
+	 */
+	buildDateSetting(
+		containerEl: HTMLElement,
+		field: FieldOptions<KeysOfType<TResult, string>>
+	): void {
+		const { label, resultKey } = field;
+		const current: unknown = this.result[resultKey];
+
+		new Setting(containerEl)
+			.setName(label)
+			.addText((text) => {
+				text.inputEl.type = 'date';
+				text.inputEl.max = '9999-12-31';
+				text
+					.setValue(typeof current === 'string' ? current : '')
+					.onChange((value) => {
+						const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+						this.result[resultKey] = date as TResult[KeysOfType<TResult, string>];
+					});
+			});
+	}
 
 	/**
 	 * Renders a pick-one dropdown that stores the selection as a string array.

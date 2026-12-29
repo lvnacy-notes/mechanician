@@ -4,7 +4,14 @@ import type {
 	TFile,
 	TFolder
 } from 'obsidian';
-import type { AccessionResult, AccessionRule } from './accession';
+import type {
+	AccessionResult,
+	AccessionRule,
+	AccessionRulePatch,
+	CarryRuleOptions,
+	ClaimRuleOptions,
+	LinkRuleOptions
+} from './accession';
 import type { Container } from './containers';
 import type {
 	CreativeConstructor,
@@ -57,6 +64,15 @@ export interface CoreApi {
 	/** Logs the error to the console and shows one Notice. */
 	reportError(context: string, error: unknown): void;
 	/** Resolves a wikilink to its note. Throws when it does not resolve. */
+	/**
+	 * Throws when a value written as a wikilink does not resolve. Free text
+	 * passes.
+	 */
+	assertLinkResolves(
+		app: App,
+		sourcePath: string,
+		value: string
+	): void;
 	resolveNoteFile(
 		app: App,
 		sourcePath: string,
@@ -113,6 +129,7 @@ export interface MechanicianApiV1 {
 	engine: EngineApi;
 	layout: LayoutApi;
 	registry: RegistryApi;
+	rulebook: RulebookApi;
 	schema: SchemaApi;
 }
 
@@ -140,4 +157,19 @@ export interface RegistryApi {
 	register(cls: ClassStatic): void;
 	has(classValue: string): boolean;
 	list(): string[];
+}
+
+/** The rulebook functions served on the plugin API. */
+export interface RulebookApi {
+	/** Builds a rule that copies a field onto its targets. */
+	carry(options: CarryRuleOptions): AccessionRule;
+	/** Builds a rule that takes over a single-link field. */
+	claim(options: ClaimRuleOptions): AccessionRule;
+	/** Builds a rule that links its targets to the creating note. */
+	link(options: LinkRuleOptions): AccessionRule;
+	/**
+	 * Returns a new list in which one rule takes the patched fields. Throws
+	 * when no rule in the list has the patch's `id`.
+	 */
+	patchRule(rules: AccessionRule[], change: AccessionRulePatch): AccessionRule[];
 }

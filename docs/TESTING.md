@@ -11,6 +11,10 @@ This project applies the [LVNACY Testing Philosophy](./LVNACY%20Testing%20Philos
 | Frontmatter is written as YAML that reads back unchanged, and a `#` is refused | Covered by `engine/frontmatter/build-frontmatter-block.test.ts` |
 | Creating a note never overwrites a file, and writes nothing when it cannot be planned | Covered by `engine/pipeline/create-note.test.ts` |
 | Accession never replaces or repeats a link unless a rule declares it, and never pushes into the wrong class | Covered by `engine/accession/plan.test.ts`, `engine/accession/apply.test.ts`, `engine/frontmatter/merge-link.test.ts` |
+| Each rule builder sets the cardinality, values and conflict behavior of its rule | Covered by `rulebook/rulebook.test.ts` |
+| Building or patching a rule changes no list its caller holds | Covered by `rulebook/rulebook.test.ts` |
+| A value holding free text or a link is refused when the link names no note | Covered by `engine/resolution/assert-link-resolves.test.ts` |
+| A date field stores a `YYYY-MM-DD` day or nothing | Covered by `bestiary/core/assets/BaseModal.test.ts` |
 | A transfer releases the former holder and keeps the history | Covered by `test/accession.test.ts` |
 | A failed push is reported, and an error after the write is marked as such | Covered by `engine/pipeline/create-note.test.ts`, `engine/pipeline/run-accession.test.ts` |
 | Only a class satisfying the contract is registered or created, and a `class` value is claimed once | Covered by `engine/registry`, `api/v1/index.test.ts` |
@@ -44,7 +48,8 @@ Unit tests are co-located (`thing.ts`, `thing.test.ts`). Integration tests go di
 | Gap | Reason |
 | --- | --- |
 | Obsidian's real metadata cache timing and `processFrontMatter` | The tests run against `obsidian-test-mocks`. Checked in a live vault. |
-| `BaseClass` creation and layout, the `BaseModal` field builders, `ImageModal` | Core tests were brought into line but not extended. |
+| `BaseClass` creation and layout, the `BaseModal` field builders other than category and date, `ImageModal` | Core tests were brought into line but not extended. |
+| A class's rules push only into fields their target classes carry | Pending the `Entity` and Library classes. |
 | The input suggest controls and `validateExpectedClass` | No tests yet. |
 | The `core-create-image` command | No tests yet. |
 | Creative modals and commands, command visibility, schema merging and the wrong-module block, the rendered settings tab, generated DataviewJS | No tests yet. |

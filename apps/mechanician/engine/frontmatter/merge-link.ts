@@ -9,7 +9,8 @@ import type { PushResult } from '../../types';
 
 /**
  * Appends a link to a frontmatter list unless an entry for the same
- * note is already there. Throws when the field exists and is not a list.
+ * note is already there. A missing or empty field becomes a list. Throws when
+ * the field holds anything else that is not a list.
  * @param app The Obsidian app.
  * @param file The note whose frontmatter is changed.
  * @param key The list field.
@@ -27,7 +28,7 @@ export async function mergeLinkIntoFrontmatterArray(
 	await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 		const current = frontmatter[key];
 		
-		if (current !== undefined && current !== null && !Array.isArray(current)) {
+		if (current !== undefined && current !== null && current !== '' && !Array.isArray(current)) {
 			throw new Error(`The field "${ key }" in ${ file.path } is not a list.`);
 		}
 

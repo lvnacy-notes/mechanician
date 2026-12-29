@@ -49,6 +49,14 @@ export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalRe
 	/** Renders the Context field as a vault-wide note-list picker. */
 	buildContextSetting(containerEl: HTMLElement): void;
 	
+	/**
+	 * Renders a native date picker storing `YYYY-MM-DD`, or an empty string.
+	 */
+	buildDateSetting(
+		containerEl: HTMLElement,
+		field: FieldOptions<KeysOfType<TResult, string>>
+	): void;
+	
 	/** Renders a pick-one dropdown storing the selection as a string array. */
 	buildDropdownArraySetting(
 		containerEl: HTMLElement,

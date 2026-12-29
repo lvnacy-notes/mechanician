@@ -5,7 +5,7 @@ category:
 affiliations:
 git-repo-url: https://github.com/lvnacy-notes/mechanician
 created: 2026-11-25
-modified: 2026-12-28
+modified: 2026-12-29
 context:
   - "[[Apparatus Module Taxonomy]]"
   - "[[Apparatus Status Taxonomy]]"
@@ -15,7 +15,7 @@ context:
 tags:
 ---
 
-Mechanician: the pact heterodox code builds against, an engine that registers and validates classes and runs Accession, a rulebook of Accession rules, and the bestiary of orthodox classes.
+Mechanician: the pact heterodox code builds against, an engine that registers and validates classes and runs Accession, a rulebook of Accession rule builders, and the bestiary of orthodox classes.
 
 ## Contents
 ---
@@ -40,16 +40,16 @@ Mechanician is the Apparatus operator within an Obsidian vault. It provides all 
 ### 1.1 Definitions
 
 
-| Term        | Definition                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| accession   | the process by which note linking is automated.                                             |
-| bestiary    | the layer of orthodox classes, organized by module                                          |
+| Term | Definition |
+| ---- | ---------- |
+| accession   | the process by which note linking is automated.|
+| bestiary    | the layer of orthodox classes, organized by module |
 | curator     | any user making use of Mechanician to scaffold and instantiate Apparatus modules and notes. |
-| heterodox   | a custom class extending from an orthodox class                                             |
-| implementer | a curator extending from an orthodox class                                                  |
-| orthodox    | any class, layer, rule, or operational effect shipping with Mechanician                     |
-| pact        | a contract, written in blood. In this case, written in code.                                |
-| rulebook    | the layer of named Accession rules that classes pick from                                   |
+| heterodox   | a custom class extending from an orthodox class |
+| implementer | a curator extending from an orthodox class |
+| orthodox    | any class, layer, rule, or operational effect shipping with Mechanician |
+| pact        | a contract, written in blood. In this case, written in code. |
+| rulebook    | the layer of builders classes use to make Accession rules |
 
 ### 1.2 Identity and boundaries
 
@@ -243,7 +243,7 @@ interface AccessionRule {
 - An orthodox rule's `id` is `<from>[.<through>]:<targetField>`, using the first field in `from`: `part-of:membership`, `collections.periodical:authors`. A patch that adds to `from` keeps the `id`.
 - `id` is required on every rule. A class's rule list holds each `id` once, and the engine rejects a list that repeats one. Errors name a rule by its `id`. **[Settled]**
 - `targetClass` is required on every rule. A rule that names no class pushes into any note it reaches.
-- The engine does not check `targetField` against the target's class. The rulebook's tests enforce this.
+- The engine does not check `targetField` against the target's class. The tests of the declaring class enforce this.
 
 ### 2.5 Package availability
 
@@ -347,59 +347,63 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 
 ## 4. Accession rulebook
 
-The rulebook is an orthodox layer (§1.3) that owns every orthodox `AccessionRule` definition. No class defines its own. A class gets rules by picking them from the rulebook, by inheriting a parent's picks through `super.accessionRules()`, or by both. Rules are data. The rulebook holds no execution code, and the engine alone plans and applies them (§3), so every class's pass keeps the plan-before-write order.
+The rulebook is an orthodox layer (§1.3) of functions that build `AccessionRule` objects. A class declares its rules by calling them from `accessionRules()`. Rules are data. The rulebook holds no execution code, and the engine alone plans and applies them (§3), so every class's pass keeps the plan-before-write order.
 
 - Every orthodox class may import the rulebook, whatever its inheritance chain or module (§1.3).
-- The API serves the rulebook, so an extending class draws from it as an orthodox class does.
-- A rule list may mix inherited and picked rules.
-- The rulebook holds the Library rules (§4.1) and the Entity rules (§4.2). Their tables name the class that picks each rule. Every id is unique across the rulebook.
-- No member removes an inherited rule.
+- The API serves the rulebook, so an extending class builds rules as an orthodox class does.
+- Rules that several leaves share are declared once, on their nearest common parent. A new intermediate class is introduced when the leaves share enough to warrant one.
+- A class adds to its parent's rules with those of `super.accessionRules()`. No member removes an inherited rule.
+- A builder names its rule `<first from field>[.<through>]:<targetField>`.
 
-| Member | Kind | Purpose                                                                                                                                                      | Rationale |
+| Member | Kind | Purpose | Rationale |
 | --- | --- | --- | --- |
-| `pickRules(ids)` | function | Returns the rulebook's rules named by `ids`. Throws when an id is not in the rulebook.                                                                       | A leaf takes the rules that apply to it and no others. |
+| `link({ from, into, targetClass, strict })` | function | Builds a `'many'` rule that pushes a link to the creating note into `into`. | — |
+| `carry({ from, through?, field, targetClass, strict })` | function | Builds a `'many'` rule that pushes the notes linked from `field` on the creating note into `field` on each target. | — |
+| `claim({ from, into, targetClass, strict, releaseFrom, recordIn? })` | function | Builds a `'one'` rule that pushes a link to the creating note into `into`, with `onConflict` set from `releaseFrom` and `recordIn`. | — |
 | `patchRule(rules, { id, patch })` | function | Returns a new list in which the rule named `id` takes the fields `patch(rule)` returns. The rule keeps its `id`. Throws when no rule in `rules` has that id. | `patch` is a function of the existing rule so a subclass can add to a parent's list without restating it. `Interview` appends `interviewer` and `interviewee` to the `from` of the two `Works` rules that read author fields (§4.1). |
 
-**Rationale for picking.** Inheritance gives every subclass every rule of its parent. `Works` picks its rules once, because every Library leaf takes all of them. The Entity rules (§4.2) do not: `part-of` to `membership` applies to all three `Constituent` leaves, `founder` to `founded` applies to two of them, and each remaining rule belongs to one leaf. A leaf picks the rules it needs.
-
-**Rationale for a shared layer.** Core, Creative, and Library classes sit on different inheritance chains and need the same rule definitions. A rulebook inside one chain could be imported only by that chain (§1.3), and each module would restate the Entity rules.
+**Rationale for building.** The rules differ only in their fields, targets and strictness. A builder fixes the rest, so a class states only what differs.
 
 ### 4.1 Library rules
 
-All rules are strict and have `cardinality: 'many'`. The last column maps each rule to [[Library Accession Trigger Map]] §3.
+All rules are strict. The last column maps each rule to [[Library Accession Trigger Map]] §3.
 
-| Picked by | `from` | `through` | `targetField` | `targetClass` | `values` | Map row |
+| Declared by | Builder | `from` | `through` | `into` or `field` | `targetClass` | Map row |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Collection` | `periodical` | — | `collections` | `periodical` | `self` | 1 |
-| `Works` | `authors`, `editors`, `translators` | — | `works` | `author` | `self` | 2 |
-| `Works` | `authors`, `editors`, `translators` | — | `collections` | `author` | fields: `collections` | 3 |
-| `Works` | `collections` | — | `works` | `collection` | `self` | 4 |
-| `Works` | `collections` | — | `authors` | `collection` | fields: `authors` | 5 |
-| `Works` | `collections` | `periodical` | `authors` | `periodical` | fields: `authors` | 6 |
+| `Collection` | `link` | `periodical` | — | `collections` | `periodical` | 1 |
+| `Works` | `link` | `authors`, `editors`, `translators` | — | `works` | `author` | 2 |
+| `Works` | `carry` | `authors`, `editors`, `translators` | — | `collections` | `author` | 3 |
+| `Works` | `link` | `collections` | — | `works` | `collection` | 4 |
+| `Works` | `carry` | `collections` | — | `authors` | `collection` | 5 |
+| `Works` | `carry` | `collections` | `periodical` | `authors` | `periodical` | 6 |
 
 - `Interview` extends the `from` list of the two `Works` rules that read author fields (map rows 2 and 3) with `interviewer` and `interviewee`.
 
 ### 4.2 Entity rules
 
-Built with `Entity`, in Core. Rules have `cardinality: 'many'` except the ownership claim below. Strictness follows [[Entity.js Specification]] §5. The last column maps each rule to that section's rows.
+Built with `Entity`, in Core. Strictness follows [[Entity.js Specification]] §6. The last column maps each rule to that section's rows.
 
-| Picked by | `from` | `targetField` | `targetClass` | `values` | `strict` | Entity row |
+| Declared by | Builder | `from` | `into` | `targetClass` | `strict` | Entity row |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Person`, `Organization`, `Belief-System` | `part-of` | `membership` | `organization`, `belief-system` | `self` | true | 1 |
-| `Person` | `allies` | `allies` | `person` | `self` | false | 2 |
-| `Person` | `rivals` | `rivals` | `person` | `self` | false | 2 |
-| `Event` | `participants` | `events` | `person`, `organization` | `self` | false | 3 |
-| `Event` | `timeline` | `events` | `timeline` | `self` | false | 4 |
-| `Artifact` | `possessor` | `possessions` | `person`, `organization` | `self` | false | 5 |
-| `Organization`, `Belief-System` | `founder` | `founded` | `person`, `organization`, `belief-system` | `self` | false | 6 |
+| `Constituent` | `link` | `part-of` | `membership` | `organization`, `belief-system` | true | 1 |
+| `Person` | `link` | `allies` | `allies` | `person` | false | 2 |
+| `Person` | `link` | `rivals` | `rivals` | `person` | false | 2 |
+| `Event` | `link` | `participants` | `events` | `person`, `organization` | false | 3 |
+| `Event` | `link` | `timeline` | `events` | `timeline` | false | 4 |
+| `Artifact` | `link` | `possessor` | `possessions` | `person`, `organization` | false | 5 |
+| `Organization`, `BeliefSystem` | `link` | `founder` | `founded` | `person`, `organization`, `belief-system` | false | 6 |
 
 The ownership claim transfers an `Artifact` to a newly created owner.
 
-| Picked by | `from` | `targetField` | `targetClass` | `values` | `strict` | `cardinality` | `onConflict` |
+| Declared by | Builder | `from` | `into` | `targetClass` | `strict` | `releaseFrom` | `recordIn` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Person`, `Organization` | `possessions` | `possessor` | `artifact` | `self` | false | `one` | `releaseFrom: 'possessions'`, `recordIn: 'former-possessors'` **[Settled]** |
+| `Person`, `Organization` | `claim` | `possessions` | `possessor` | `artifact` | false | `possessions` | `former-possessors` **[Settled]** |
 
 `Artifact` carries `possessor` as a single link and `former-possessors` as a list. The `Person` and `Organization` modals collect `possessions`. **[Settled]**
+
+`Organization` and `BeliefSystem` each declare the `founder` rule, and `Person` and `Organization` each declare the ownership claim. The repetition is intentional. **[Settled]**
+
+**Rationale for declaring on the leaves.** The third `Constituent` leaf lacks the field each rule reads, and the engine rejects a rule that reads a field outside the class's layout, so neither rule can sit on `Constituent`.
 
 ### 4.3 Other modules
 
@@ -675,7 +679,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 | `core` | `BaseClass`, `BaseModal`, `Archive`, `Image`, `ImageModal`, the controls, the frontmatter helpers, the resolvers, and `reportError` |
 | `engine` | `createNote` and `runAccession` |
 | `registry` | `register`, `has`, and `list` |
-| `rulebook` | `pickRules`, `patchRule`, and the rulebook's rules |
+| `rulebook` | `carry`, `claim`, `link`, and `patchRule` |
 | `containers` | The gate resolver |
 | `schema` | Schema loading and merging (§7.1, §7.6) |
 | `layout` | The field layout types and ordering (§7.4) |
@@ -734,6 +738,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-29 | Replaced the rulebook's named rules with the `link`, `carry` and `claim` builders (§4), with shared rules declared on a parent class. Corrected the [[Entity.js Specification]] section cited in §4.2. |
 | 2026-12-28 | Reorganized the document by subject and renumbered its sections; earlier entries use the previous numbers. Removed open items, porting notes, and progress notes. Made options objects a preference over positional arguments (§2.7), and changed the signatures of `findIdentityAffiliation` (§2.2) and `patchRule` (§4). Gave the rulebook ownership of every Accession rule and moved the rule tables into it (§4). Added `reportNotice` (§10), the `rulebook` namespace (§8), heterodox class modules (§3.1), custom modal and `ControlName` rules (§7.1, §8), and the unchecked `targetField` (§2.4). Started the API compatibility rules at the Library release (§8). Defined the category field (§2.2) and the orthodox rule id convention (§2.4). Added the Core `Entity` commands (§6.3, §6.6) and made the vault-level schema cover every module (§7.6). Added `createNote` (§3.2) and `schema` and `schemaFields` (§2.3). Placed the vault-level schema note at the vault root with `vault-schema-update.md` beside it (§7.6), separated command ids from command filenames (§1.4, §9), and fixed stale section references. |
 | 2026-12-27 | Added the scene-template-folder setting and setting descriptions (§7.10.1). |
 | 2026-12-26 | Made the story commands rebuildable (§7.4): repair, stage limits, renaming `final`, and no serial conversion. |

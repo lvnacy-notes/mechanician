@@ -41,6 +41,19 @@ describe('mergeLinkIntoFrontmatterArray', () => {
 		expect((await readNote(app, 'Old')).related).toEqual(['[[folder/New|alias]]']);
 	});
 
+	it('turns a field holding an empty string into a list', async () => {
+		const { app, file } = oldNote({ related: '' });
+
+		await mergeLinkIntoFrontmatterArray(
+			app,
+			file,
+			'related',
+			'[[New]]'
+		);
+
+		expect((await readNote(app, 'Old')).related).toEqual(['[[New]]']);
+	});
+
 	it('refuses a field that is not a list', async () => {
 		const { app, file } = oldNote({ related: 'text' });
 

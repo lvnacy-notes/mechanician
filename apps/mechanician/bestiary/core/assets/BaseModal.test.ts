@@ -3,6 +3,7 @@
  */
 import {
 	AbstractInputSuggest,
+	AbstractTextComponent,
 	App,
 	ButtonComponent,
 	ExtraButtonComponent
@@ -107,5 +108,43 @@ describe('BaseModal.buildCategorySetting', () => {
 		modal.buildCategorySetting(modal.contentEl, { objectClass: { categoryOptions: () => [] } });
 
 		expect(modal.contentEl.querySelector('input')).toBeNull();
+	});
+});
+
+describe('BaseModal.buildDateSetting', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	/**
+	 * Renders a date field and enters a value into it.
+	 * @param value The value the input reports.
+	 * @returns The modal and its result.
+	 */
+	function enterDate(value: string) {
+		const result = { ...baseModalResult(), 'date-start': '' };
+		const modal = new BaseModal(
+			App.createConfigured__().asOriginalType__(),
+			{ onSubmit: () => Promise.resolve(), result }
+		);
+		const onChange = vi.spyOn(AbstractTextComponent.prototype, 'onChange');
+
+		modal.buildDateSetting(modal.contentEl, { label: 'Start date', resultKey: 'date-start' });
+		onChange.mock.lastCall?.[0](value);
+
+		return { modal, result };
+	}
+
+	it('stores the day chosen in a date input', () => {
+		const { modal, result } = enterDate('1887-05-03');
+
+		expect(modal.contentEl.querySelector('input')?.type).toBe('date');
+		expect(result['date-start']).toBe('1887-05-03');
+	});
+
+	it('stores an empty string for a value that is not YYYY-MM-DD', () => {
+		const { result } = enterDate('12000-01-01');
+
+		expect(result['date-start']).toBe('');
 	});
 });
