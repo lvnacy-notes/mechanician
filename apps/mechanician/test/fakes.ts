@@ -10,8 +10,8 @@ import type {
 	ClassStatic,
 	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
-import { App, Notice } from 'obsidian-test-mocks/obsidian';
 import { vi } from 'vitest';
+import { App, Notice } from 'obsidian-test-mocks/obsidian';
 
 /** What a test may set on a note object. */
 export interface NoteOverrides {

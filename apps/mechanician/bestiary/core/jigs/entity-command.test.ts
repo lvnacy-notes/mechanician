@@ -1,7 +1,6 @@
 /** @file Tests which schema a Core Entity command loads. */
 import type { App as ObsidianApp } from 'obsidian';
 import type { EntityModalOptions, PersonModalResult } from '@lvnacy/mechanician-pact';
-import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	afterEach,
 	describe,
@@ -9,6 +8,7 @@ import {
 	it,
 	vi
 } from 'vitest';
+import { App } from 'obsidian-test-mocks/obsidian';
 import { buildEntityCommand } from './entity-command';
 import { Person } from '../assets/Person';
 import { fileOf } from '../../../test/fakes';

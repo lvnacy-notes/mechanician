@@ -2,19 +2,19 @@
  * @file Tests what the modal does with a submission that succeeds or fails.
  */
 import {
-	AbstractInputSuggest,
-	AbstractTextComponent,
-	App,
-	ButtonComponent,
-	ExtraButtonComponent
-} from 'obsidian-test-mocks/obsidian';
-import {
 	afterEach,
 	describe,
 	expect,
 	it,
 	vi
 } from 'vitest';
+import {
+	AbstractInputSuggest,
+	AbstractTextComponent,
+	App,
+	ButtonComponent,
+	ExtraButtonComponent
+} from 'obsidian-test-mocks/obsidian';
 import { BaseModal, baseModalResult } from './BaseModal';
 import { CategorySuggest } from '../controls';
 import { markNoteCreated } from '../../../engine';

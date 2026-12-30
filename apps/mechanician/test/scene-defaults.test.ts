@@ -5,10 +5,10 @@ import {
 	it,
 	vi
 } from 'vitest';
+import { buildApp, fileOf } from './fakes';
 import { buildInvokeCommand } from '../bestiary/creative/create-scene';
 import { SceneModal } from '../bestiary/creative/assets/SceneModal';
 import { normalizeSettings } from '../settings/normalizeSettings';
-import { buildApp, fileOf } from './fakes';
 
 /** Opens the scene modal with a note active and returns its starting result. */
 async function open(active: string) {

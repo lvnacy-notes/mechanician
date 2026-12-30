@@ -1,10 +1,10 @@
 /** @file Tests which schema blocks a container accepts. */
-import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	describe,
 	expect,
 	it
 } from 'vitest';
+import { App } from 'obsidian-test-mocks/obsidian';
 import { loadSchema } from './load-schema';
 
 /**

@@ -1,5 +1,4 @@
 /** @file Tests that each Entity modal renders its fields in order. */
-import { App, Setting } from 'obsidian-test-mocks/obsidian';
 import {
 	afterEach,
 	describe,
@@ -7,6 +6,7 @@ import {
 	it,
 	vi
 } from 'vitest';
+import { App, Setting } from 'obsidian-test-mocks/obsidian';
 import { ArtifactModal } from './ArtifactModal';
 import { BeliefSystemModal } from './BeliefSystemModal';
 import { EventModal } from './EventModal';

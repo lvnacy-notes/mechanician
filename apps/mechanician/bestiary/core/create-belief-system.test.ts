@@ -1,5 +1,4 @@
 /** @file Tests that a belief system needs a domain. */
-import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	afterEach,
 	describe,
@@ -7,8 +6,9 @@ import {
 	it,
 	vi
 } from 'vitest';
-import { BeliefSystemModal, beliefSystemModalResult } from './assets/BeliefSystemModal';
+import { App } from 'obsidian-test-mocks/obsidian';
 import { buildInvokeCommand } from './create-belief-system';
+import { BeliefSystemModal, beliefSystemModalResult } from './assets/BeliefSystemModal';
 import { DEFAULT_SETTINGS } from '../../types';
 
 describe('Create belief system', () => {
