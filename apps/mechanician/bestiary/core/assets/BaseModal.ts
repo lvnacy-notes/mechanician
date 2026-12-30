@@ -101,10 +101,11 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	 * scope the results.
 	 * @param containerEl The element the field renders into.
 	 */
-	buildContextSetting(containerEl: HTMLElement): void {this.buildNoteListSetting(containerEl, {
-		label: 'Context',
-		resultKey: this.sharedKey('context')
-	}); }
+	buildContextSetting(containerEl: HTMLElement): void {
+		this.buildNoteListSetting(
+			containerEl, { label: 'Context', resultKey: this.sharedKey('context') }
+		);
+	}
 
 	/**
 	 * Renders a native date picker that stores the chosen day as `YYYY-MM-DD`,

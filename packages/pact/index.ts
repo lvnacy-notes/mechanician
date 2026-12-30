@@ -8,6 +8,7 @@ export type * from './class';
 export type * from './containers';
 export type * from './core';
 export type * from './creative';
+export type * from './entity';
 export type * from './frontmatter';
 export type * from './layout';
 export type * from './options';

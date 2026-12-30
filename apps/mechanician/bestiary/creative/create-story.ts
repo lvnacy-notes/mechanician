@@ -8,10 +8,10 @@ import {
 } from 'obsidian';
 import { ChangesModal } from './assets/ChangesModal';
 import { StoryModal } from './assets/StoryModal';
-import { applyChanges } from './utils/apply-changes';
-import { loadCreativeSchema } from './utils/creative-schema';
-import { describeStory } from './utils/describe-story';
-import { planStory } from './utils/plan-story';
+import { applyChanges } from './jigs/apply-changes';
+import { loadCreativeSchema } from './jigs/creative-schema';
+import { describeStory } from './jigs/describe-story';
+import { planStory } from './jigs/plan-story';
 import {
 	isOperationalVisible,
 	isScaffoldVisible,

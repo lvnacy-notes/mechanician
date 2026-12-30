@@ -12,7 +12,7 @@ src/
   <feature>/            one folder per feature
   settings/             store, defaults, normalization
   test/                 shared test helpers
-  utils/                general helpers
+  jigs/                general helpers
 ```
 
 - `main.ts` holds the plugin class, its settings, and `onload()` calling `startRuntime()`. Nothing else.
@@ -85,10 +85,9 @@ If a module grows large enough to warrant organization but not large enough to s
 2. `@lvnacy/mechanician-pact`
 3. External modules, by importance: `react`, then `vitest`, then the rest.
 4. Same-directory modules, alphabetized.
-5. Other-directory modules, alphabetized.
+5. Other-directory modules by proximity, alphabetized.
 6. Settings.
-7. Utilities.
-8. Types.
+7. Types.
 
 ## Types and interfaces
 

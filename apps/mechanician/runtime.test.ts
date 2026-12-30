@@ -40,17 +40,24 @@ describe('startRuntime', () => {
 		});
 	});
 
-	it('claims the orthodox classes and adds the Core command', async () => {
+	it('claims the orthodox classes and adds the Core commands', async () => {
 		const host = buildHost({});
 
 		const { api } = await startRuntime(host);
 
 		expect(api.v1.registry.list()).toEqual([
 			'archive',
+			'artifact',
+			'belief-system',
+			'event',
 			'image',
 			'manuscript',
+			'organization',
+			'person',
+			'place',
 			'scene',
-			'story'
+			'story',
+			'timeline'
 		]);
 		expect(host.addCommand)
 			.toHaveBeenCalledWith(expect.objectContaining({ id: 'core-create-image' }));

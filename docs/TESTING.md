@@ -22,6 +22,10 @@ This project applies the [LVNACY Testing Philosophy](./LVNACY%20Testing%20Philos
 | Generating scene templates never overwrites one | Covered by `test/story-commands.test.ts` |
 | Rebuilding a story keeps prose outside markers and a second run changes nothing | Covered by `test/story-commands.test.ts` |
 | Naming a new `final` renames the old stage and its scenes | Covered by `test/story-commands.test.ts` |
+| A class's rules push only into fields their target classes carry | Covered for `Entity` by `test/entity.test.ts` |
+| A vault schema block for another module does not cancel a command | Covered by `engine/schema/load-schema.test.ts` |
+| A story schema applies over the vault schema for `Entity` notes | Covered by `bestiary/core/jigs/entity-command.test.ts` |
+| A belief system without a domain writes nothing | Covered by `bestiary/core/create-belief-system.test.ts` |
 
 Add a row for each behavior that is silent-and-wrong, destructive, fatal to the host, cumulative, or outside our control.
 
@@ -49,7 +53,8 @@ Unit tests are co-located (`thing.ts`, `thing.test.ts`). Integration tests go di
 | --- | --- |
 | Obsidian's real metadata cache timing and `processFrontMatter` | The tests run against `obsidian-test-mocks`. Checked in a live vault. |
 | `BaseClass` creation and layout, the `BaseModal` field builders other than category and date, `ImageModal` | Core tests were brought into line but not extended. |
-| A class's rules push only into fields their target classes carry | Pending the `Entity` and Library classes. |
+| Library rules pushing only into fields their targets carry | Pending the Library classes. |
+| The `Entity` body queries returning the right rows | Dataview runs only in a live vault. |
 | The input suggest controls and `validateExpectedClass` | No tests yet. |
 | The `core-create-image` command | No tests yet. |
 | Creative modals and commands, command visibility, schema merging and the wrong-module block, the rendered settings tab, generated DataviewJS | No tests yet. |

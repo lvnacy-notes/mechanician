@@ -25,6 +25,37 @@ import type {
 } from './creative';
 import type { ArchiveOptions } from './options';
 import type { SchemaBlock } from './schema';
+import type {
+	ArtifactInstance,
+	ArtifactModalResult,
+	ArtifactOptions,
+	BeliefSystemInstance,
+	BeliefSystemModalResult,
+	BeliefSystemOptions,
+	ConstituentConstructor,
+	ConstituentInstance,
+	ConstituentModalResult,
+	EntityConstructor,
+	EntityInstance,
+	EntityLeafConstructor,
+	EntityModalConstructor,
+	EntityModalInstance,
+	EntityModalOptions,
+	EntityModalResult,
+	EventInstance,
+	EventModalResult,
+	EventOptions,
+	OrganizationModalResult,
+	OrganizationOptions,
+	PersonInstance,
+	PersonModalResult,
+	PersonOptions,
+	PlaceModalResult,
+	PlaceOptions,
+	TimelineInstance,
+	TimelineModalResult,
+	TimelineOptions
+} from './entity';
 import type { BaseClassConstructor, BaseClassInstance } from './base-class';
 import type { BaseModalConstructor } from './base-modal';
 import type { ClassInstance, ClassStatic } from './class';
@@ -55,6 +86,30 @@ export interface CoreApi {
 	FolderSuggest: FolderSuggestConstructor;
 	Image: ImageConstructor;
 	ImageModal: ImageModalConstructor;
+	Artifact: EntityLeafConstructor<ArtifactOptions, ArtifactInstance>;
+	ArtifactModal: EntityModalConstructor<ArtifactModalResult>;
+	BeliefSystem: EntityLeafConstructor<BeliefSystemOptions, BeliefSystemInstance>;
+	BeliefSystemModal: EntityModalConstructor<BeliefSystemModalResult>;
+	Constituent: ConstituentConstructor;
+	ConstituentModal: abstract new (
+		app: App,
+		options: EntityModalOptions<ConstituentModalResult> & { result: ConstituentModalResult }
+	) => EntityModalInstance<ConstituentModalResult>;
+	Entity: EntityConstructor;
+	EntityModal: abstract new (
+		app: App,
+		options: EntityModalOptions<EntityModalResult> & { result: EntityModalResult }
+	) => EntityModalInstance<EntityModalResult>;
+	Event: EntityLeafConstructor<EventOptions, EventInstance>;
+	EventModal: EntityModalConstructor<EventModalResult>;
+	Organization: EntityLeafConstructor<OrganizationOptions, ConstituentInstance>;
+	OrganizationModal: EntityModalConstructor<OrganizationModalResult>;
+	Person: EntityLeafConstructor<PersonOptions, PersonInstance>;
+	PersonModal: EntityModalConstructor<PersonModalResult>;
+	Place: EntityLeafConstructor<PlaceOptions, EntityInstance>;
+	PlaceModal: EntityModalConstructor<PlaceModalResult>;
+	Timeline: EntityLeafConstructor<TimelineOptions, TimelineInstance>;
+	TimelineModal: EntityModalConstructor<TimelineModalResult>;
 	NoteSuggest: NoteSuggestConstructor;
 	ValueSuggest: ValueSuggestConstructor;
 	/** Builds a `---`-delimited frontmatter block. */

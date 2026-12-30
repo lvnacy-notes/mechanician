@@ -6,8 +6,8 @@ import type {
 	LongformConfig,
 	ManuscriptOptions
 } from '@lvnacy/mechanician-pact';
-import { markSections } from '../utils/dashboard-regions';
-import { statusFieldFor } from '../utils/status-values';
+import { markSections } from '../jigs/dashboard-regions';
+import { statusFieldFor } from '../jigs/status-values';
 import { BaseClass } from '../../core/assets/BaseClass';
 
 /** Orders the scenes in the stage folder by `chapter`. */

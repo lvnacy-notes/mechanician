@@ -14,6 +14,7 @@ import { orderStages } from './stage-order';
 import { Scene } from '../assets/Scene';
 import { Story } from '../assets/Story';
 import { StoryArchive } from '../assets/StoryArchive';
+import { entitySchemaBlocks } from '../../core/jigs/entity-schema';
 import {
 	composeFields,
 	layoutNamesOf,
@@ -96,7 +97,7 @@ export async function planStory(request: {
 	changes.push(...planSchemaNote({
 		app,
 		folder,
-		schema: schema.scene
+		schema
 	}));
 
 	const {
@@ -196,13 +197,13 @@ async function planArchive(request: {
 
 /**
  * Returns the change that writes the story's schema note, when it has none.
- * @param request The app, story folder, and scene schema.
+ * @param request The app, story folder, and loaded schema.
  * @returns The changes.
  */
 function planSchemaNote(request: {
 	app: App;
 	folder: TFolder;
-	schema: SchemaBlock | undefined;
+	schema: Record<string, SchemaBlock>;
 }): Change[] {
 	const {
 		app,
@@ -219,7 +220,8 @@ function planSchemaNote(request: {
 		label: `Create the schema note ${ path }`,
 		apply: async () => {
 			await app.vault.create(path, renderSchemaNote({
-				scene: schema ?? { fields: layoutNamesOf(Scene, 'Scene') }
+				scene: schema.scene ?? { fields: layoutNamesOf(Scene, 'Scene') },
+				...entitySchemaBlocks(schema)
 			}));
 		}
 	}];

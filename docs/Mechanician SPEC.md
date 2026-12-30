@@ -111,6 +111,7 @@ tooling/
 - `engine` and `bestiary` import from the Pact directly. A consumer façade is not ruled out.
 - Orthodox classes claim their `class` values through the engine at load.
 - An orthodox class imports another orthodox class along its inheritance chain. A leaf may import its parents, including a parent in another module, but may not import a sibling or another chain. For example, Library's `person` imports from Core's `person` but cannot import from Core's `image`, nor Library's `place`.
+- Creative's story scaffold reaches the Core `Entity` classes through Core's `entity-schema` utility, to write their schema blocks.
 - The [[#4. Accession rulebook|rulebook]] is not a class. Every orthodox class may import it, whatever its chain or module.
 - The plugin's exported types live in `types.ts`, which imports the other layers by type only.
 - `typescript` stays at 5.9.3 until `typescript-eslint` supports TypeScript 7. Development runs `typecheck` and `typecheck:fast`, and CI runs `typecheck`. **[Settled]**
@@ -122,7 +123,7 @@ tooling/
 ```sh
 module/							# core, creative, library, etc
 ├── assets/						# all object and modal classes
-├── auxiliary/					# controls/ utils/ whatever;
+├── auxiliary/					# controls/ jigs/ whatever;
 # helper modules are organized into their own directories as needed
 ├── create-some-class.ts		# all command modules live at the root of the module directory
 └── register.ts					# module command registration
@@ -513,7 +514,9 @@ Schema-driven values travel in a nested object named `schemaFields` on class opt
 - **Base properties are immutable.** A customized class takes all of its base frontmatter and adds its own. A base field deleted from a block's list is ignored and the field is still written.
 - **Category.** A schema can add category values to a class that declares a fixed category vocabulary (§2.2). On a class with none, the added values have nothing to join.
 - **Position rule.** The schema lists the field order. Any field, base fields included, can be reordered. An omitted base field keeps its base position and added fields interleave around it. Given base fields a, b, c, d and a block listing a, x, c, the written order is a, b, x, c, d.
-- A block whose class does not belong to the container's module cancels the operation with a Notice. The Notice opens with "Shinji, you idiot!" and then explains why the operation was cancelled: the block's class does not belong to the container's module.
+- A block in a container schema note whose class does not belong to the container's module cancels the operation with a Notice. The Notice opens with "Shinji, you idiot!" and then explains why the operation was cancelled: the block's class does not belong to the container's module.
+- A vault-level block for a class of another module is left out. A vault-level block for a class no module ships cancels the operation.
+- A story container accepts the seven Core `Entity` classes, and its scaffolded schema note includes their blocks. A Core `Entity` command run outside a story reads the vault-level schema alone.
 - A schema is untrusted runtime data, validated by handwritten type guards that fail loudly on a bad shape. No validation package is added.
 - Schemas are read asynchronously when a command runs. Command gating never reads them.
 - Class validity is checked when a schema loads, so every command in the container cancels until an invalid block is fixed.
@@ -676,7 +679,7 @@ Mechanician does not load code from outside itself. Loading code from vault file
 
 | Namespace | Contents |
 | --- | --- |
-| `core` | `BaseClass`, `BaseModal`, `Archive`, `Image`, `ImageModal`, the controls, the frontmatter helpers, the resolvers, and `reportError` |
+| `core` | `BaseClass`, `BaseModal`, `Archive`, `Image`, `ImageModal`, `Entity`, `Constituent`, the seven `Entity` leaves and their modals, `EntityModal`, `ConstituentModal`, the controls, the frontmatter helpers, the resolvers, and `reportError` |
 | `engine` | `createNote` and `runAccession` |
 | `registry` | `register`, `has`, and `list` |
 | `rulebook` | `carry`, `claim`, `link`, and `patchRule` |
@@ -738,6 +741,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-29 | Built `Entity`: the API serves the Core `Entity` classes and modals (§8). A vault-level block for another module is left out, and a story container accepts the Core `Entity` blocks (§7.1). |
 | 2026-12-29 | Replaced the rulebook's named rules with the `link`, `carry` and `claim` builders (§4), with shared rules declared on a parent class. Corrected the [[Entity.js Specification]] section cited in §4.2. |
 | 2026-12-28 | Reorganized the document by subject and renumbered its sections; earlier entries use the previous numbers. Removed open items, porting notes, and progress notes. Made options objects a preference over positional arguments (§2.7), and changed the signatures of `findIdentityAffiliation` (§2.2) and `patchRule` (§4). Gave the rulebook ownership of every Accession rule and moved the rule tables into it (§4). Added `reportNotice` (§10), the `rulebook` namespace (§8), heterodox class modules (§3.1), custom modal and `ControlName` rules (§7.1, §8), and the unchecked `targetField` (§2.4). Started the API compatibility rules at the Library release (§8). Defined the category field (§2.2) and the orthodox rule id convention (§2.4). Added the Core `Entity` commands (§6.3, §6.6) and made the vault-level schema cover every module (§7.6). Added `createNote` (§3.2) and `schema` and `schemaFields` (§2.3). Placed the vault-level schema note at the vault root with `vault-schema-update.md` beside it (§7.6), separated command ids from command filenames (§1.4, §9), and fixed stale section references. |
 | 2026-12-27 | Added the scene-template-folder setting and setting descriptions (§7.10.1). |

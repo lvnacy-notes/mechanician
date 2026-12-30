@@ -8,8 +8,20 @@ import type {
 	MechanicianApi
 } from '@lvnacy/mechanician-pact';
 
-/** The class values the Creative module ships. */
+/** The class values of the Core Entity leaves. */
+export const CORE_ENTITY_CLASSES = [
+	'artifact',
+	'belief-system',
+	'event',
+	'organization',
+	'person',
+	'place',
+	'timeline'
+];
+
+/** The class values a story container accepts. */
 export const CREATIVE_CLASSES = [
+	...CORE_ENTITY_CLASSES,
 	'archive',
 	'manuscript',
 	'scene',
@@ -33,6 +45,9 @@ export const EDITORIAL_STATUS_VALUES = [
 ];
 
 export const SERIAL_STAGE = 'serial-draft';
+
+/** Every class value Mechanician ships. */
+export const SHIPPED_CLASSES = [...CREATIVE_CLASSES, 'image'];
 
 export const SERIAL_STATUS_VALUES = [
 	'backlog',

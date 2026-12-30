@@ -12,10 +12,12 @@ import type {
 import { mergeOrder } from './merge-order';
 import { parseSchema } from './parse-schema';
 import { reportNotice } from '../errors/report';
+import { SHIPPED_CLASSES } from '../../types';
 
 /**
- * Returns the merged schema of a container, keyed by class. Throws when a block
- * names a class outside the module.
+ * Returns the merged schema of a container, keyed by class. A vault block for a
+ * class of another module is left out. Throws when a container block names a
+ * class outside the module, or a vault block names a class no module ships.
  * @param request The app, container folder, module classes, and vault schema.
  * @returns The blocks.
  */
@@ -33,6 +35,9 @@ export async function loadSchema(request: SchemaRequest): Promise<Record<string,
 
 	for (const name of new Set([...Object.keys(vault), ...Object.keys(local)])) {
 		if (!classes.includes(name)) {
+			if (!local[name] && SHIPPED_CLASSES.includes(name)) {
+				continue;
+			}
 			throw new Error(`Shinji, you idiot! The operation was cancelled: the "${ name }" schema block's class does not belong to this container's module.`);
 		}
 		merged[name] = mergeBlocks(

@@ -1,10 +1,10 @@
 /** @file The base class of a module's archive notes. */
 import type { App } from 'obsidian';
-import type { CategoryGroup } from '@lvnacy/mechanician-pact';
 import type {
 	ArchiveCheck,
 	ArchiveInstance,
 	ArchiveOptions,
+	CategoryGroup,
 	FrontmatterValue
 } from '@lvnacy/mechanician-pact';
 import { BaseClass } from '../assets/BaseClass';
