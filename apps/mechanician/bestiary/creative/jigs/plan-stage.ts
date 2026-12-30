@@ -7,7 +7,6 @@ import {
 import type { ManuscriptModalResult, SchemaBlock } from '@lvnacy/mechanician-pact';
 import { describeStory } from './describe-story';
 import { planManuscript } from './plan-manuscript';
-import { planNote } from './plan-note';
 import { planRename } from './plan-rename';
 import { readStages } from './read-stages';
 import {
@@ -19,6 +18,7 @@ import { toStoryTag } from './story-tag';
 import { Story } from '../assets/Story';
 import {
 	composeFields,
+	planNote,
 	readFrontmatter,
 	toLinkList
 } from '../../../engine';

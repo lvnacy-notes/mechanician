@@ -1,5 +1,5 @@
 /** @file Applies planned changes. */
-import type { Change } from '../../../types';
+import type { Change } from '../../types';
 
 /**
  * Applies changes one at a time, in order. A failure stops the rest.

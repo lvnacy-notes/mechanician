@@ -7,13 +7,12 @@ import {
 import { buildApp, fileOf } from './fakes';
 import { ManuscriptModal } from '../bestiary/creative/assets/ManuscriptModal';
 import { StoryModal } from '../bestiary/creative/assets/StoryModal';
-import { applyChanges } from '../bestiary/creative/jigs/apply-changes';
 import { planStage } from '../bestiary/creative/jigs/plan-stage';
 import { planStory } from '../bestiary/creative/jigs/plan-story';
 import { createSceneTemplates } from '../bestiary/creative/jigs/scene-templates';
 import { getStoryStages } from '../bestiary/creative/jigs/story-stages';
 import { toStoryTag } from '../bestiary/creative/jigs/story-tag';
-import { readFrontmatter } from '../engine';
+import { applyChanges, readFrontmatter } from '../engine';
 
 /** Creates a story in a `Tale` folder. */
 async function create(category = 'short-story') {

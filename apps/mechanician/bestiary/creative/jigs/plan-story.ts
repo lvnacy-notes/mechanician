@@ -8,7 +8,6 @@ import type { SchemaBlock, StoryModalResult } from '@lvnacy/mechanician-pact';
 import { describeStory } from './describe-story';
 import { getStagePipeline } from './manuscript-pipelines';
 import { planManuscript } from './plan-manuscript';
-import { planNote } from './plan-note';
 import { readStages } from './read-stages';
 import { orderStages } from './stage-order';
 import { Scene } from '../assets/Scene';
@@ -18,6 +17,7 @@ import { entitySchemaBlocks } from '../../core/jigs/entity-schema';
 import {
 	composeFields,
 	layoutNamesOf,
+	planNote,
 	readFrontmatter,
 	renderSchemaNote,
 	toLinkList

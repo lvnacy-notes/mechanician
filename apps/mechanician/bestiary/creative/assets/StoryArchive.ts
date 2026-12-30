@@ -1,7 +1,7 @@
 /** @file The archive note of a story. */
 import type { ArchiveCheck } from '@lvnacy/mechanician-pact';
-import { markSections } from '../jigs/dashboard-regions';
 import { Archive } from '../../core/assets/Archive';
+import { markSections } from '../../../engine';
 
 /** Archive note that supplies a story's integrity and drafts checks. */
 export class StoryArchive extends Archive {

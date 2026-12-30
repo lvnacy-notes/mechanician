@@ -1,5 +1,6 @@
 /** @file Adds what a note's frontmatter lacks, never replacing a value. */
-import { isRecord, mergeOrder } from '../../../engine';
+import { isRecord } from '../frontmatter/read-frontmatter';
+import { mergeOrder } from '../schema/merge-order';
 
 /**
  * Adds missing keys and fills empty values, in layout order. Tags and sorting

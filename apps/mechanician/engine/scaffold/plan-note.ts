@@ -2,8 +2,8 @@
 import type { App, TFile } from 'obsidian';
 import { replaceSections } from './dashboard-regions';
 import { repairFrontmatter } from './repair-frontmatter';
-import { readFrontmatter } from '../../../engine';
-import type { Change } from '../../../types';
+import { readFrontmatter } from '..';
+import type { Change } from '../../types';
 
 /**
  * Returns the changes that give a note its missing frontmatter and current

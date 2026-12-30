@@ -1,11 +1,10 @@
 /** @file Plans the folder and manuscript note of one stage. */
 import { TFile, type App } from 'obsidian';
 import type { FrontmatterValue, SchemaBlock } from '@lvnacy/mechanician-pact';
-import { planNote } from './plan-note';
 import { sceneTemplateSuffixForStage } from './scene-template-helpers';
 import { templatePath } from './template-path';
 import { Manuscript } from '../assets/Manuscript';
-import { composeFields } from '../../../engine';
+import { composeFields, planNote } from '../../../engine';
 import type { Change, StoryContext } from '../../../types';
 
 /**

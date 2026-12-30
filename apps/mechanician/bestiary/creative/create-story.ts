@@ -6,13 +6,13 @@ import {
 	type Command,
 	type TFolder
 } from 'obsidian';
-import { ChangesModal } from './assets/ChangesModal';
 import { StoryModal } from './assets/StoryModal';
-import { applyChanges } from './jigs/apply-changes';
 import { loadCreativeSchema } from './jigs/creative-schema';
 import { describeStory } from './jigs/describe-story';
 import { planStory } from './jigs/plan-story';
 import {
+	ChangesModal,
+	applyChanges,
 	isOperationalVisible,
 	isScaffoldVisible,
 	markNoteCreated,

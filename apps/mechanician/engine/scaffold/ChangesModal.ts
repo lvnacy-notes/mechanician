@@ -4,7 +4,7 @@ import {
 	Setting,
 	type App
 } from 'obsidian';
-import type { Change } from '../../../types';
+import type { Change } from '../../types';
 
 /** Lists changes, and runs the callback only when they are confirmed. */
 export class ChangesModal extends Modal {

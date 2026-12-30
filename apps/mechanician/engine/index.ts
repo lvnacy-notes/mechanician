@@ -36,6 +36,13 @@ export * from './registry/guards';
 export * from './resolution/assert-link-resolves';
 export * from './resolution/resolve-note-file';
 
+// Scaffold
+export * from './scaffold/apply-changes';
+export * from './scaffold/ChangesModal';
+export * from './scaffold/dashboard-regions';
+export * from './scaffold/plan-note';
+export * from './scaffold/repair-frontmatter';
+
 // Schema
 export * from './schema/load-schema';
 export * from './schema/merge-order';

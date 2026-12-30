@@ -4,13 +4,16 @@ import {
 	type App,
 	type Command
 } from 'obsidian';
-import { ChangesModal } from './assets/ChangesModal';
 import { ManuscriptModal } from './assets/ManuscriptModal';
-import { applyChanges } from './jigs/apply-changes';
 import { loadCreativeSchema } from './jigs/creative-schema';
 import { planStage } from './jigs/plan-stage';
 import { requireStory } from './jigs/require-story';
-import { isOperationalVisible, reportError } from '../../engine';
+import {
+	ChangesModal,
+	applyChanges,
+	isOperationalVisible,
+	reportError
+} from '../../engine';
 import type { PluginSettings } from '../../types';
 
 const COMMAND_ID = 'creative-create-manuscript';
