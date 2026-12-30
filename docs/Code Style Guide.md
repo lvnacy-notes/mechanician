@@ -95,12 +95,7 @@ If a type or interface is exported, it lives in `types.ts`. If `types.ts` become
 
 ## List-breaking
 
-Any list of more than two items is broken up, one item per line. This applies to function signatures, function calls, arrays, objects, imports, exports, and any other enumerated list.
-
-_Enforced by the linter, with one caveat: leniency. The linter will allow two-item lists to share a line, or be broken up. This is by design:_
-
-1. Lists in imports are always broken up.
-2. Lines of code exceeding 100 characters where a list of two exists, the list is broken up.
+Any list of more than two items is broken up, one item per line. This applies to function signatures, function calls, arrays, objects, imports, exports, and any other enumerated list. Lines of code exceeding 100 characters where a list of two exists, the list is broken up.
 
 ## Parameters
 
