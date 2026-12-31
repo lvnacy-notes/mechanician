@@ -11,5 +11,6 @@ export type * from './creative';
 export type * from './entity';
 export type * from './frontmatter';
 export type * from './layout';
+export type * from './library';
 export type * from './options';
 export type * from './schema';

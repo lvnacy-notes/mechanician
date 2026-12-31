@@ -26,6 +26,7 @@ This project applies the [LVNACY Testing Philosophy](./LVNACY%20Testing%20Philos
 | A vault schema block for another module does not cancel a command | Covered by `engine/schema/load-schema.test.ts` |
 | A story schema applies over the vault schema for `Entity` notes | Covered by `bestiary/core/jigs/entity-command.test.ts` |
 | A belief system without a domain writes nothing | Covered by `bestiary/core/create-belief-system.test.ts` |
+| Each citation style renders its fields in its own order and punctuation | Covered by `bestiary/library/citation/formatters.test.ts` |
 
 Add a row for each behavior that is silent-and-wrong, destructive, fatal to the host, cumulative, or outside our control.
 
