@@ -5,7 +5,7 @@ category:
 affiliations:
 git-repo-url: https://github.com/lvnacy-notes/mechanician
 created: 2026-11-25
-modified: 2026-12-29
+modified: 2026-12-30
 context:
   - "[[Apparatus Module Taxonomy]]"
   - "[[Apparatus Status Taxonomy]]"
@@ -85,7 +85,8 @@ apps/
     │   ├── errors/
     │   ├── registry/
     │   ├── schema/
-    │   └── containers/
+    │   ├── containers/
+    │   └── scaffold/
     ├── bestiary/
     │   ├── core/
     │   ├── creative/
@@ -346,6 +347,19 @@ type KeysOfType<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T
 | `buildFrontmatterBlock(fields)` | function | Renders the frontmatter block in key order, serializing each value with Obsidian's `stringifyYaml`. An empty value renders as a bare key. Throws on a list holding a list or mapping. | Obsidian's serializer quotes values as Obsidian reads them. **[Settled]** |
 | `assertNoHash(key, value)` | function | Throws when a key or any string in a value holds `#`. Applied to every written field and every Accession value. | `#` does not belong in Obsidian frontmatter. **[Settled]** |
 
+### 3.6 Scaffold repair
+
+The helpers every rebuildable scaffold shares live in `engine/scaffold/`, so any module can use them.
+
+| Member | Kind | Purpose |
+| --- | --- | --- |
+| `markSections(body)` | function | Wraps each level-one and level-two section of a body in `%% mechanician:<section> %%` markers. |
+| `replaceSections(content, fresh)` | function | Replaces each marked section with its fresh counterpart and appends the missing ones. Text outside markers is kept. |
+| `repairFrontmatter(data, desired)` | function | Adds missing keys and fills empty values in layout order. `tags` and `sorting-spec` entries are added to. A filled value is never replaced. |
+| `planNote(request)` | function | Returns the changes that repair one existing note. |
+| `applyChanges(changes)` | function | Applies changes in order. A failure stops the rest. |
+| `ChangesModal` | class | Lists planned changes and applies them on confirmation. |
+
 ## 4. Accession rulebook
 
 The rulebook is an orthodox layer (§1.3) of functions that build `AccessionRule` objects. A class declares its rules by calling them from `accessionRules()`. Rules are data. The rulebook holds no execution code, and the engine alone plans and applies them (§3), so every class's pass keeps the plan-before-write order.
@@ -462,21 +476,27 @@ One settings tab with a toggle per module, plus the settings named in §7.6 and 
 | Command kind | Visible when | Examples |
 | --- | --- | --- |
 | Operational | The active file is inside a container of the matching type. | `library-create-article`, `creative-create-manuscript`, `creative-create-scene-templates` |
-| Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
+| Scaffold | The active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. Also anywhere inside a container of the matching type, to repair it. | `library-create-library`, `creative-create-story` |
 | Container-free | Always. | `core-create-image`, `core-create-person`, `creative-create-scene` |
 
 - `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else. Inside a manuscript folder, the form starts with that manuscript's stage, status, and tags.
-- Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` is hidden and `library-create-library` is still visible. Inside a library nested in a story nested in a library, `creative-create-story` is visible, because the nearest container is a library.
-- A folder that already holds a container note shows no scaffold command of any type, so the plugin cannot create a second container note in a folder.
+- Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` repairs that story and `library-create-library` can scaffold a new library. Inside a library nested in a story nested in a library, `creative-create-story` can scaffold a new story, because the nearest container is a library.
+- A folder that already holds a container note offers no scaffold of a new container, so the plugin cannot create a second container note in a folder.
 - The check runs again when the command executes, because the folder may have changed since the palette was drawn.
 
-#### Stories are rebuildable
+#### Containers are rebuildable
 
-`creative-create-story`, `creative-create-manuscript`, and `creative-create-scene-templates` are safe to run again. **[Settled]**
+`creative-create-story`, `creative-create-manuscript`, `creative-create-scene-templates`, and `library-create-library` are safe to run again. **[Settled]**
 
-- They add missing folders, notes, and frontmatter keys. A filled value is never replaced, and no stage is removed.
+- They add missing folders, notes, and frontmatter keys. A filled value is never replaced.
+- A scaffold that finds the container note already present repairs it and creates no second one. A blank note standing where the container note belongs becomes the container note.
 - Generated dashboard sections sit between `%% mechanician:<section> %%` markers. A rebuild replaces them and appends the missing ones. Text outside markers is kept.
-- Changes to an existing story are listed for confirmation first.
+- Changes to an existing container are listed for confirmation first.
+- The shared helpers are listed in §3.6.
+
+#### Story stages
+
+- A rebuild removes no stage.
 - `creative-create-story` fills the stages of the story's category. `creative-create-manuscript` adds a stage before `final`, or repairs a named one.
 - Naming a new stage `final` renames the old one to the next numbered edit, with its scenes.
 - A story holds at most seven stages, `final` included, and numbered edits stop at `5th-edit`.
@@ -741,6 +761,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-30 | Extended repair runs and rebuildability to `library-create-library` (§6.5). Added the shared scaffold helpers in `engine/scaffold/` (§3.6). |
 | 2026-12-29 | Built `Entity`: the API serves the Core `Entity` classes and modals (§8). A vault-level block for another module is left out, and a story container accepts the Core `Entity` blocks (§7.1). |
 | 2026-12-29 | Replaced the rulebook's named rules with the `link`, `carry` and `claim` builders (§4), with shared rules declared on a parent class. Corrected the [[Entity.js Specification]] section cited in §4.2. |
 | 2026-12-28 | Reorganized the document by subject and renumbered its sections; earlier entries use the previous numbers. Removed open items, porting notes, and progress notes. Made options objects a preference over positional arguments (§2.7), and changed the signatures of `findIdentityAffiliation` (§2.2) and `patchRule` (§4). Gave the rulebook ownership of every Accession rule and moved the rule tables into it (§4). Added `reportNotice` (§10), the `rulebook` namespace (§8), heterodox class modules (§3.1), custom modal and `ControlName` rules (§7.1, §8), and the unchecked `targetField` (§2.4). Started the API compatibility rules at the Library release (§8). Defined the category field (§2.2) and the orthodox rule id convention (§2.4). Added the Core `Entity` commands (§6.3, §6.6) and made the vault-level schema cover every module (§7.6). Added `createNote` (§3.2) and `schema` and `schemaFields` (§2.3). Placed the vault-level schema note at the vault root with `vault-schema-update.md` beside it (§7.6), separated command ids from command filenames (§1.4, §9), and fixed stale section references. |
