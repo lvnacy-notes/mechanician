@@ -111,7 +111,7 @@ tooling/
 ```sh
 module/							# core, creative, library, etc
 ├── assets/						# all object and modal classes
-├── auxiliary/					# controls/ utils/ whatever;
+├── auxiliary/					# controls/ jigs/ whatever;
 # helper modules are organized into their own directories as needed
 ├── command-some-command.ts		# all command modules live at the root of the module directory
 └── register.ts					# module command registration
@@ -382,7 +382,7 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 - Library, Creative, and Publication are per-vault toggles. A vault may be story-only, stories plus libraries, or all three; one vault currently uses Publication.
 - A vault is a container of modules, not a module. A single vault may hold many stories, libraries, and publications.
 - Toggle state lives in the plugin's `data.json`, which is per-vault.
-- Each module exposes a `register(plugin)` function that calls `addCommand()` for its commands. The plugin's runtime calls each enabled module's `register`. `main.ts` is lifecycle only. **[Settled]**
+- Each module exposes a `register(plugin)` function that calls `addCommand()` for its commands and returns its folder menu entries. Core's `register` adds the one Mechanician submenu that holds every module's entries. The plugin's runtime calls each enabled module's `register`. `main.ts` is lifecycle only. **[Settled]**
 - All code is free of Node and Electron APIs.
 
 **Rationale for one plugin.** Library and Creative both extend `BaseClass`. Separate plugins would force either duplicate copies of Core (breaking `instanceof` and shared state) or runtime class lookup across plugins (load-order dependence, no static imports).
@@ -415,7 +415,10 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 
 ### 7.4 Containers
 
-- A **container** is a folder whose root holds a note with `class: library`, `class: story`, or `class: publication`.
+- A **container** is a folder whose root holds a **container note**: a note with `class: library`, `class: story`, or `class: publication`, and the boolean property `container: true`. A note without the property is not a container note, whatever its class, so a folder can hold any number of catalog cards. **[Settled]**
+- The file name of a container note does not identify it. A scaffold prefills the name with the folder name, and the curator can change it. It asks for the title separately, prefilled with the folder name.
+- A scaffold never adopts an existing note. It is cancelled when the chosen name is taken.
+- `container: true` is added to existing container notes by hand. The curator also removes it from a copy of a container note that serves as a card.
 - Module operations are scoped to their container, except the commands that scaffold the container itself and `creative-create-scene`.
 - Containers nest without limit and across all module types. The container type stays correct at each level: library commands run only inside a library and story commands only inside a story. A library nested in a story exposes library commands inside the library, while the story's own folder structure continues to default to story commands.
 - One folder never holds two container notes. If one does, the operation is cancelled: an error is thrown and surfaced as an Obsidian `Notice`.
@@ -426,13 +429,22 @@ Mechanician builds and runs the LVNACY Apparatus without being it. It is written
 | Command kind | Visible when | Examples |
 | --- | --- | --- |
 | Operational | The active file is inside a container of the matching type. | `library-create-article`, `creative-create-manuscript`, `creative-create-scene-templates` |
-| Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, that folder holds no container note of any type, and the nearest enclosing container is not of the same type. | `library-create-library`, `creative-create-story` |
+| Scaffold | For `creative-create-story`, also anywhere inside a story, to repair it. Otherwise the active note sits in the folder that will become the container, and that folder holds no container note of any type. | `library-create-library`, `creative-create-story` |
 | Container-free | Always. | `core-create-image`, `creative-create-scene` |
 
 - `creative-create-scene` uses a story's schema and stages when run inside one, and the vault schema alone anywhere else. Inside a manuscript folder, the form starts with that manuscript's stage, status, and tags.
-- Only the nearest enclosing container decides scaffold visibility. Inside a story, `creative-create-story` is hidden and `library-create-library` is still visible. Inside a library nested in a story nested in a library, `creative-create-story` is visible, because the nearest container is a library.
+- From the command palette, `creative-create-story` repairs the nearest enclosing story. It creates a story only where no story is the nearest container. **[Settled]**
 - A folder that already holds a container note shows no scaffold command of any type, so the plugin cannot create a second container note in a folder.
 - The check runs again when the command executes, because the folder may have changed since the palette was drawn.
+
+#### Folder menu
+
+A folder's context menu offers `Create <container>`, in a Mechanician submenu, for each container type the plugin scaffolds. **[Settled]**
+
+- Only the folder's direct children are checked. Enclosing containers do not matter, so this is how a container is nested inside another of any type.
+- On a folder holding a container note of that type, the item repairs it.
+- The item is absent on the vault root and on a folder holding a container note of another type.
+- On a folder holding two container notes, running it throws the one-note error.
 
 #### Stories are rebuildable
 
@@ -805,6 +817,7 @@ Class, control, and helper code throws. A failure is reported exactly once: a mo
 
 | Date | Change |
 | ---- | ------ |
+| 2026-12-31 | Container notes require `container: true`, and nesting is unrestricted (§7.4). Added the folder menu, and a note name and title to the story scaffold. |
 | 2026-12-27 | Added the scene-template-folder setting and setting descriptions (§7.10.1). |
 | 2026-12-26 | Made the story commands rebuildable (§7.4): repair, stage limits, renaming `final`, and no serial conversion. |
 | 2026-12-26 | Made `creative-create-scene` container-free. Added `creative-create-manuscript`. Generated notes read stages through `getStoryStages`, and lineage tables follow the story's stages. |

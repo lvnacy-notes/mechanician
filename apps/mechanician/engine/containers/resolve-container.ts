@@ -15,7 +15,8 @@ const CONTAINER_CLASSES = [
 ] as const;
 
 /**
- * Returns the container notes among a folder's direct children.
+ * Returns the container notes among a folder's direct children: those with a
+ * container `class` and `container: true`.
  * @param app The Obsidian app.
  * @param folder The folder.
  * @returns The containers.
@@ -29,8 +30,12 @@ export function containersIn(
 		if (!(child instanceof TFile) || child.extension !== 'md') {
 			continue;
 		}
+		const frontmatter = readFrontmatter(app, child);
+		if (frontmatter.container !== true) {
+			continue;
+		}
 		const type = CONTAINER_CLASSES
-			.find((value) => value === readFrontmatter(app, child).class);
+			.find((value) => value === frontmatter.class);
 		if (type) {
 			found.push({ note: child, type });
 		}

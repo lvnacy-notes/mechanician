@@ -25,12 +25,28 @@ Creative covers fiction, from the story as a whole down to the individual scene.
 
 | Command | What it does |
 | --- | --- |
-| **Create story** | Sets up a story in the current folder. Run it on an existing story to repair it. |
+| **Create story** | Sets up a story in the current folder. Inside a story, it repairs that story. |
 | **Create manuscript** | Adds a manuscript stage to the current story, or repairs one. |
 | **Create scene** | Creates a scene note. |
 | **Create scene templates** | Creates the scene templates for the current story. |
 
 **Create manuscript** and **Create scene templates** appear only inside a story.
+
+**Create story** is also in a folder's context menu. There it sets up a story in that folder, or repairs the one already in it. Use it to nest a story inside another.
+
+### Story folders
+
+A folder is a story when it directly holds a note with both of these properties:
+
+```yaml
+class: story
+container: true
+```
+
+The note can have any name. A note with `class: story` alone is just a note, so you can keep story cards anywhere.
+
+- Add `container: true` by hand to stories that don't have it. Without it they aren't recognized.
+- Remove it, or set it to `false`, when you copy a story note to use as a card.
 
 ## Dependencies
 

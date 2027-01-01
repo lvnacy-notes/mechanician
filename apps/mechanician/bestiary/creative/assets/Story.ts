@@ -5,9 +5,9 @@ import type {
 	FrontmatterValue,
 	StoryOptions
 } from '@lvnacy/mechanician-pact';
-import { markSections } from '../utils/dashboard-regions';
-import { getStagePipeline } from '../utils/manuscript-pipelines';
-import { toStoryTag } from '../utils/story-tag';
+import { markSections } from '../jigs/dashboard-regions';
+import { getStagePipeline } from '../jigs/manuscript-pipelines';
+import { toStoryTag } from '../jigs/story-tag';
 import { BaseClass } from '../../core/assets/BaseClass';
 import { EDITORIAL_STATUS_VALUES, SERIAL_STATUS_VALUES } from '../../../types';
 
@@ -77,6 +77,7 @@ export class Story extends BaseClass {
 			{ key: 'class' },
 			{ key: 'category' },
 			{ key: 'affiliations' },
+			{ key: 'container' },
 			{ key: 'cycle' },
 			{ key: 'title' },
 			{ key: 'title-abbv' },
@@ -135,6 +136,8 @@ export class Story extends BaseClass {
 				return this.barnesNoble;
 			case 'book-blurb':
 				return this.bookBlurb;
+			case 'container':
+				return true;
 			case 'cover':
 				return this.cover;
 			case 'cover-alt-text':

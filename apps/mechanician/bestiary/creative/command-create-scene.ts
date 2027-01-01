@@ -2,9 +2,9 @@
 import type { App, Command } from 'obsidian';
 import { Scene } from './assets/Scene';
 import { SceneModal } from './assets/SceneModal';
-import { loadCreativeSchema } from './utils/creative-schema';
-import { manuscriptDefaults } from './utils/manuscript-defaults';
-import { getStoryStages } from './utils/story-stages';
+import { loadCreativeSchema } from './jigs/creative-schema';
+import { manuscriptDefaults } from './jigs/manuscript-defaults';
+import { getStoryStages } from './jigs/story-stages';
 import {
 	markNoteCreated,
 	readFrontmatter,

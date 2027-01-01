@@ -493,6 +493,31 @@ export class BaseModal<TResult extends BaseModalResult = BaseModalResult>
 	}
 
 	/**
+	 * Renders a text input that starts with the value of its result key.
+	 * @param containerEl The element the field renders into.
+	 * @param field The label, result key, and placeholder.
+	 */
+	buildPrefilledSetting(
+		containerEl: HTMLElement,
+		field: TextFieldOptions<KeysOfType<TResult, string>>
+	): void {
+		const {
+			label,
+			placeholder = '',
+			resultKey
+		} = field;
+		const current: unknown = this.result[resultKey];
+		new Setting(containerEl)
+			.setName(label)
+			.addText((text) => text
+				.setPlaceholder(placeholder)
+				.setValue(typeof current === 'string' ? current : '')
+				.onChange((value) => {
+					this.result[resultKey] = value as TResult[KeysOfType<TResult, string>];
+				}));
+	}
+
+	/**
 	 * Renders the fields a schema block adds, storing each in
 	 * `result.schemaFields`. Throws when a field name is a result key.
 	 * @param containerEl The element the fields render into.

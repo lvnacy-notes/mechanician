@@ -1,7 +1,7 @@
 /**
  * @file Starts the plugin: loads the settings,
- * claims the orthodox classes, adds the commands, builds the API, and returns
- * the running plugin.
+ * claims the orthodox classes, adds the commands and menu items, builds the
+ * API, and returns the running plugin.
  */
 import type { Plugin } from 'obsidian';
 import { buildApiV1 } from './api/v1';
@@ -35,8 +35,8 @@ export async function startRuntime(host: RuntimeHost): Promise<Runtime> {
 	registry.register(Scene);
 	registry.register(Story);
 	registry.register(StoryArchive);
-	registerCore(host);
-	registerCreative(host, settings);
+	const folderMenuEntries = registerCreative(host, settings);
+	registerCore(host, folderMenuEntries);
 	host.addSettingTab(new SettingsTab(host.app, {
 		plugin: host as Plugin,
 		settings,

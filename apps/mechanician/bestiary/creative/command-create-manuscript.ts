@@ -6,10 +6,10 @@ import {
 } from 'obsidian';
 import { ChangesModal } from './assets/ChangesModal';
 import { ManuscriptModal } from './assets/ManuscriptModal';
-import { applyChanges } from './utils/apply-changes';
-import { loadCreativeSchema } from './utils/creative-schema';
-import { planStage } from './utils/plan-stage';
-import { requireStory } from './utils/require-story';
+import { applyChanges } from './jigs/apply-changes';
+import { loadCreativeSchema } from './jigs/creative-schema';
+import { planStage } from './jigs/plan-stage';
+import { requireStory } from './jigs/require-story';
 import { isOperationalVisible, reportError } from '../../engine';
 import type { PluginSettings } from '../../types';
 

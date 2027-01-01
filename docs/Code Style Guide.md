@@ -12,7 +12,7 @@ src/
   <feature>/            one folder per feature
   settings/             store, defaults, normalization
   test/                 shared test helpers
-  utils/                general helpers
+  jigs/                general helpers
 ```
 
 - `main.ts` holds the plugin class, its settings, and `onload()` calling `startRuntime()`. Nothing else.
@@ -67,7 +67,7 @@ In general, modules are organized as follows, from top to bottom: _@file_ banner
 3. `buildInvokeCommand`, at the top of the functions.
 4. Supporting functions below it, alphabetized.
 
-Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`. Per the [[Mechanician SPEC]], commands are registered through each module's `register.ts`, wired up via `runtime.ts`.
+Each command file exports `buildInvokeCommand` and returns a `Command`. It never calls `addCommand`. Per the [[Mechanician SPEC]], commands are registered through each module's `register.ts`, wired up via `runtime.ts`. Context menu items follow the same path: a menu file exports `buildMenuEntry`, and `register.ts` imports it directly and returns the entry. Core registers the one Mechanician submenu that holds them all.
 
 **Plain utility modules** (no class, not a command file):
 

@@ -1,4 +1,4 @@
-/** @file Tests what the Create story command checks before its modal. */
+/** @file Tests when the Create story command opens its modal. */
 import {
 	describe,
 	expect,
@@ -28,7 +28,7 @@ describe('creative-create-story', () => {
 		expect(await run('Tale')).toHaveBeenCalledOnce();
 	});
 
-	it('refuses a title of digits before the modal', async () => {
-		expect(await run('1984')).not.toHaveBeenCalled();
+	it('opens the modal for a folder of digits, so the title can be changed', async () => {
+		expect(await run('1984')).toHaveBeenCalledOnce();
 	});
 });

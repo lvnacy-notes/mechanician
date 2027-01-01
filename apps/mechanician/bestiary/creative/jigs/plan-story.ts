@@ -11,6 +11,7 @@ import { planManuscript } from './plan-manuscript';
 import { planNote } from './plan-note';
 import { readStages } from './read-stages';
 import { orderStages } from './stage-order';
+import { storyNoteName } from './story-note-name';
 import { Scene } from '../assets/Scene';
 import { Story } from '../assets/Story';
 import { StoryArchive } from '../assets/StoryArchive';
@@ -26,7 +27,8 @@ import type { Change, StoryContext } from '../../../types';
 /**
  * Returns the changes that bring a story folder up to what its category needs.
  * A complete story yields none. Throws before any change when the category or
- * title abbreviation is unknown, or the stages cannot be reconciled.
+ * title abbreviation is unknown, the stages cannot be reconciled, or the name
+ * of a new story note is taken.
  * @param request The app, story folder, story note, modal result, and schema.
  * @returns The changes, in the order to apply them.
  */
@@ -49,11 +51,18 @@ export async function planStory(request: {
 	const frontmatter = storyNote ? readFrontmatter(app, storyNote) : {};
 	const recorded = toLinkList(frontmatter.category).filter(Boolean);
 	const category = recorded.length > 0 ? recorded : result?.category ?? [];
-	const basename = storyNote?.basename ?? folder.name;
+	const basename = storyNote?.basename ?? storyNoteName({
+		requested: result?.filename ?? '',
+		folderName: folder.name
+	});
+	const notePath = `${ folder.path }/${ basename }.md`;
+	if (!storyNote && app.vault.getAbstractFileByPath(notePath)) {
+		throw new Error(`${ notePath } already exists and is not a container note.`);
+	}
 	const described = describeStory({
 		folder,
-		basename,
-		frontmatter,
+		basename: storyNote?.basename ?? folder.name,
+		frontmatter: storyNote ? frontmatter : { title: result?.title?.trim() },
 		templateFolder
 	});
 	const context = {

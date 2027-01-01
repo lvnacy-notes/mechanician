@@ -1,8 +1,8 @@
 /** @file The Create scene templates command. */
 import type { App, Command } from 'obsidian';
-import { loadCreativeSchema } from './utils/creative-schema';
-import { requireStory } from './utils/require-story';
-import { createSceneTemplates } from './utils/scene-templates';
+import { loadCreativeSchema } from './jigs/creative-schema';
+import { requireStory } from './jigs/require-story';
+import { createSceneTemplates } from './jigs/scene-templates';
 import { isOperationalVisible, reportError } from '../../engine';
 import type { PluginSettings } from '../../types';
 

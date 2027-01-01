@@ -22,5 +22,5 @@ export * from './creative/assets/SceneModal';
 export * from './creative/assets/Story';
 export * from './creative/assets/StoryArchive';
 export * from './creative/assets/StoryModal';
-export * from './creative/utils/manuscript-pipelines';
-export * from './creative/utils/story-stages';
+export * from './creative/jigs/manuscript-pipelines';
+export * from './creative/jigs/story-stages';
