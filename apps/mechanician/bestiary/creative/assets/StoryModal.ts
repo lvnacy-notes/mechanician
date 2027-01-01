@@ -27,19 +27,27 @@ const STORY_STATUS_OPTIONS = [
 
 /** Modal that collects the fields of a new story. */
 export class StoryModal extends BaseModal<StoryModalResult> {
+	private readonly namesNote: boolean;
 	private readonly schema: SchemaBlock | undefined;
 
 	/**
-	 * Stores the submit callback and the schema block.
+	 * Stores the submit callback and the schema block, and fills the note name
+	 * and story title with the default name.
 	 * @param app The Obsidian app.
-	 * @param options The submit callback and the schema block.
+	 * @param options The submit callback, the schema block, and the default
+	 * name of a new story note. Without a default name, the form asks for
+	 * neither the note name nor the title.
 	 */
 	constructor(app: App, options: {
 		onSubmit: (result: StoryModalResult) => void | Promise<void>;
 		schema?: SchemaBlock;
+		defaultName?: string;
 	}) {
 		super(app, { onSubmit: options.onSubmit, result: storyModalResult() });
 		this.schema = options.schema;
+		this.namesNote = options.defaultName !== undefined;
+		this.result.filename = options.defaultName ?? '';
+		this.result.title = options.defaultName ?? '';
 	}
 
 	/** Renders the new-story form. */
@@ -47,6 +55,10 @@ export class StoryModal extends BaseModal<StoryModalResult> {
 		const { contentEl } = this;
 		contentEl.createEl('h2', { text: 'New story' });
 
+		if (this.namesNote) {
+			this.buildPrefilledSetting(contentEl, { label: 'Note name', resultKey: 'filename' });
+			this.buildPrefilledSetting(contentEl, { label: 'Story title', resultKey: 'title' });
+		}
 		this.buildTextSetting(contentEl, { label: 'Title abbreviation', resultKey: 'titleAbbv' });
 		this.buildDropdownArraySetting(contentEl, {
 			label: 'Category (length/form)',
@@ -90,6 +102,7 @@ export class StoryModal extends BaseModal<StoryModalResult> {
 		});
 		this.buildSubmitButton(contentEl);
 	}
+
 }
 
 /**

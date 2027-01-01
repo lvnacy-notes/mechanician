@@ -29,7 +29,7 @@ describe('Creative notes', () => {
 
 		const keys = Object.keys(composeFields(story, Story));
 
-		expect(keys.slice(14, 17)).toEqual([
+		expect(keys.slice(15, 18)).toEqual([
 			'shitty-first-draft',
 			'1st-edit',
 			'final'
@@ -75,12 +75,23 @@ describe('Creative notes', () => {
 
 	it('finds the story enclosing a folder', () => {
 		const app = buildApp({
-			'Tale/Tale': { class: 'story' },
+			'Tale/Tale': { class: 'story', container: true },
 			'Tale/final/I': { class: 'scene' }
 		});
 
 		const result = resolveContainer(app, fileOf(app, 'Tale/final/I').parent);
 
 		expect(result).toMatchObject({ type: 'story' });
+	});
+
+	it('ignores a story card without the container property', () => {
+		const app = buildApp({
+			'Catalog/One': { class: 'story' },
+			'Catalog/Two': { class: 'story', container: false }
+		});
+
+		const result = resolveContainer(app, fileOf(app, 'Catalog/One').parent);
+
+		expect(result).toBeNull();
 	});
 });

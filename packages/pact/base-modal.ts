@@ -116,6 +116,12 @@ export interface BaseModalInstance<TResult extends BaseModalResult = BaseModalRe
 		field: NoteFieldOptions<KeysOfType<TResult, string>>
 	): void;
 	
+	/** Renders a text input that starts with the value of its result key. */
+	buildPrefilledSetting(
+		containerEl: HTMLElement,
+		field: TextFieldOptions<KeysOfType<TResult, string>>
+	): void;
+
 	/** Renders the fields a schema block adds, into `result.schemaFields`. */
 	buildSchemaFields(containerEl: HTMLElement, field: SchemaFieldsOptions): void;
 

@@ -5,7 +5,7 @@ import type {
 	FrontmatterValue,
 	SceneOptions
 } from '@lvnacy/mechanician-pact';
-import { statusFieldFor } from '../utils/status-values';
+import { statusFieldFor } from '../jigs/status-values';
 import { BaseClass } from '../../core/assets/BaseClass';
 import {
 	EDITORIAL_STATUS_VALUES,

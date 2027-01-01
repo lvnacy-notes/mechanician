@@ -15,6 +15,7 @@ function buildHost(persisted: unknown): RuntimeHost {
 		addSettingTab: vi.fn(),
 		app: App.createConfigured__().asOriginalType__(),
 		loadData: vi.fn().mockResolvedValue(persisted),
+		registerEvent: vi.fn(),
 		saveData: vi.fn().mockResolvedValue(undefined)
 	};
 }

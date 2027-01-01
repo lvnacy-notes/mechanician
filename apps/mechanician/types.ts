@@ -1,5 +1,9 @@
 /** @file Types and interfaces serving the Mechanician plugin alone. */
-import type { Plugin, TFile } from 'obsidian';
+import type {
+	Plugin,
+	TFile,
+	TFolder
+} from 'obsidian';
 import type {
 	AccessionCardinality,
 	AccessionRelease,
@@ -45,7 +49,15 @@ export const SERIAL_STATUS_VALUES = [
 export type CreatableClass = Pick<ClassStatic, 'classValue' | 'fieldLayout' | 'accessionRules'>;
 
 /** The slice of the plugin that the runtime needs from Obsidian. */
-export type RuntimeHost = Pick<Plugin, 'addCommand' | 'addSettingTab' | 'app' | 'loadData' | 'saveData'>;
+export type RuntimeHost = Pick<
+	Plugin,
+	| 'addCommand'
+	| 'addSettingTab'
+	| 'app'
+	| 'loadData'
+	| 'registerEvent'
+	| 'saveData'
+>;
 
 export type SceneTemplateEngine = 'core' | 'templater';
 
@@ -108,6 +120,16 @@ export interface Runtime {
 	/** Saves the settings and releases everything the runtime started. */
 	stop(): Promise<void>;
 }
+
+/** One item of the Mechanician submenu. */
+export interface FolderMenuItem {
+	title: string;
+	icon: string;
+	onClick: () => void;
+}
+
+/** Returns a module's item for a folder, or `null` when it offers none. */
+export type FolderMenuEntry = (folder: TFolder) => FolderMenuItem | null;
 
 /** What a stage takes from its story. */
 export interface StoryContext {
